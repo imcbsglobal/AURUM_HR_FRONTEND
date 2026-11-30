@@ -1,0 +1,193 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Icon from '../../components/ui/Icon'
+import { vacanciesApi } from '../../api'
+import { readSession } from '../../lib/session'
+import ApplyButton from '../applications/ApplyButton'
+
+export default function CandidateVacancies({ profile }) {
+  const [vacancies, setVacancies] = useState([])
+  const [titleQuery, setTitleQuery] = useState('')
+  const [placeQuery, setPlaceQuery] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [selected, setSelected] = useState(null)
+
+  const refresh = useCallback(async () => {
+    const session = readSession()
+    if (!session?.token) {
+      setVacancies([])
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError('')
+    try {
+      setVacancies(await vacanciesApi.listPublished(session.token))
+    } catch (requestError) {
+      setError(requestError.message || 'Could not load job openings.')
+      setVacancies([])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+    useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  useEffect(() => {
+    if (!selected) return undefined
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [selected])
+
+  const specialty =
+ (profile?.specialty || '').trim().toLowerCase()
+  const city = (profile?.location || '').trim().toLowerCase()
+
+  const ranked = useMemo(() => vacancies
+    .map((vacancy, index) => {
+      const specialtyMatch = Boolean(specialty && vacancy.specialty?.toLowerCase() === specialty)
+      const cityMatch = Boolean(city && vacancy.city?.toLowerCase() === city)
+      return {
+        ...vacancy,
+        index,
+        specialtyMatch,
+        cityMatch,
+        score: (specialtyMatch ? 2 : 0) + (cityMatch ? 1 : 0),
+      }
+    })
+    .sort((a, b) => b.score - a.score || a.index - b.index), [vacancies, specialty, city])
+
+  const titleTerm = titleQuery.trim().toLowerCase()
+  const placeTerm = placeQuery.trim().toLowerCase()
+
+  const visible = ranked.filter((item) => {
+    if (titleTerm && !`${item.title} ${item.specialty}`.toLowerCase().includes(titleTerm)) return false
+    if (placeTerm && !`${item.city} ${item.clinic}`.toLowerCase().includes(placeTerm)) return false
+    return true
+  })
+
+  return (
+    <section className="vacancy-panel vacancy-panel--jobs">
+      <div className="job-toolbar">
+        <div className="job-toolbar__heading">
+          <span className="eyebrow"><span className="dot" /> Job board</span>
+          <h2>Job openings</h2>
+          <p>Specialty matches first</p>
+        </div>
+
+        <div className="job-search">
+          <label className="ops-search">
+            <Icon name="search" size={15} />
+            <input
+              type="search"
+              value={titleQuery}
+              placeholder="Job title or specialty"
+              onChange={(event) => setTitleQuery(event.target.value)}
+            />
+          </label>
+          <label className="ops-search">
+            <Icon name="search" size={15} />
+            <input
+              type="search"
+              value={placeQuery}
+              placeholder="Place or clinic"
+              onChange={(event) => setPlaceQuery(event.target.value)}
+            />
+          </label>
+        </div>
+
+      </div>
+
+      {error && <p className="auth__error" role="alert">{error}</p>}
+
+      {loading ? (
+        <p className="vacancy-empty">Loading openings…</p>
+      ) : visible.length === 0 ? (
+        <div className="vacancy-empty">
+          <Icon name="search" size={26} />
+          <strong>No openings found</strong>
+          <span>Published roles will appear here as clinics add them.</span>
+        </div>
+      ) : (
+        <div className="job-list">
+          {visible.map((item) => (
+            <button type="button" className="job-card" key={item.id} onClick={() => setSelected(item)}>
+              <span className="job-card__icon"><Icon name="briefcase" size={19} /></span>
+              <span className="job-card__body">
+                <strong>{item.title}</strong>
+                <span>{item.clinic} · {item.city}</span>
+                <span className="job-card__meta">
+                  <span>{item.specialty}</span>
+                  <span>{item.employment_type}</span>
+                  <span>{item.experience_years}+ yrs</span>
+                </span>
+              </span>
+              <Icon name="arrow" size={17} className="job-card__chevron" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {selected && (
+        <div className="vacancy-drawer-backdrop" onMouseDown={() => setSelected(null)}>
+          <aside
+            className="vacancy-drawer vacancy-drawer--job"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selected.title}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <header className="vacancy-drawer__head">
+              <div>
+                <span className="eyebrow"><span className="dot" /> Job details</span>
+                <h3>{selected.title}</h3>
+                <p>{selected.clinic} · {selected.city}</p>
+              </div>
+              <button
+                type="button"
+                className="vacancy-drawer__close"
+                onClick={() => setSelected(null)}
+                aria-label="Close"
+              >
+                <Icon name="close" size={18} />
+              </button>
+            </header>
+
+            <div className="job-detail">
+              {selected.specialtyMatch && (
+                <span className="job-card__match"><Icon name="check" size={13} /> Specialty match</span>
+              )}
+
+              <div className="job-detail__meta">
+                <span>{selected.specialty}</span>
+                <span>{selected.employment_type}</span>
+                <span>{selected.experience_years}+ yrs</span>
+                {selected.salary && <span>{selected.salary}</span>}
+              </div>
+
+              <div className="job-detail__block">
+                <h4>About the role</h4>
+                <p>{selected.description || 'No description provided for this role.'}</p>
+              </div>
+
+              <div className="job-detail__facts">
+                <div><span>Posted</span><strong>{selected.posted}</strong></div>
+                <div><span>Status</span><strong>{selected.status}</strong></div>
+              </div>
+
+              <div className="job-detail__actions">
+                <ApplyButton vacancyId={selected.id} />
+                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSelected(null)}>
+                  Back to jobs
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+    </section>
+  )
+}

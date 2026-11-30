@@ -1,0 +1,31 @@
+import { request } from './client'
+
+export const applicationsApi = {
+  apply(token, vacancyId) {
+    return request(`/api/vacancies/${vacancyId}/apply/`, { method: 'POST', token })
+  },
+
+  listMine(token, params = {}) {
+    const query = new URLSearchParams(params).toString()
+    const path = query ? `/api/applications/mine/?${query}` : '/api/applications/mine/'
+    return request(path, { token }).then((data) => data.applications || [])
+  },
+
+  listOperations(token) {
+    return request('/api/operations/applications/', { token }).then((data) => data.applications || [])
+  },
+
+  share(token, applicationId) {
+    return request(`/api/operations/applications/${applicationId}/share/`, { method: 'POST', token })
+  },
+
+  listClinic(token, params = {}) {
+    const query = new URLSearchParams(params).toString()
+    const path = query ? `/api/clinic/applications/?${query}` : '/api/clinic/applications/'
+    return request(path, { token }).then((data) => data.applications || [])
+  },
+
+  updateClinic(token, applicationId, body) {
+    return request(`/api/clinic/applications/${applicationId}/`, { method: 'PATCH', body, token })
+  },
+}
