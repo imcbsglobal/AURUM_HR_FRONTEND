@@ -1,0 +1,680 @@
+/* ============================================================
+   AURUM HR — Global Colour Override
+   Replaces all purple/blue/violet with Aurum palette
+   Amber #F9B000 · Orange #E8872A · Coral #D45B55
+   Mauve #B98796 · Lavender #B3B3C6 · Sky #5B9BEF
+   ============================================================ */
+
+/* ── Re-declare tokens with Aurum palette ── */
+:root {
+  /* Core palette */
+  --amber:  #F9B000;
+  --orange: #E8872A;
+  --coral:  #D45B55;
+  --mauve:  #B98796;
+  --lav:    #B3B3C6;
+  --sky:    #5B9BEF;
+
+  /* Semantic aliases */
+  --gold:   #F9B000;
+  --violet: #D45B55;   /* coral replaces violet as accent */
+  --teal:   #2a9d8f;
+  --mint:   #edf7f5;
+
+  /* Surfaces — warm cream */
+  --paper:   #fdf9f4;
+  --paper-2: #f7f0e6;
+  --paper-3: #efe5d6;
+  --card:    #ffffff;
+
+  /* Ink — warm brown */
+  --ink:   #1a1208;
+  --ink-2: #42352a;
+  --ink-3: #7a6a5a;
+
+  --line:        rgba(42,28,12,0.08);
+  --line-strong: rgba(42,28,12,0.15);
+
+  --dark:      #18100a;
+  --dark-2:    #22160e;
+  --dark-line: rgba(255,255,255,0.09);
+
+  /* Brand gradient */
+  --brand: linear-gradient(100deg,
+    #F9B000 0%,
+    #E8872A 28%,
+    #D45B55 56%,
+    #B98796 78%,
+    #5B9BEF 100%);
+
+  --brand-soft: linear-gradient(140deg,
+    rgba(249,176,0,0.13),
+    rgba(232,135,42,0.09) 40%,
+    rgba(212,91,85,0.08));
+}
+
+/* ── Selection colour ── */
+::selection { background: rgba(212,91,85,0.16); }
+
+/* ── Focus rings: coral instead of purple ── */
+*:focus-visible {
+  outline: 2px solid #D45B55;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   AUTH: replace purple aurora with Aurum warm palette
+   ============================================================ */
+.auth__brand {
+  background: radial-gradient(120% 90% at 12% 0%, #2a140a 0%, var(--dark) 58%);
+}
+
+.auth__aurora {
+  background:
+    radial-gradient(closest-side at 22% 42%, rgba(249,176,0,0.55), transparent 70%),
+    radial-gradient(closest-side at 62% 30%, rgba(212,91,85,0.45), transparent 72%),
+    radial-gradient(closest-side at 82% 62%, rgba(91,155,239,0.38), transparent 70%);
+}
+
+/* Focus: coral */
+.field__control:focus-within {
+  border-color: rgba(212,91,85,0.6);
+  box-shadow: 0 0 0 4px rgba(212,91,85,0.1);
+  background: #fff;
+}
+
+.oauth__btn:hover:not(:disabled) {
+  border-color: rgba(212,91,85,0.4);
+  box-shadow: 0 2px 10px rgba(212,91,85,0.08);
+}
+
+.auth__link:hover { color: var(--coral); border-color: var(--coral); }
+.auth__error { border-color: rgba(212,91,85,0.3); background: rgba(212,91,85,0.07); color: #8c2a24; }
+
+/* Submit button: Aurum brand gradient */
+.auth__submit {
+  background: var(--brand);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  box-shadow: 0 8px 28px -12px rgba(212,91,85,0.5);
+}
+
+.auth__submit:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: 0 14px 36px -14px rgba(212,91,85,0.65);
+}
+
+/* Credentials modal copy button */
+.credentials-modal__row button { color: var(--coral); }
+
+/* Check accent */
+.check input { accent-color: var(--coral); }
+.auth__remember .check input { accent-color: var(--coral); }
+
+/* ============================================================
+   OPERATIONS SIDEBAR — Aurum warm dark + amber/coral accent
+   ============================================================ */
+
+/* ops2 sidebar background */
+.ops2__sidebar,
+.suser-login,
+.suser-brand,
+.suser-panel {
+  --sidebar-bg: #18100a;
+}
+
+.ops2__sidebar   { background: #18100a; border-right-color: rgba(255,255,255,0.07); }
+.suser-brand     { background: #18100a; }
+.suser-panel     { background: #120d08; border-left-color: rgba(255,255,255,0.07); }
+.suser-login     { background: #120d08; }
+
+/* Badge: amber */
+.ops2__ops-badge {
+  border-color: rgba(249,176,0,0.35);
+  background: rgba(249,176,0,0.1);
+  color: #F9B000;
+}
+
+/* Avatar: amber→coral */
+.ops2__avatar,
+.ops2__topbar-avatar {
+  background: linear-gradient(135deg, #F9B000, #D45B55);
+}
+
+/* Online dot: teal */
+.ops2__online-dot { background: #2a9d8f; box-shadow: 0 0 0 3px rgba(42,157,143,0.2); }
+.ops2__status-dot { background: #2a9d8f; }
+
+@keyframes statusPulse {
+  0%,100% { box-shadow: 0 0 0 3px rgba(42,157,143,0.18); }
+  50%     { box-shadow: 0 0 0 6px rgba(42,157,143,0.05); }
+}
+
+/* Active nav item: coral/amber */
+.ops2__nav-item.is-active {
+  background: rgba(212,91,85,0.18);
+  color: #f5b8b5;
+  box-shadow: inset 2px 0 0 #D45B55;
+}
+
+.ops2__nav-item.is-active svg { color: #f5a09d; }
+
+/* Nav hover */
+.ops2__nav-item:hover {
+  background: rgba(249,176,0,0.08);
+  color: rgba(255,255,255,0.85);
+}
+
+/* Topbar background */
+.ops2__topbar {
+  background: rgba(253,249,244,0.96);
+  border-bottom-color: var(--line);
+}
+
+/* Ops body background */
+.ops2 { background: #fdf8f0; }
+
+/* Eyebrow line: coral */
+.ops2-eyebrow { color: #D45B55; }
+.ops2-eyebrow::before { background: #D45B55; }
+
+/* Card link: coral */
+.ops2-card__link { color: #D45B55; }
+.ops2-card__link:hover { color: #c04c46; }
+
+/* Chip: amber/teal */
+.ops2-chip { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+
+/* Search focus */
+.ops2-search:focus-within {
+  border-color: rgba(212,91,85,0.45);
+  box-shadow: 0 0 0 3px rgba(212,91,85,0.09);
+}
+
+/* Table row hover */
+.ops2-table tr:hover td { background: rgba(249,176,0,0.03); }
+
+/* Queue/activity hover */
+.ops2-queue li:hover,
+.ops2-activity li:hover { background: rgba(249,176,0,0.04); }
+
+/* Queue icons */
+.ops2-queue__icon          { background: rgba(249,176,0,0.12); color: #9a6500; }
+.ops2-queue__icon--candidate { background: rgba(212,91,85,0.1); color: #a0342e; }
+
+/* Activity dot */
+.ops2-activity__dot { background: var(--paper-2); color: var(--ink-2); }
+
+/* Quick actions */
+.ops2-quick-item:hover {
+  border-color: rgba(212,91,85,0.35);
+  box-shadow: 0 4px 16px -8px rgba(212,91,85,0.15);
+}
+
+/* Quick icons */
+.ops2-quick-item__icon--gold   { background: rgba(249,176,0,0.12); color: #9a6500; }
+.ops2-quick-item__icon--violet { background: rgba(212,91,85,0.1);  color: #a0342e; }
+.ops2-quick-item__icon--teal   { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+.ops2-quick-item__icon--coral  { background: rgba(232,135,42,0.1); color: #8a4a0e; }
+
+/* Stat accent lines */
+.ops2-stat--gold .ops2-stat__accent   { background: linear-gradient(90deg,#F9B000,#E8872A); }
+.ops2-stat--violet .ops2-stat__accent { background: linear-gradient(90deg,#D45B55,#B98796); }
+.ops2-stat--coral .ops2-stat__accent  { background: linear-gradient(90deg,#E8872A,#D45B55); }
+.ops2-stat--teal .ops2-stat__accent   { background: linear-gradient(90deg,#2a9d8f,#5B9BEF); }
+
+/* Stat icons */
+.ops2-stat--gold .ops2-stat__icon-wrap   { background: rgba(249,176,0,0.12); color: #9a6500; }
+.ops2-stat--violet .ops2-stat__icon-wrap { background: rgba(212,91,85,0.1);  color: #a0342e; }
+.ops2-stat--coral .ops2-stat__icon-wrap  { background: rgba(232,135,42,0.1); color: #8a4a0e; }
+.ops2-stat--teal .ops2-stat__icon-wrap   { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+
+/* Cell icons */
+.ops2-cell-name__icon              { background: rgba(249,176,0,0.12); color: #9a6500; }
+.ops2-cell-name__icon--candidate   { background: rgba(212,91,85,0.1);  color: #a0342e; }
+
+/* Status pills */
+.ops2-status--verified,
+.ops2-status--live,
+.ops2-status--published { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+
+.ops2-status--pending { background: rgba(249,176,0,0.14); color: #8a6000; }
+
+.ops2-status--rejected,
+.ops2-status--closed  { background: rgba(212,91,85,0.1); color: #8c2a24; }
+
+.ops2-status--draft   { background: rgba(42,28,12,0.07); color: var(--ink-3); }
+
+/* Ghost btn */
+.ops2-btn--ghost { background: var(--paper-2); color: var(--ink-2); }
+.ops2-btn--ghost:hover { background: var(--paper-3); }
+
+/* Filters */
+.ops2-filter:hover { border-color: rgba(212,91,85,0.4); color: var(--ink); }
+.ops2-filter span  { background: rgba(212,91,85,0.12); color: #8c2a24; }
+
+/* ============================================================
+   PORTAL SIDEBAR — Aurum teal/amber variant
+   ============================================================ */
+.portal2__sidebar { background: #18100a; border-right-color: rgba(255,255,255,0.07); }
+
+.portal2__role-badge {
+  border-color: rgba(42,157,143,0.35);
+  background: rgba(42,157,143,0.1);
+  color: #35c9a7;
+}
+
+.portal2__avatar               { background: linear-gradient(135deg,#2a9d8f,#5B9BEF); }
+.portal2__topbar-avatar        { background: linear-gradient(135deg,#2a9d8f,#5B9BEF); }
+
+.portal2__status-dot  { background: #2a9d8f; box-shadow: 0 0 0 3px rgba(42,157,143,0.2); }
+.portal2__status-dot2 { background: #2a9d8f; }
+
+.portal2__nav-btn.is-active {
+  background: rgba(42,157,143,0.18);
+  color: #8de9d0;
+  box-shadow: inset 2px 0 0 #2a9d8f;
+}
+
+.portal2__nav-btn.is-active svg { color: #6ee7c3; }
+.portal2__nav-btn:hover         { background: rgba(249,176,0,0.07); color: rgba(255,255,255,0.82); }
+
+.portal2__meta-val--good    { color: #6ee7c3; }
+.portal2__meta-val--pending { color: #F9B000; }
+
+/* Portal body background */
+.portal2 { background: #fdf8f0; }
+.portal2__topbar { background: rgba(253,249,244,0.96); border-bottom-color: var(--line); }
+
+/* Portal welcome breadcrumb */
+.portal2__crumbs strong { color: var(--ink); }
+
+/* Portal cards */
+.portal2-card__icon { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+.portal2-card__status { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+.portal2-card:hover { box-shadow: 0 4px 12px rgba(42,28,12,0.07), 0 16px 40px -20px rgba(42,28,12,0.14); }
+
+/* ============================================================
+   SUPERUSER LOGIN — Aurum warm dark
+   ============================================================ */
+.suser-brand__glow--1 { background: radial-gradient(circle, rgba(249,176,0,0.28) 0%, transparent 70%); }
+.suser-brand__glow--2 { background: radial-gradient(circle, rgba(212,91,85,0.22) 0%, transparent 70%); }
+.suser-brand__glow--3 { background: radial-gradient(circle, rgba(91,155,239,0.14) 0%, transparent 70%); }
+
+.suser-brand__eyebrow::before { background: rgba(249,176,0,0.7); }
+
+.suser-brand__tag {
+  border-color: rgba(249,176,0,0.4);
+  background: rgba(249,176,0,0.1);
+  color: #F9B000;
+}
+
+.suser-brand__headline .accent {
+  background: linear-gradient(100deg,#F9B000 0%,#E8872A 35%,#D45B55 65%,#B98796 85%,#5B9BEF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.suser-brand__check-icon { background: rgba(42,157,143,0.18); color: #35c9a7; }
+
+.suser-kicker::before { background: rgba(212,91,85,0.65); }
+
+.suser-field__control:focus-within {
+  border-color: rgba(212,91,85,0.55);
+  box-shadow: 0 0 0 4px rgba(212,91,85,0.12);
+  background: rgba(212,91,85,0.06);
+}
+
+.suser-field__control input { caret-color: #D45B55; }
+
+.suser-check input { accent-color: #D45B55; }
+
+.suser-link:hover { color: rgba(255,255,255,0.75); }
+
+.suser-error {
+  border-color: rgba(212,91,85,0.3);
+  background: rgba(212,91,85,0.09);
+  color: #f5a09d;
+}
+
+.suser-submit {
+  background: linear-gradient(100deg,#D45B55 0%,#E8872A 50%,#F9B000 100%);
+  box-shadow: 0 10px 32px -12px rgba(212,91,85,0.5);
+}
+
+.suser-submit:hover:not(:disabled) {
+  box-shadow: 0 16px 40px -14px rgba(212,91,85,0.65);
+}
+
+/* ============================================================
+   DASHBOARD — real data cards
+   ============================================================ */
+.dash-veri-block--gold   { border-color: rgba(249,176,0,0.2);  background: rgba(249,176,0,0.04); }
+.dash-veri-block--violet { border-color: rgba(212,91,85,0.2);  background: rgba(212,91,85,0.04); }
+
+.dash-veri-block__fill        { background: linear-gradient(90deg,#F9B000,#E8872A); }
+.dash-veri-block__fill--violet { background: linear-gradient(90deg,#D45B55,#B98796); }
+
+.dash-pipeline__icon--pending  { background: rgba(249,176,0,0.14);  color: #8a6000; }
+.dash-pipeline__icon--shared   { background: rgba(212,91,85,0.1);   color: #a0342e; }
+.dash-pipeline__icon--interview { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+
+.dash-pipeline__total {
+  background: rgba(212,91,85,0.06);
+  border-color: rgba(212,91,85,0.14);
+  color: #a0342e;
+}
+
+/* ============================================================
+   CANDIDATE PROFILE
+   ============================================================ */
+.cp-step:hover:not(:disabled)   { border-color: rgba(212,91,85,0.3); }
+.cp-step.is-active               { border-color: rgba(42,157,143,0.5); background: rgba(42,157,143,0.08); color: #1e7a6e; }
+.cp-step.is-active .cp-step__n  { background: #2a9d8f; }
+.cp-step.is-done                 { border-color: rgba(42,157,143,0.3); color: #2a9d8f; }
+
+.cp-pill.is-on { border-color: rgba(42,157,143,0.4); background: rgba(42,157,143,0.08); color: #1e7a6e; }
+
+.cp-upload          { border-color: rgba(42,157,143,0.35); background: linear-gradient(130deg, rgba(42,157,143,0.05), rgba(253,249,244,0.8) 70%); }
+.cp-upload.is-dragging { border-color: #2a9d8f; background: rgba(42,157,143,0.08); box-shadow: 0 0 0 4px rgba(42,157,143,0.1); }
+.cp-upload__icon    { background: rgba(42,157,143,0.12); color: #1e7a6e; }
+
+.cp-field input:focus,
+.cp-field select:focus,
+.cp-field textarea:focus {
+  border-color: rgba(212,91,85,0.5);
+  box-shadow: 0 0 0 3px rgba(212,91,85,0.08);
+}
+
+.cp-field.is-auto input,
+.cp-field.is-auto select,
+.cp-field.is-auto textarea {
+  border-color: rgba(42,157,143,0.5);
+  background: rgba(42,157,143,0.05);
+}
+
+.cp-tag     { background: rgba(42,157,143,0.12); color: #1e7a6e; }
+.cp-note    { border-color: rgba(42,157,143,0.3); background: rgba(42,157,143,0.07); color: #1e7a6e; }
+.cp-note--error { border-color: rgba(212,91,85,0.25); background: rgba(212,91,85,0.07); color: #8c2a24; }
+
+.cp-check.is-checked { border-color: rgba(42,157,143,0.5); background: rgba(42,157,143,0.06); color: #1e7a6e; }
+.cp-check input { accent-color: #2a9d8f; }
+
+.cp-summary__edit { color: var(--coral); border-bottom-color: rgba(212,91,85,0.4); }
+.cp-summary__edit:hover { border-color: var(--coral); }
+
+.cp-done__icon { background: rgba(42,157,143,0.12); color: #1e7a6e; }
+.cp-facts span { background: rgba(42,157,143,0.08); color: #1e7a6e; border-color: rgba(42,157,143,0.2); }
+
+/* ============================================================
+   VACANCY & APPLICATION
+   ============================================================ */
+.vacancy-item:hover                       { border-color: rgba(212,91,85,0.3); }
+.vacancy-item__icon                       { background: rgba(212,91,85,0.1); color: #a0342e; }
+.vacancy-item__meta span                  { background: rgba(212,91,85,0.07); color: #a0342e; }
+.vacancy-summary__item--hint              { border-color: rgba(212,91,85,0.2); background: rgba(212,91,85,0.05); color: #a0342e; }
+.vacancy-summary__item--hint svg,
+.vacancy-summary__item--hint span         { color: #a0342e; }
+
+.vacancy-table__chip                      { background: rgba(212,91,85,0.08); color: #a0342e; }
+.vacancy-table td                          { border-top-color: rgba(42,28,12,0.05); }
+.vacancy-table tbody tr:hover td          { background: rgba(249,176,0,0.03); }
+
+.job-card:hover                           { border-color: rgba(212,91,85,0.3); }
+.job-card__icon                           { background: rgba(212,91,85,0.1); color: #a0342e; }
+.job-card__match                          { background: var(--ink); }
+.job-card__meta span, .job-detail__meta span { background: rgba(212,91,85,0.08); color: #a0342e; }
+
+.job-filters button:hover:not(:disabled)  { border-color: rgba(212,91,85,0.4); color: #a0342e; }
+.job-filters button.is-active             { background: var(--ink); border-color: transparent; }
+
+.app-row:hover                            { border-color: rgba(212,91,85,0.3); }
+.app-row__icon                            { background: rgba(212,91,85,0.1); color: #a0342e; }
+.app-cv                                   { border-color: rgba(212,91,85,0.2); background: rgba(212,91,85,0.04); }
+.app-cv__icon                             { background: rgba(212,91,85,0.12); color: #a0342e; }
+
+.app-filters button:hover                 { border-color: rgba(212,91,85,0.4); color: #a0342e; }
+.app-schedule__icon, .app-selection__icon { background: rgba(212,91,85,0.1); color: #a0342e; }
+.app-selection__actions button:hover:not(:disabled) { border-color: rgba(212,91,85,0.4); color: #a0342e; }
+.app-selection__actions button.is-active  { border-color: rgba(212,91,85,0.5); background: rgba(212,91,85,0.08); color: #a0342e; }
+
+.app-status--pending  { background: rgba(249,176,0,0.14); color: #8a6000; }
+.app-status--shared   { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+.app-status--declined { background: rgba(212,91,85,0.1);  color: #8c2a24; }
+.app-status--selected { background: rgba(42,157,143,0.1); color: #1e7a6e; }
+.app-status--not-selected { background: rgba(212,91,85,0.1); color: #8c2a24; }
+
+.ops2-filter span { background: rgba(212,91,85,0.12); color: #8c2a24; }
+
+/* ============================================================
+   PORTAL PROFILE (old member-portal / profile-build)
+   ============================================================ */
+.member-portal__sidebar                       { background: #18100a; border-right-color: rgba(255,255,255,0.07); }
+.member-portal__brand-tag                     { border-color: rgba(42,157,143,0.35); background: rgba(42,157,143,0.1); color: #35c9a7; }
+.member-portal__link.is-active                { background: linear-gradient(90deg,rgba(42,157,143,0.26),rgba(91,155,239,0.14)); box-shadow: inset 2px 0 0 #2a9d8f; color: #fff; }
+.member-portal__link.is-active svg            { color: #8de9d0; }
+.member-portal__avatar                        { background: rgba(42,157,143,0.18); color: #8de9d0; }
+.member-portal__side-dot                      { background: #2a9d8f; box-shadow: 0 0 0 4px rgba(42,157,143,0.13); }
+.member-portal__detail-row strong.is-good     { color: #6ee7c3; }
+.member-portal__detail-row strong.is-pending  { color: #F9B000; }
+.member-portal__topbar { background: rgba(253,249,244,0.94); }
+.member-portal { background: #fdf8f0; }
+
+.profile-build__upload         { border-color: rgba(42,157,143,0.4); }
+.profile-build__icon           { color: var(--teal); }
+.profile-build__upload.is-dragging { border-color: var(--teal); background: var(--mint); }
+.profile-build__notice         { background: var(--mint); color: var(--teal); }
+.profile-form-group__icon      { background: var(--mint); color: var(--teal); }
+.profile-field.is-auto input,
+.profile-field.is-auto select,
+.profile-field.is-auto textarea { border-color: rgba(42,157,143,0.5); background: var(--mint); }
+.profile-field__tag            { background: var(--mint); color: var(--teal); }
+.profile-choice:hover          { border-color: var(--teal); }
+.profile-choice.is-selected    { border-color: var(--teal); background: var(--mint); }
+.profile-choice.is-selected .profile-choice__icon { background: var(--teal); }
+.setup-menu__item:hover:not(:disabled)             { border-color: var(--teal); }
+.setup-menu__item.is-active                        { border-color: var(--teal); background: var(--mint); }
+.setup-menu__item.is-active .setup-menu__number,
+.setup-menu__item.is-done .setup-menu__number      { background: var(--teal); }
+.setup-menu__copy strong svg                       { color: var(--teal); }
+.setup-panel__step                                 { color: var(--teal); }
+.setup-done__icon                                  { background: var(--mint); color: var(--teal); box-shadow: 0 0 0 8px rgba(42,157,143,0.08); }
+.setup-preview-empty                               { border-color: rgba(42,157,143,0.4); background: linear-gradient(135deg,var(--mint),var(--paper-2)); }
+.setup-preview-empty > span                        { color: var(--teal); }
+.setup-tip > span                                  { background: var(--mint); color: var(--teal); }
+.candidate-placeholder__icon                       { background: var(--mint); color: var(--teal); }
+
+/* clinic details */
+.clinic-details__grid dd.is-good    { color: var(--teal); }
+.clinic-details__grid dd.is-pending { color: #9a6500; }
+
+/* ============================================================
+   LANDING PAGE ACCENTS — Aurum palette
+   ============================================================ */
+
+/* Nav active underline */
+.nav__links a::after { background: var(--brand); }
+
+/* Stat value gradient */
+.stat__value {
+  background: var(--brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Role cards */
+.role--sky    { --tone: linear-gradient(90deg,#5B9BEF,#B98796); }
+.role--violet { --tone: linear-gradient(90deg,#B98796,#D45B55); }
+.role--gold   { --tone: var(--brand); }
+
+.role__icon        { background: rgba(91,155,239,0.1); color: var(--sky); }
+.role--violet .role__icon { background: rgba(212,91,85,0.12); color: #a0342e; }
+.role--gold .role__icon   { background: rgba(249,176,0,0.16); color: #9a6500; }
+
+/* Flow */
+.outcome__icon { background: var(--brand); }
+
+/* Phase (roadmap) */
+.phase--live { border-color: rgba(249,176,0,0.4); box-shadow: 0 30px 70px -45px rgba(212,91,85,0.5); }
+.phase__icon  { background: var(--brand-soft); border-color: var(--line); }
+.phase--live .phase__icon { background: var(--brand); border-color: transparent; color: #fff; }
+
+/* Voices */
+.voice__mark { background: var(--brand-soft); color: #9a6500; }
+
+/* FAQ open */
+.faq__item[open] .faq__plus { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* Footer */
+.footer { background: #18100a; }
+
+/* CTA panel */
+.cta__panel {
+  background: radial-gradient(ellipse 70% 90% at 10% 0%, #2a1508 0%, #160c06 55%, #0e0804 100%);
+}
+
+.cta__glow {
+  background: radial-gradient(circle, rgba(212,91,85,0.38), rgba(185,135,150,0.16) 45%, transparent 68%);
+}
+
+.cta__grid {
+  background-image:
+    linear-gradient(to right,  rgba(255,255,255,0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.055) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 70% 80% at 20% 10%, #000 20%, transparent 72%);
+}
+
+/* Trust dark section */
+.trust {
+  background: radial-gradient(ellipse 80% 70% at 15% 0%, #2a1a0e 0%, var(--dark) 55%, #0e0806 100%);
+}
+
+.trust__glow {
+  background: radial-gradient(circle, rgba(212,91,85,0.24), transparent 62%);
+}
+
+.pillar__icon { color: #F9B000; }
+
+.verify__badge { background: rgba(249,176,0,0.16); color: #F9B000; }
+
+/* Compare */
+.cmp__row--head .cmp__cell--brand {
+  background: linear-gradient(180deg, rgba(249,176,0,0.14), rgba(212,91,85,0.16));
+}
+
+.cmp__cell--brand { background: rgba(212,91,85,0.045); }
+
+.cmp__note { border-color: rgba(212,91,85,0.16); background: var(--brand-soft); }
+.cmp__note > svg { color: var(--coral); }
+
+.cmp__mark--yes { background: var(--mint); color: var(--teal); }
+
+/* Docs */
+.doc-card__mark { background: var(--brand); }
+
+/* Pipeline */
+.pipeline__step::before { background: var(--brand); }
+
+/* Auth aurora in portal */
+.auth__aurora {
+  background:
+    radial-gradient(closest-side at 22% 42%, rgba(249,176,0,0.55), transparent 70%),
+    radial-gradient(closest-side at 62% 30%, rgba(212,91,85,0.45), transparent 72%),
+    radial-gradient(closest-side at 82% 62%, rgba(91,155,239,0.38), transparent 70%) !important;
+}
+
+/* ============================================================
+   GLOBAL: button brand style
+   ============================================================ */
+.btn--brand {
+  background: var(--brand);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  box-shadow: 0 14px 34px -18px rgba(212,91,85,0.6);
+}
+.btn--brand:hover { background-position: 100% 50%; }
+
+/* Auth submit */
+.btn.btn--brand.auth__submit {
+  background: var(--brand) !important;
+  background-size: 200% 100% !important;
+  background-position: 0% 50% !important;
+  box-shadow: 0 8px 28px -12px rgba(212,91,85,0.5) !important;
+}
+
+/* Checkbox accents */
+.ops-pref input:checked + .ops-pref__box { border-color: var(--coral); background: var(--coral); }
+
+/* Old ops sidebar link active */
+.ops__link.is-active {
+  background: linear-gradient(90deg,rgba(212,91,85,0.28),rgba(91,155,239,0.14));
+  box-shadow: inset 2px 0 0 #D45B55;
+}
+.ops__link.is-active svg { color: #f5a09d; }
+
+/* Old ops brand tag */
+.ops__brand-tag { border-color: rgba(249,176,0,0.35); background: rgba(249,176,0,0.12); color: #F9B000; }
+.ops__side-dot  { background: #2a9d8f; box-shadow: 0 0 0 4px rgba(42,157,143,0.13); }
+.ops__avatar    { background: var(--brand); }
+
+/* Old ops status */
+.ops-status--verified,
+.ops-status--live,
+.ops-status--published,
+.ops-status--confirmed { background: var(--mint); color: #1e7a6e; }
+
+.ops-status--pending, .ops-status--inreview { background: rgba(249,176,0,0.16); color: #8a6000; }
+.ops-status--rejected, .ops-status--draft,
+.ops-status--closed { background: rgba(212,91,85,0.11); color: #8c2a24; }
+
+/* Old ops cell icon */
+.ops-cell-icon { background: rgba(249,176,0,0.13); color: #9a6500; }
+.ops-cell-icon--candidate, .ops-cell-icon--violet { background: rgba(212,91,85,0.1); color: #a0342e; }
+
+/* Old ops quick links hover */
+.ops-quick a:hover { border-color: rgba(212,91,85,0.4); }
+.ops-quick a > svg:first-child { color: var(--coral); }
+
+/* Old ops eyebrow */
+.ops-eyebrow { color: var(--coral); }
+
+/* Old ops card link */
+.ops-card__link { color: var(--coral); }
+
+/* Ops mini list icons */
+.ops-mini-list__icon { background: rgba(249,176,0,0.13); color: #9a6500; }
+.ops-mini-list__icon--candidate { background: rgba(212,91,85,0.1); color: #a0342e; }
+
+/* Ops review icons */
+.ops-review__icon { background: rgba(249,176,0,0.14); color: #9a6500; }
+.ops-review__icon--candidate { background: rgba(212,91,85,0.1); color: #a0342e; }
+
+/* Ops filter */
+.ops-filter span { background: rgba(212,91,85,0.14); color: #8c2a24; }
+.ops-filter.is-active { background: var(--ink); }
+
+/* Bars */
+.ops-bars__fill { background: var(--brand); }
+
+/* Chart bars */
+.ops-chart__bar { background: linear-gradient(180deg,#D45B55,#B98796); opacity: 0.9; }
+.ops-chart__col:last-child .ops-chart__bar { background: linear-gradient(180deg,#F9B000,#E8872A); }
+
+/* Portal icon */
+.portal__icon { background: var(--brand-soft); color: var(--coral); }
+
+/* gradient text */
+.grad-text {
+  background: var(--brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Toast icon */
+.toast__icon { background: linear-gradient(140deg,#F9B000,#D45B55); }

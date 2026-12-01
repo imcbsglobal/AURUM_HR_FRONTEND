@@ -1,0 +1,188 @@
+/* Clinic profile — a focused, card-led presentation inside the portal. */
+.psh-clinic {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(232, 135, 42, 0.2);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 42px -30px rgba(42, 28, 12, 0.4);
+}
+
+.psh-clinic::before {
+  position: absolute;
+  top: -82px;
+  right: -60px;
+  width: 210px;
+  height: 210px;
+  content: '';
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249, 176, 0, 0.18), rgba(249, 176, 0, 0));
+  pointer-events: none;
+}
+
+.psh-clinic__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 27px 28px;
+  border-bottom: 1px solid rgba(42, 28, 12, 0.07);
+  background: linear-gradient(115deg, #fffdf9 0%, #fff7ec 100%);
+}
+
+.psh-clinic__identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 14px;
+}
+
+.psh-clinic__icon {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #F9B000, #E8872A);
+  box-shadow: 0 10px 22px -11px rgba(232, 135, 42, 0.8);
+  color: #fff;
+}
+
+.psh-clinic__eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: #b66c18;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.psh-clinic__title {
+  overflow: hidden;
+  margin: 0 0 5px;
+  color: #2a1c0c;
+  font-size: clamp(1.12rem, 2vw, 1.35rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psh-clinic__sub {
+  color: #7d705f;
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.psh-clinic__status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.psh-clinic__status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.psh-clinic__status--verified { border-color: #a7e5d7; background: #ecfdf7; color: #087a62; }
+.psh-clinic__status--pending { border-color: #fde0aa; background: #fff9eb; color: #a2630a; }
+.psh-clinic__status--rejected { border-color: #fecaca; background: #fff4f4; color: #b42318; }
+
+.psh-clinic__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin: 0;
+  padding: 20px 22px;
+}
+
+.psh-clinic__row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid #f0ebe5;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #fff, #fffcf8);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.psh-clinic__row:hover {
+  border-color: rgba(232, 135, 42, 0.35);
+  box-shadow: 0 10px 22px -19px rgba(42, 28, 12, 0.45);
+  transform: translateY(-2px);
+}
+
+.psh-clinic__row-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff1df;
+  color: #d27820;
+}
+
+.psh-clinic__row > div { min-width: 0; }
+
+.psh-clinic__row dt {
+  margin: 0 0 3px;
+  color: #958776;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.psh-clinic__row dd {
+  overflow: hidden;
+  margin: 0;
+  color: #332313;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psh-clinic__hint {
+  position: relative;
+  margin: 0 22px 22px;
+  padding: 11px 13px;
+  border: 1px solid #d9eee8;
+  border-radius: 11px;
+  background: #f4fcf9;
+  color: #387466;
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.psh-clinic__hint svg { color: #15967a; }
+
+@media (max-width: 700px) {
+  .psh-clinic__head { padding: 21px 18px; }
+  .psh-clinic__grid { grid-template-columns: 1fr; padding: 15px; }
+  .psh-clinic__hint { margin: 0 15px 15px; }
+}
+
+@media (max-width: 450px) {
+  .psh-clinic__head { align-items: flex-start; flex-direction: column; }
+  .psh-clinic__status { margin-left: 62px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psh-clinic__row { transition: none; }
+  .psh-clinic__row:hover { transform: none; }
+}

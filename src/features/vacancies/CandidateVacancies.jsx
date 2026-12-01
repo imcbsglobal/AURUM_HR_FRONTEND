@@ -4,7 +4,7 @@ import { vacanciesApi } from '../../api'
 import { readSession } from '../../lib/session'
 import ApplyButton from '../applications/ApplyButton'
 
-export default function CandidateVacancies({ profile }) {
+export default function CandidateVacancies({ profile, embedded = false }) {
   const [vacancies, setVacancies] = useState([])
   const [titleQuery, setTitleQuery] = useState('')
   const [placeQuery, setPlaceQuery] = useState('')
@@ -70,15 +70,39 @@ export default function CandidateVacancies({ profile }) {
   })
 
   return (
-    <section className="vacancy-panel vacancy-panel--jobs">
-      <div className="job-toolbar">
-        <div className="job-toolbar__heading">
-          <span className="eyebrow"><span className="dot" /> Job board</span>
-          <h2>Job openings</h2>
-          <p>Specialty matches first</p>
-        </div>
+    <section className={embedded ? 'vacancy-panel--jobs' : 'vacancy-panel vacancy-panel--jobs'}>
+      {!embedded && (
+        <div className="job-toolbar">
+          <div className="job-toolbar__heading">
+            <span className="eyebrow"><span className="dot" /> Job board</span>
+            <h2>Job openings</h2>
+            <p>Specialty matches first</p>
+          </div>
 
-        <div className="job-search">
+          <div className="job-search">
+            <label className="ops-search">
+              <Icon name="search" size={15} />
+              <input
+                type="search"
+                value={titleQuery}
+                placeholder="Job title or specialty"
+                onChange={(event) => setTitleQuery(event.target.value)}
+              />
+            </label>
+            <label className="ops-search">
+              <Icon name="search" size={15} />
+              <input
+                type="search"
+                value={placeQuery}
+                placeholder="Place or clinic"
+                onChange={(event) => setPlaceQuery(event.target.value)}
+              />
+            </label>
+          </div>
+        </div>
+      )}
+      {embedded && (
+        <div className="job-search" style={{ marginBottom: 14 }}>
           <label className="ops-search">
             <Icon name="search" size={15} />
             <input
@@ -98,8 +122,7 @@ export default function CandidateVacancies({ profile }) {
             />
           </label>
         </div>
-
-      </div>
+      )}
 
       {error && <p className="auth__error" role="alert">{error}</p>}
 

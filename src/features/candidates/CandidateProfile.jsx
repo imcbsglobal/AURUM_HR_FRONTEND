@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import { API_BASE_URL, profileApi } from '../../api'
 import { CITIES, SPECIALTIES } from '../auth/config'
+import { useToast } from '../../components/ui/Toast'
 
 const FIELD_KEYS = [
   'full_name', 'phone', 'specialty', 'experience_years',
@@ -55,6 +56,7 @@ function cvHref(url) {
 }
 
 export default function CandidateProfile({ token, name, onProfileChange }) {
+  const { pushToast } = useToast()
   const fileRef = useRef(null)
   const [profile, setProfile] = useState(null)
   const [form, setForm] = useState(null)
@@ -126,8 +128,11 @@ export default function CandidateProfile({ token, name, onProfileChange }) {
     setNotice('')
     try {
       applyParsed(await profileApi.uploadResume(token, file))
+      pushToast('CV uploaded and details extracted.', 'success')
     } catch (err) {
-      setError(err.message)
+      const message = err.message || 'Could not upload the CV.'
+      setError(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }
@@ -151,8 +156,11 @@ export default function CandidateProfile({ token, name, onProfileChange }) {
     setNotice('')
     try {
       applyParsed(await profileApi.recheckResume(token))
+      pushToast('CV rechecked and profile details refreshed.', 'info')
     } catch (err) {
-      setError(err.message)
+      const message = err.message || 'Could not recheck the CV.'
+      setError(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }
@@ -160,7 +168,9 @@ export default function CandidateProfile({ token, name, onProfileChange }) {
 
   const save = async () => {
     if (review !== 'yes') {
-      setError('Check the details and confirm they are correct before saving.')
+      const message = 'Check the details and confirm they are correct before saving.'
+      setError(message)
+      pushToast(message, 'warning')
       return
     }
 
@@ -181,8 +191,11 @@ export default function CandidateProfile({ token, name, onProfileChange }) {
       setReview('yes')
       setNotice('Profile saved. You can edit it any time.')
       setStep('done')
+      pushToast('Profile saved successfully.', 'success')
     } catch (err) {
-      setError(err.message)
+      const message = err.message || 'Could not save the profile.'
+      setError(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }

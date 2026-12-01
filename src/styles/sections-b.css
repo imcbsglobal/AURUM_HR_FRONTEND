@@ -212,7 +212,7 @@
 
 .trust {
   overflow: hidden;
-  background: radial-gradient(ellipse 80% 70% at 15% 0%, #17233a 0%, var(--dark) 55%, #070c14 100%);
+  background: radial-gradient(ellipse 80% 70% at 15% 0%, #2a1a0e 0%, var(--dark) 55%, #0e0806 100%);
 }
 
 .trust__glow {
@@ -222,7 +222,7 @@
   width: 720px;
   height: 720px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(122, 90, 248, 0.28), transparent 62%);
+  background: radial-gradient(circle, rgba(212,91,85,0.24), transparent 62%);
   filter: blur(20px);
   pointer-events: none;
 }
@@ -270,9 +270,9 @@
   height: 40px;
   border-radius: 12px;
   margin-bottom: 14px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255,255,255,0.06);
   border: 1px solid var(--dark-line);
-  color: #f0a93b;
+  color: #F9B000;
 }
 
 .verify {
@@ -301,8 +301,8 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: rgba(240, 169, 59, 0.16);
-  color: #f0a93b;
+  background: rgba(249,176,0,0.16);
+  color: #F9B000;
 }
 
 .verify__head > div {
@@ -928,9 +928,9 @@
   gap: 48px;
   padding: 64px;
   border-radius: 36px;
-  background: radial-gradient(ellipse 70% 90% at 10% 0%, #1b2740 0%, #0d1420 55%, #080d15 100%);
+  background: radial-gradient(ellipse 70% 90% at 10% 0%, #2a1508 0%, #160c06 55%, #0e0804 100%);
   color: #fff;
-  box-shadow: 0 60px 120px -60px rgba(16, 24, 39, 0.7);
+  box-shadow: 0 60px 120px -60px rgba(42,28,12,0.7);
 }
 
 .cta__glow {
@@ -939,7 +939,7 @@
   width: 620px;
   height: 620px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(238, 90, 68, 0.34), rgba(122, 90, 248, 0.16) 45%, transparent 68%);
+  background: radial-gradient(circle, rgba(212,91,85,0.38), rgba(185,135,150,0.16) 45%, transparent 68%);
   filter: blur(10px);
   pointer-events: none;
 }

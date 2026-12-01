@@ -8,21 +8,19 @@ export function OperationsProvider({ children }) {
   const [clinics, setClinics] = useState([])
   const [candidates, setCandidates] = useState([])
   const [vacancies, setVacancies] = useState([])
+  const [applications, setApplications] = useState([])
+
   const [clinicLoading, setClinicLoading] = useState(true)
   const [clinicError, setClinicError] = useState('')
   const [candidateLoading, setCandidateLoading] = useState(true)
   const [candidateError, setCandidateError] = useState('')
   const [vacancyLoading, setVacancyLoading] = useState(true)
   const [vacancyError, setVacancyError] = useState('')
+  const [appLoading, setAppLoading] = useState(true)
 
   const refreshClinics = useCallback(async () => {
     const session = readSession()
-    if (!session?.token) {
-      setClinics([])
-      setClinicLoading(false)
-      return
-    }
-
+    if (!session?.token) { setClinics([]); setClinicLoading(false); return }
     setClinicLoading(true)
     setClinicError('')
     try {
@@ -37,12 +35,7 @@ export function OperationsProvider({ children }) {
 
   const refreshCandidates = useCallback(async () => {
     const session = readSession()
-    if (!session?.token) {
-      setCandidates([])
-      setCandidateLoading(false)
-      return
-    }
-
+    if (!session?.token) { setCandidates([]); setCandidateLoading(false); return }
     setCandidateLoading(true)
     setCandidateError('')
     try {
@@ -57,12 +50,7 @@ export function OperationsProvider({ children }) {
 
   const refreshVacancies = useCallback(async () => {
     const session = readSession()
-    if (!session?.token) {
-      setVacancies([])
-      setVacancyLoading(false)
-      return
-    }
-
+    if (!session?.token) { setVacancies([]); setVacancyLoading(false); return }
     setVacancyLoading(true)
     setVacancyError('')
     try {
@@ -75,38 +63,62 @@ export function OperationsProvider({ children }) {
     }
   }, [])
 
+  const refreshApplications = useCallback(async () => {
+    const session = readSession()
+    if (!session?.token) { setApplications([]); setAppLoading(false); return }
+    setAppLoading(true)
+    try {
+      setApplications(await operationsApi.listApplications(session.token))
+    } catch {
+      setApplications([])
+    } finally {
+      setAppLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
     refreshClinics()
     refreshCandidates()
     refreshVacancies()
-  }, [refreshClinics, refreshCandidates, refreshVacancies])
+    refreshApplications()
+  }, [refreshClinics, refreshCandidates, refreshVacancies, refreshApplications])
 
-  const value = useMemo(
-    () => ({
-      clinics,
-      candidates,
-      vacancies,
-      clinicLoading,
-      clinicError,
-      candidateLoading,
-      candidateError,
-      vacancyLoading,
-      vacancyError,
-      refreshClinics,
-      refreshCandidates,
-      refreshVacancies,
-      pendingCount:
-        clinics.filter((item) => item.status === 'Pending').length +
-        candidates.filter((item) => item.status === 'Pending').length,
-    }),
-    [
-      clinics, candidates, vacancies,
-      clinicLoading, clinicError,
-      candidateLoading, candidateError,
-      vacancyLoading, vacancyError,
-      refreshClinics, refreshCandidates, refreshVacancies,
-    ]
-  )
+  const verifyClinic = useCallback(async (userId, status) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    const updated = await operationsApi.updateClinicVerification(session.token, userId, status)
+    setClinics((prev) => prev.map((c) => (c.id === userId ? updated : c)))
+    return updated
+  }, [])
+
+  const value = useMemo(() => ({
+    clinics,
+    candidates,
+    vacancies,
+    applications,
+    clinicLoading,
+    clinicError,
+    candidateLoading,
+    candidateError,
+    vacancyLoading,
+    vacancyError,
+    appLoading,
+    refreshClinics,
+    refreshCandidates,
+    refreshVacancies,
+    refreshApplications,
+    verifyClinic,
+    pendingCount:
+      clinics.filter((item) => item.status === 'Pending').length +
+      candidates.filter((item) => item.status === 'Pending').length,
+  }), [
+    clinics, candidates, vacancies, applications,
+    clinicLoading, clinicError,
+    candidateLoading, candidateError,
+    vacancyLoading, vacancyError, appLoading,
+    refreshClinics, refreshCandidates, refreshVacancies, refreshApplications,
+    verifyClinic,
+  ])
 
   return <OperationsContext.Provider value={value}>{children}</OperationsContext.Provider>
 }

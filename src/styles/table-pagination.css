@@ -1,0 +1,99 @@
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-top: 1px solid #e8edf3;
+  color: #64748b;
+  font-size: 0.77rem;
+}
+
+.table-pagination__size,
+.table-pagination__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.table-pagination__size span {
+  white-space: nowrap;
+}
+
+.table-pagination select {
+  height: 28px;
+  min-width: 58px;
+  padding: 0 22px 0 8px;
+  border: 1px solid #d8e0ea;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-weight: 600;
+}
+
+.table-pagination__summary {
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table-pagination__controls button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid #d8e0ea;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.table-pagination__controls button:not(:disabled):hover {
+  border-color: #9ba9b9;
+  background: #f8fafc;
+}
+
+.table-pagination__controls button:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+
+.table-pagination__controls span {
+  min-width: 32px;
+  text-align: center;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Existing table footers supply the surrounding border and padding. */
+.ops2-table-foot .table-pagination,
+.dir-foot .table-pagination,
+.table-footer .table-pagination,
+.table-footer-professional .table-pagination {
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border-top: 0;
+}
+
+.footer-info .table-pagination,
+.footer-info-professional .table-pagination {
+  justify-content: flex-start;
+}
+
+@media (max-width: 640px) {
+  .table-pagination {
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .table-pagination__summary {
+    display: none;
+  }
+}

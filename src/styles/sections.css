@@ -265,7 +265,7 @@
   height: 520px;
   left: -6%;
   top: 4%;
-  background: rgba(240, 169, 59, 0.34);
+  background: rgba(249, 176, 0, 0.36);
   animation: drift 20s ease-in-out infinite;
 }
 
@@ -274,7 +274,7 @@
   height: 420px;
   left: 26%;
   top: 42%;
-  background: rgba(238, 90, 68, 0.24);
+  background: rgba(212, 91, 85, 0.26);
   animation: drift 24s ease-in-out infinite reverse;
 }
 
@@ -283,7 +283,7 @@
   height: 540px;
   right: 6%;
   top: 2%;
-  background: rgba(122, 90, 248, 0.2);
+  background: rgba(185, 135, 150, 0.22);
   animation: drift 26s ease-in-out infinite;
 }
 
@@ -292,7 +292,7 @@
   height: 380px;
   right: -4%;
   top: 48%;
-  background: rgba(47, 124, 246, 0.2);
+  background: rgba(91, 155, 239, 0.22);
   animation: drift 22s ease-in-out infinite reverse;
 }
 
@@ -531,7 +531,7 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: rgba(47, 124, 246, 0.1);
+  background: rgba(91, 155, 239, 0.1);
   color: var(--sky);
 }
 
@@ -755,11 +755,11 @@
 }
 
 .role--sky {
-  --tone: linear-gradient(90deg, #2f7cf6, #7a5af8);
+  --tone: linear-gradient(90deg, #5B9BEF, #B98796);
 }
 
 .role--violet {
-  --tone: linear-gradient(90deg, #7a5af8, #ee5a44);
+  --tone: linear-gradient(90deg, #B98796, #D45B55);
 }
 
 .role--gold {
@@ -779,18 +779,18 @@
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: rgba(47, 124, 246, 0.1);
+  background: rgba(91, 155, 239, 0.1);
   color: var(--sky);
 }
 
 .role--violet .role__icon {
-  background: rgba(122, 90, 248, 0.12);
-  color: #6b4df3;
+  background: rgba(185, 135, 150, 0.14);
+  color: #9e5a6e;
 }
 
 .role--gold .role__icon {
-  background: rgba(240, 169, 59, 0.16);
-  color: #c47f12;
+  background: rgba(249, 176, 0, 0.16);
+  color: #b07a00;
 }
 
 .role__kicker {
@@ -891,15 +891,15 @@
   gap: 6px;
   padding: 18px 16px;
   border-radius: 16px;
-  background: rgba(240, 169, 59, 0.06);
-  border: 1px solid rgba(240, 169, 59, 0.2);
+  background: rgba(249, 176, 0, 0.06);
+  border: 1px solid rgba(249, 176, 0, 0.2);
 }
 
 .ops-steps__num {
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #b8730a;
+  color: #9a6500;
 }
 
 .ops-steps strong {

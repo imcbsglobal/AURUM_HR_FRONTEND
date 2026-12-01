@@ -2,275 +2,380 @@ import { Fragment, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { API_BASE_URL } from '../../api'
 import Icon from '../../components/ui/Icon'
-import PageHeader from './components/PageHeader'
+import { useToast } from '../../components/ui/Toast'
+import { TablePagination, useTablePagination } from '../../components/ui/TablePagination'
 import { useOperations } from './store'
 
-function valueOrDash(value) {
-  return value || '—'
-}
+function valueOrDash(v) { return v || '—' }
 
 function cvHref(url) {
   if (!url) return ''
   return /^https?:\/\//.test(url) ? url : `${API_BASE_URL}${url}`
 }
 
+/** Two-letter initials from a name */
+function getInitials(name) {
+  if (!name) return '?'
+  return name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+}
+
+/** Pick a colour from a small palette based on the string */
+const AVATAR_COLORS = [
+  { bg: '#FEF3E2', fg: '#D45B55' },
+  { bg: '#E8F5E9', fg: '#2a9d8f' },
+  { bg: '#FDE8E8', fg: '#c94632' },
+  { bg: '#E3F0FF', fg: '#5B9BEF' },
+  { bg: '#FFF8E1', fg: '#F9B000' },
+  { bg: '#F3E8FF', fg: '#B98796' },
+]
+
+function avatarColor(name) {
+  if (!name) return AVATAR_COLORS[0]
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffff
+  return AVATAR_COLORS[h % AVATAR_COLORS.length]
+}
+
+/** Status pill with dot */
+function StatusPill({ status }) {
+  const s = (status || '').toLowerCase()
+  let cls = 'dir-status'
+  if (s === 'verified') cls += ' dir-status--verified'
+  else if (s === 'pending') cls += ' dir-status--pending'
+  else if (s === 'rejected') cls += ' dir-status--rejected'
+  return (
+    <span className={cls}>
+      <span className="dir-status__dot" />
+      {status || '—'}
+    </span>
+  )
+}
+
+
+
 export default function Directory({ type }) {
   const {
-    clinics,
-    candidates,
-    clinicLoading,
-    clinicError,
-    candidateLoading,
-    candidateError,
-    refreshClinics,
-    refreshCandidates,
+    clinics, candidates,
+    clinicLoading, clinicError, candidateLoading, candidateError,
+    refreshClinics, refreshCandidates,
+    verifyClinic,
   } = useOperations()
+  const { pushToast } = useToast()
+
   const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('All')
   const [openId, setOpenId] = useState(null)
+  const [verifyBusyId, setVerifyBusyId] = useState(null)
+  const [verifyError, setVerifyError] = useState('')
 
   const isClinic = type === 'clinic'
   const rows = isClinic ? clinics : candidates
 
+  const loading = isClinic ? clinicLoading : candidateLoading
+  const error = isClinic ? clinicError : candidateError
+  const retry = isClinic ? refreshClinics : refreshCandidates
+
+  async function handleVerify(userId, nextStatus) {
+    setVerifyError('')
+    setVerifyBusyId(userId)
+    try {
+      await verifyClinic(userId, nextStatus)
+      setOpenId(null)
+      pushToast(
+        `Clinic status updated to ${nextStatus}.`,
+        nextStatus === 'Verified' ? 'success' : nextStatus === 'Rejected' ? 'warning' : 'info',
+      )
+    } catch (e) {
+      const msg = e.message || 'Could not update clinic status.'
+      setVerifyError(msg)
+      pushToast(msg, 'error')
+    } finally {
+      setVerifyBusyId(null)
+    }
+  }
+
+  /* ── Filtered rows ── */
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase()
     return rows.filter((item) => {
-      const haystack = isClinic
+      if (statusFilter !== 'All' && item.status !== statusFilter) return false
+      if (!term) return true
+      const hay = isClinic
         ? `${item.name} ${item.city} ${item.contact} ${item.email} ${item.licence}`.toLowerCase()
         : `${item.name} ${item.specialty} ${item.email} ${item.location}`.toLowerCase()
-      return !term || haystack.includes(term)
+      return hay.includes(term)
     })
-  }, [rows, query, isClinic])
+  }, [rows, query, statusFilter, isClinic])
+  const pagination = useTablePagination(visible)
 
-  const title = isClinic ? 'Clinics' : 'Candidates'
-  const showRows = isClinic
-    ? (!clinicLoading && !clinicError)
-    : (!candidateLoading && !candidateError)
+  const title   = isClinic ? 'Clinics' : 'Candidates'
+  const oppLink = isClinic ? '/operations/candidates' : '/operations/clinics'
+  const oppLabel = isClinic ? 'View candidates' : 'View clinics'
 
   return (
     <>
-      <PageHeader
-        eyebrow="Network directory"
-        title={title}
-        description={
-          isClinic
-            ? 'Every registered clinic, with the contact details on file.'
-            : 'Every registered candidate profile, with the details needed to shortlist them.'
-        }
-        actions={
-          <Link
-            className="btn btn--brand btn--sm"
-            to={isClinic ? '/operations/candidates' : '/operations/clinics'}
-          >
-            {isClinic ? 'View candidates' : 'View clinics'}
-            <Icon name="arrow" size={15} />
-          </Link>
-        }
-      />
+      {/* ── Page header ── */}
+      <div className="dir-head">
+        <div>
+          <h1 className="dir-head__title">{title}</h1>
+          <p className="dir-head__sub">
+            {isClinic
+              ? 'Every registered clinic, with the contact details on file.'
+              : 'Every registered candidate profile, with the details needed to shortlist them.'}
+          </p>
+        </div>
+        <Link className="dir-head__btn" to={oppLink}>
+          {oppLabel}
+          <Icon name="arrow" size={14} />
+        </Link>
+      </div>
 
-      <section className="ops-card">
-        <div className="ops-toolbar">
-          <label className="ops-search">
-            <Icon name="search" size={16} />
+      {/* ── Table card ── */}
+      <div className="dir-card">
+        {/* Toolbar */}
+        <div className="dir-toolbar">
+          <label className="dir-search">
+            <Icon name="search" size={15} />
             <input
               type="search"
               value={query}
-              placeholder={isClinic ? 'Search clinics, cities, contacts' : 'Search names, specialties, reg. no.'}
-              onChange={(event) => setQuery(event.target.value)}
+              placeholder={isClinic ? 'Search clinics, cities, contacts…' : 'Search names, specialties…'}
+              onChange={(e) => { setQuery(e.target.value); setOpenId(null) }}
             />
           </label>
+          <div className="dir-filters" role="group" aria-label="Filter by status">
+            {(isClinic
+              ? ['All', 'Verified', 'Pending', 'Rejected']
+              : ['All', 'Verified', 'Pending']
+            ).map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={`dir-filter${statusFilter === f ? ' is-active' : ''}`}
+                onClick={() => { setStatusFilter(f); setOpenId(null) }}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+          <span className="dir-count">{visible.length} records</span>
         </div>
 
-        {isClinic && clinicLoading && (
-          <div className="ops-empty ops-empty--large">
-            <Icon name="building" size={22} />
-            <strong>Loading registered clinics…</strong>
-            <span>Reading clinic profiles from AURUM.</span>
+        {/* Loading */}
+        {loading && (
+          <div className="dir-empty">
+            <div className="dir-empty__icon"><Icon name={isClinic ? 'building' : 'users'} size={22} /></div>
+            <strong>Loading {title.toLowerCase()}…</strong>
           </div>
         )}
 
-        {isClinic && clinicError && (
-          <div className="ops-empty ops-empty--large ops-empty--error">
-            <Icon name="close" size={22} />
-            <strong>Couldn't load clinics</strong>
-            <span>{clinicError}</span>
-            <button type="button" className="ops-btn ops-btn--small" onClick={refreshClinics}>
-              Try again
-            </button>
+        {/* Error */}
+        {error && (
+          <div className="dir-empty">
+            <div className="dir-empty__icon"><Icon name="close" size={22} /></div>
+            <strong>Couldn't load {title.toLowerCase()}</strong>
+            <span>{error}</span>
+            <button type="button" className="dir-btn" onClick={retry} style={{ marginTop: 10 }}>Try again</button>
+          </div>
+        )}
+        {verifyError && (
+          <div className="dir-empty" style={{ padding: '12px 18px' }}>
+            <span style={{ color: '#c94632', fontSize: '0.85rem' }}>{verifyError}</span>
           </div>
         )}
 
-        {!isClinic && candidateLoading && (
-          <div className="ops-empty ops-empty--large">
-            <Icon name="users" size={22} />
-            <strong>Loading registered candidates…</strong>
-            <span>Reading candidate profiles from AURUM.</span>
-          </div>
-        )}
+        {/* Table */}
+        {!loading && !error && (
+          <>
+            <div className="dir-table-wrap">
+              <table className="dir-table">
+                <thead>
+                  <tr>
+                    <th className="table-number" scope="col">No.</th>
+                    <th>{isClinic ? 'Clinic' : 'Candidate'}</th>
+                    <th>Location</th>
+                    <th>{isClinic ? 'Primary contact' : 'Specialty'}</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagination.pageRows.map((item, index) => {
+                    const initials = getInitials(item.name)
+                    const color    = avatarColor(item.name)
+                    const location = isClinic
+                      ? (item.city ? `${item.city}, Kerala` : '—')
+                      : (item.location || '—')
+                    const contactName  = isClinic ? item.contact : item.specialty
+                    const contactEmail = isClinic ? item.email   : item.email
 
-        {!isClinic && candidateError && (
-          <div className="ops-empty ops-empty--large ops-empty--error">
-            <Icon name="close" size={22} />
-            <strong>Couldn't load candidates</strong>
-            <span>{candidateError}</span>
-            <button type="button" className="ops-btn ops-btn--small" onClick={refreshCandidates}>
-              Try again
-            </button>
-          </div>
-        )}
-
-        {showRows && (
-          <div className="ops-table-wrap">
-            <table className="ops-table">
-              <thead>
-                <tr>
-                  <th>{isClinic ? 'Clinic' : 'Candidate'}</th>
-                  <th>{isClinic ? 'Location' : 'Specialty'}</th>
-                  <th>{isClinic ? 'Primary contact' : 'Email'}</th>
-                  <th>{isClinic ? 'Email' : 'Experience'}</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((item) => (
-                  <Fragment key={item.id}>
-                    <tr>
-                      <td>
-                        <span className="ops-cell-title">
-                          <span className={`ops-cell-icon ops-cell-icon--${type}`}>
-                            <Icon name={isClinic ? 'building' : 'badge'} size={15} />
-                          </span>
-                          <span>
-                            <strong>{item.name}</strong>
-                            <small>Joined {item.joined}</small>
-                          </span>
-                        </span>
-                      </td>
-                      <td>{isClinic ? item.city : item.specialty}</td>
-                      <td>{isClinic ? item.contact : valueOrDash(item.email)}</td>
-                      <td>{isClinic ? valueOrDash(item.email) : `${item.experience} yrs`}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="ops-btn ops-btn--small ops-btn--quiet"
-                          aria-expanded={openId === item.id}
-                          onClick={() => setOpenId(openId === item.id ? null : item.id)}
-                        >
-                          {openId === item.id ? 'Hide' : 'Details'}
-                        </button>
-                      </td>
-                    </tr>
-
-                    {openId === item.id && (
-                      <tr className="ops-details-row">
-                        <td colSpan={5}>
-                          <div className="ops-details-panel">
-                            <div className="ops-details-panel__head">
-                              <span>
-                                <strong>{item.name}</strong>
-                                <small>{valueOrDash(item.email)}</small>
-                              </span>
-                              <button
-                                type="button"
-                                className="ops-btn ops-btn--small ops-btn--quiet"
-                                onClick={() => setOpenId(null)}
+                    return (
+                      <Fragment key={item.id}>
+                        <tr className={openId === item.id ? 'is-open' : ''}>
+                          <td className="table-number">{pagination.start + index + 1}</td>
+                          <td>
+                            <div className="dir-row-name">
+                              <span
+                                className="dir-av"
+                                style={{ background: color.bg, color: color.fg }}
                               >
-                                Close
-                              </button>
+                                {initials}
+                              </span>
+                              <div className="dir-row-name__copy">
+                                <strong>{item.name}</strong>
+                                <small>Joined {item.joined || '—'}</small>
+                              </div>
                             </div>
+                          </td>
+                          <td className="dir-cell-muted">{location}</td>
+                          <td>
+                            <div className="dir-contact">
+                              <span>{valueOrDash(contactName)}</span>
+                              {contactEmail && <small>{contactEmail}</small>}
+                            </div>
+                          </td>
+                          <td style={{ position: 'relative' }}>
                             {isClinic ? (
-                              <dl className="ops-details">
-                                <dt>Clinic name</dt>
-                                <dd>{valueOrDash(item.name)}</dd>
-                                <dt>Primary contact</dt>
-                                <dd>{valueOrDash(item.contact)}</dd>
-                                <dt>Work email</dt>
-                                <dd>{valueOrDash(item.email)}</dd>
-                                <dt>Mobile number</dt>
-                                <dd>{valueOrDash(item.phone)}</dd>
-                                <dt>City</dt>
-                                <dd>{valueOrDash(item.city)}</dd>
-                                <dt>Licence number</dt>
-                                <dd>{valueOrDash(item.licence)}</dd>
-                                <dt>Username</dt>
-                                <dd>{valueOrDash(item.username)}</dd>
-                              </dl>
-                            ) : (
                               <>
-                                <dl className="ops-details">
-                                  <dt>Phone</dt>
-                                  <dd>{valueOrDash(item.phone)}</dd>
-                                  <dt>Location</dt>
-                                  <dd>{valueOrDash(item.location)}</dd>
-                                  <dt>Experience</dt>
-                                  <dd>{item.experience ? `${item.experience} yrs` : '—'}</dd>
-                                  <dt>Education</dt>
-                                  <dd>{valueOrDash(item.education)}</dd>
-                                  <dt>Skills</dt>
-                                  <dd>{valueOrDash(item.skills)}</dd>
-                                  <dt>Summary</dt>
-                                  <dd>{valueOrDash(item.summary)}</dd>
-                                  <dt>Profile review</dt>
-                                  <dd>{item.details_confirmed ? 'Confirmed by candidate' : 'Awaiting candidate review'}</dd>
-                                </dl>
-                                {item.resume_url ? (
-                                  <div className="ops-cv-preview">
-                                    <div className="ops-cv-preview__head">
-                                      <div>
-                                        <strong>CV preview</strong>
-                                        <small>{valueOrDash(item.resume_name)}</small>
-                                      </div>
-                                      <a
-                                        className="ops-btn ops-btn--small"
-                                        href={cvHref(item.resume_url)}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                      >
-                                        Open CV <Icon name="arrow" size={14} />
-                                      </a>
-                                    </div>
-                                    {/\.pdf(?:$|\?)/i.test(item.resume_name || '') ? (
-                                      <iframe
-                                        className="ops-cv-preview__frame"
-                                        src={cvHref(item.resume_url)}
-                                        title={`CV preview for ${item.name}`}
-                                      />
-                                    ) : (
-                                      <div className="ops-cv-preview__fallback">
-                                        <Icon name="file" size={22} />
-                                        <span>Inline preview is available for PDF. Open the CV to view this file.</span>
-                                      </div>
-                                    )}
+                                <button
+                                  type="button"
+                                  className="dir-btn dir-btn--ghost"
+                                  style={{ height: 32, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                                  disabled={verifyBusyId === item.id}
+                                  onClick={() => setOpenId(openId === `status-${item.id}` ? null : `status-${item.id}`)}
+                                  aria-expanded={openId === `status-${item.id}`}
+                                >
+                                  <StatusPill status={item.status} />
+                                  <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{verifyBusyId === item.id ? 'Saving…' : '▾'}</span>
+                                </button>
+                                {openId === `status-${item.id}` && (
+                                  <div
+                                    style={{
+                                      position: 'absolute',
+                                      top: 'calc(100% + 6px)',
+                                      left: 0,
+                                      zIndex: 20,
+                                      minWidth: 180,
+                                      background: '#fff',
+                                      border: '1px solid #e2e8f0',
+                                      borderRadius: 10,
+                                      boxShadow: '0 8px 24px rgba(15,23,42,0.12)',
+                                      padding: 6,
+                                      display: 'grid',
+                                      gap: 4,
+                                    }}
+                                  >
+                                    <button type="button" className="dir-btn" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Verified'); setOpenId(null) }}>Verify</button>
+                                    <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Rejected'); setOpenId(null) }}>Reject</button>
+                                    <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Pending'); setOpenId(null) }}>Set pending</button>
                                   </div>
-                                ) : (
-                                  <span className="ops-details__cv ops-details__cv--muted">No CV uploaded</span>
                                 )}
                               </>
+                            ) : (
+                              <StatusPill status={item.status} />
                             )}
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="dir-btn"
+                              aria-expanded={openId === item.id}
+                              onClick={() => setOpenId(openId === item.id ? null : item.id)}
+                            >
+                              {openId === item.id ? 'Hide' : 'Details'}
+                            </button>
+                          </td>
+                        </tr>
+
+                        {/* Detail panel */}
+                        {openId === item.id && (
+                          <tr className="dir-detail-row">
+                            <td colSpan={6}>
+                              <div className="dir-detail">
+                                <div className="dir-detail__head">
+                                  <div className="dir-row-name">
+                                    <span className="dir-av" style={{ background: color.bg, color: color.fg }}>
+                                      {initials}
+                                    </span>
+                                    <div className="dir-row-name__copy">
+                                      <strong>{item.name}</strong>
+                                      <small>{valueOrDash(item.email)}</small>
+                                    </div>
+                                  </div>
+                                  <button type="button" className="dir-btn dir-btn--ghost" onClick={() => setOpenId(null)}>
+                                    Close
+                                  </button>
+                                </div>
+
+                                {isClinic ? (
+                                  <dl className="dir-dl">
+                                    <div><dt>Clinic name</dt><dd>{valueOrDash(item.name)}</dd></div>
+                                    <div><dt>Primary contact</dt><dd>{valueOrDash(item.contact)}</dd></div>
+                                    <div><dt>Work email</dt><dd>{valueOrDash(item.email)}</dd></div>
+                                    <div><dt>Mobile</dt><dd>{valueOrDash(item.phone)}</dd></div>
+                                    <div><dt>City</dt><dd>{valueOrDash(item.city)}</dd></div>
+                                    <div><dt>Licence no.</dt><dd>{valueOrDash(item.licence)}</dd></div>
+                                    <div><dt>Username</dt><dd>{valueOrDash(item.username)}</dd></div>
+                                  </dl>
+                                ) : (
+                                  <>
+                                    <dl className="dir-dl">
+                                      <div><dt>Phone</dt><dd>{valueOrDash(item.phone)}</dd></div>
+                                      <div><dt>Location</dt><dd>{valueOrDash(item.location)}</dd></div>
+                                      <div><dt>Experience</dt><dd>{item.experience ? `${item.experience} yrs` : '—'}</dd></div>
+                                      <div><dt>Education</dt><dd>{valueOrDash(item.education)}</dd></div>
+                                      <div><dt>Skills</dt><dd>{valueOrDash(item.skills)}</dd></div>
+                                      <div><dt>Summary</dt><dd>{valueOrDash(item.summary)}</dd></div>
+                                      <div><dt>Profile</dt><dd>{item.details_confirmed ? 'Confirmed' : 'Awaiting review'}</dd></div>
+                                    </dl>
+                                    {item.resume_url && (
+                                      <div className="dir-cv">
+                                        <div className="dir-cv__head">
+                                          <div>
+                                            <strong>CV file</strong>
+                                            <small>{valueOrDash(item.resume_name)}</small>
+                                          </div>
+                                          <a className="dir-btn" href={cvHref(item.resume_url)} target="_blank" rel="noreferrer">
+                                            Open CV <Icon name="arrow" size={12} />
+                                          </a>
+                                        </div>
+                                        {/\.pdf(?:$|\?)/i.test(item.resume_name || '') ? (
+                                          <iframe className="dir-cv__frame" src={cvHref(item.resume_url)} title={`CV — ${item.name}`} />
+                                        ) : (
+                                          <div className="dir-cv__nofile">
+                                            <Icon name="file" size={18} />
+                                            <span>Open the file to preview non-PDF CVs.</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             {visible.length === 0 && (
-              <div className="ops-empty">
-                <Icon name="search" size={22} />
+              <div className="dir-empty">
+                <div className="dir-empty__icon"><Icon name="search" size={20} /></div>
                 <strong>Nothing matched</strong>
-                <span>Try a different search.</span>
+                <span>Try adjusting your search or filter.</span>
               </div>
             )}
-          </div>
-        )}
 
-        <footer className="ops-table-foot">
-          {showRows
-            ? `Showing ${visible.length} of ${rows.length} ${title.toLowerCase()}`
-            : `${title} directory unavailable`}
-        </footer>
-      </section>
+            <div className="dir-foot">
+              <TablePagination pagination={pagination} itemLabel={title.toLowerCase()} />
+            </div>
+          </>
+        )}
+      </div>
     </>
   )
 }

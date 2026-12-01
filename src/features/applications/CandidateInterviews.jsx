@@ -4,7 +4,7 @@ import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
 import ApplicationDetail from './ApplicationDetail'
 
-export default function CandidateInterviews() {
+export default function CandidateInterviews({ embedded = false }) {
   const [applications, setApplications] = useState([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -50,14 +50,27 @@ export default function CandidateInterviews() {
   }, [applications, query])
 
   return (
-    <section className="app-panel">
-      <div className="app-toolbar">
-        <div className="app-toolbar__heading">
-          <span className="eyebrow"><span className="dot" /> Candidate</span>
-          <h2>Interview invites</h2>
-          <p>Slots shared by clinics for your applications</p>
+    <section className={embedded ? '' : 'app-panel'}>
+      {!embedded && (
+        <div className="app-toolbar">
+          <div className="app-toolbar__heading">
+            <span className="eyebrow"><span className="dot" /> Candidate</span>
+            <h2>Interview invites</h2>
+            <p>Slots shared by clinics for your applications</p>
+          </div>
+          <label className="ops-search">
+            <Icon name="search" size={15} />
+            <input
+              type="search"
+              value={query}
+              placeholder="Search role, clinic or date"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
         </div>
-        <label className="ops-search">
+      )}
+      {embedded && (
+        <label className="ops-search" style={{ marginBottom: 14, maxWidth: 360 }}>
           <Icon name="search" size={15} />
           <input
             type="search"
@@ -66,7 +79,7 @@ export default function CandidateInterviews() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-      </div>
+      )}
 
       {error && <p className="auth__error" role="alert">{error}</p>}
 

@@ -20,23 +20,17 @@ export default function OperationsLayout() {
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [pathname])
+  useEffect(() => { setMenuOpen(false) }, [pathname])
 
   useEffect(() => {
     if (!menuOpen) return undefined
-
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    const previousOverflow = document.body.style.overflow
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKeyDown)
-
+    window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
     }
   }, [menuOpen])
 
@@ -45,53 +39,55 @@ export default function OperationsLayout() {
   }
 
   const name = session.user?.name || session.user?.username || 'Operations user'
-  const initials = name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
+  const email = session.user?.email || name
+  const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()
+  const pageTitle = titleFor(pathname)
 
   const signOut = async () => {
-    try {
-      await authApi.logout(session.token)
-    } catch {
-      /* local session is cleared either way */
-    }
+    try { await authApi.logout(session.token) } catch { /* ignored */ }
     clearSession()
     navigate('/login/suser', { replace: true })
   }
 
   return (
-    <div className="ops">
-      <aside className={`ops__sidebar${menuOpen ? ' is-open' : ''}`}>
-        <div className="ops__brand">
-          <Link to="/operations/overview" aria-label="AURUM HR overview">
-            <Logo size="md" tone="dark" />
+    <div className="sh">
+      {/* ── Sidebar ── */}
+      <aside className={`sh__sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Operations navigation">
+
+        {/* Logo + badge */}
+        <div className="sh__brand">
+          <Link to="/operations/overview" aria-label="AURUM HR overview" className="sh__logo-link">
+            <Logo size="sm" tone="light" />
           </Link>
-          <span className="ops__brand-tag">Operations</span>
-          <button
-            type="button"
-            className="ops__drawer-close"
-            aria-label="Close menu"
-            onClick={() => setMenuOpen(false)}
-          >
-            <Icon name="close" size={18} />
+          <span className="sh__badge">Operations</span>
+          <button type="button" className="sh__drawer-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
+            <Icon name="close" size={16} />
           </button>
         </div>
 
-        <nav id="operations-nav" className="ops__nav" aria-label="Operations menus">
+        {/* User card */}
+        <div className="sh__user">
+          <span className="sh__user-av">{initials}</span>
+          <div className="sh__user-info">
+            <strong className="sh__user-name">{email}</strong>
+            <small className="sh__user-role">AURUM Operations</small>
+          </div>
+          <span className="sh__online" title="Online" />
+        </div>
+
+        {/* Nav */}
+        <nav id="sh-nav" className="sh__nav" aria-label="Operations menu">
           {MENUS.map((group) => (
-            <div className="ops__nav-group" key={group.label}>
-              <span className="ops__nav-label">{group.label}</span>
+            <div className="sh__nav-group" key={group.label}>
+              <span className="sh__nav-label">{group.label}</span>
               {group.items.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
-                  className={({ isActive }) => `ops__link${isActive ? ' is-active' : ''}`}
+                  className={({ isActive }) => `sh__nav-link${isActive ? ' is-active' : ''}`}
                 >
-                  <Icon name={item.icon} size={17} />
+                  <Icon name={item.icon} size={15} />
                   <span>{item.label}</span>
                 </NavLink>
               ))}
@@ -99,68 +95,58 @@ export default function OperationsLayout() {
           ))}
         </nav>
 
-        <div className="ops__side-foot">
-          <span className="ops__side-dot" />
-          <span>
-            Network status
+        {/* Footer */}
+        <div className="sh__foot">
+          <span className="sh__foot-dot" />
+          <div>
             <strong>All systems live</strong>
-          </span>
+            <span>Network status</span>
+          </div>
         </div>
       </aside>
 
+      {/* Scrim */}
       {menuOpen && (
-        <button
-          type="button"
-          className="ops__scrim"
-          aria-label="Close menu"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="ops__scrim-hint">
-            <Icon name="close" size={18} />
-          </span>
-        </button>
+        <button type="button" className="sh__scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
       )}
 
-      <div className="ops__body">
-        <header className="ops__topbar">
+      {/* ── Body ── */}
+      <div className="sh__body">
+        {/* Topbar */}
+        <header className="sh__topbar">
           <button
             type="button"
-            className="ops__menu-btn"
+            className="sh__menu-btn"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            aria-controls="operations-nav"
-            onClick={() => setMenuOpen((value) => !value)}
+            aria-controls="sh-nav"
+            onClick={() => setMenuOpen((v) => !v)}
           >
-            <Icon name={menuOpen ? 'close' : 'menu'} size={19} />
+            <Icon name={menuOpen ? 'close' : 'menu'} size={18} />
           </button>
 
-          <div className="ops__crumbs">
-            <span>AURUM HR</span>
-            <span>/</span>
-            <strong>{titleFor(pathname)}</strong>
-          </div>
+          <nav className="sh__crumbs" aria-label="Breadcrumb">
+            <span>Aurum HR</span>
+            <span className="sh__crumb-sep">/</span>
+            <strong>{pageTitle}</strong>
+          </nav>
 
-          <div className="ops__top-actions">
-            <div className="ops__user">
-              <span className="ops__avatar">{initials}</span>
-              <span className="ops__user-meta">
-                <strong>{name}</strong>
+          <div className="sh__topbar-right">
+            <div className="sh__topbar-user">
+              <span className="sh__topbar-av">{initials}</span>
+              <div className="sh__topbar-meta">
+                <strong>{email}</strong>
                 <small>AURUM operations</small>
-              </span>
+              </div>
             </div>
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm ops__signout"
-              aria-label="Sign out"
-              onClick={signOut}
-            >
-              <Icon name="arrow" size={16} className="ops__signout-icon" />
-              <span className="ops__signout-label">Sign out</span>
+            <button type="button" className="sh__signout" aria-label="Sign out" onClick={signOut}>
+              <Icon name="arrow" size={14} />
+              <span>Sign out</span>
             </button>
           </div>
         </header>
 
-        <main className="ops__content">
+        <main className="sh__content">
           <Outlet />
         </main>
       </div>

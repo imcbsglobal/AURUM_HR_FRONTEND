@@ -2,13 +2,28 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { applicationsApi } from '../../api'
 import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
-import PageHeader from '../operations/components/PageHeader'
 import ApplicationDetail from './ApplicationDetail'
 import { statusTone } from './utils'
+import { useToast } from '../../components/ui/Toast'
+import { TablePagination, useTablePagination } from '../../components/ui/TablePagination'
 
 const FILTERS = ['All', 'Pending', 'Shared', 'Declined']
 
+function PageHead({ eyebrow, title, description, actions }) {
+  return (
+    <header className="ops2-page-head">
+      <div>
+        <span className="ops2-eyebrow">{eyebrow}</span>
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+      </div>
+      {actions && <div className="ops2-page-head__actions">{actions}</div>}
+    </header>
+  )
+}
+
 export default function OperationsApplications() {
+  const { pushToast } = useToast()
   const [applications, setApplications] = useState([])
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
@@ -59,10 +74,11 @@ export default function OperationsApplications() {
 
   const counts = useMemo(() => ({
     All: applications.length,
-    Pending: applications.filter((item) => item.status === 'Pending').length,
-    Shared: applications.filter((item) => item.status === 'Shared').length,
-    Declined: applications.filter((item) => item.status === 'Declined').length,
+    Pending: applications.filter((i) => i.status === 'Pending').length,
+    Shared: applications.filter((i) => i.status === 'Shared').length,
+    Declined: applications.filter((i) => i.status === 'Declined').length,
   }), [applications])
+  const pagination = useTablePagination(visible)
 
   const share = async () => {
     const token = readSession()?.token
@@ -71,41 +87,52 @@ export default function OperationsApplications() {
     setNotice('')
     try {
       const updated = await applicationsApi.share(token, selected.id)
-      setApplications((rows) => rows.map((row) => (row.id === updated.id ? updated : row)))
+      setApplications((rows) => rows.map((r) => (r.id === updated.id ? updated : r)))
       setSelected(updated)
       setNotice('Shared with the clinic.')
+      pushToast('Application shared with the clinic.', 'success')
     } catch (requestError) {
-      setNotice(requestError.message || 'Could not share this application.')
+      const message = requestError.message || 'Could not share this application.'
+      setNotice(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }
   }
 
+  const statusClass = (s) => {
+    const tone = statusTone(s)
+    if (tone === 'good') return 'ops2-status ops2-status--live'
+    if (tone === 'warn') return 'ops2-status ops2-status--pending'
+    if (tone === 'bad') return 'ops2-status ops2-status--closed'
+    return 'ops2-status ops2-status--draft'
+  }
+
   return (
     <>
-      <PageHeader
+      <PageHead
         eyebrow="Hiring desk"
         title="Applications"
         description="Review candidate submissions and share consented profiles with clinics."
       />
 
-      <section className="ops-card app-card">
-        <div className="ops-toolbar app-toolbar">
-          <label className="ops-search">
-            <Icon name="search" size={16} />
+      <section className="ops2-card">
+        <div className="ops2-toolbar">
+          <label className="ops2-search">
+            <Icon name="search" size={15} />
             <input
               type="search"
               value={query}
-              placeholder="Search candidates, roles or clinics"
-              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search candidates, roles or clinics…"
+              onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <div className="app-filters" role="group" aria-label="Filter applications">
+          <div className="ops2-filters" role="group" aria-label="Filter applications">
             {FILTERS.map((item) => (
               <button
                 key={item}
                 type="button"
-                className={filter === item ? 'is-active' : ''}
+                className={`ops2-filter${filter === item ? ' is-active' : ''}`}
                 onClick={() => setFilter(item)}
               >
                 {item} <span>{counts[item]}</span>
@@ -114,65 +141,86 @@ export default function OperationsApplications() {
           </div>
         </div>
 
-        {error && <p className="auth__error" role="alert">{error}</p>}
-        {loading && <p className="ops-empty">Loading applications…</p>}
+        {error && (
+          <div className="ops2-error" role="alert">
+            <Icon name="shield" size={15} />
+            {error}
+          </div>
+        )}
 
-        <div className="ops-table-wrap">
-          <table className="ops-table">
-            <thead>
-              <tr>
-                <th>Candidate</th>
-                <th>Role</th>
-                <th>Clinic</th>
-                <th>Applied</th>
-                <th>Status</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <span className="ops-cell-title">
-                      <span className="ops-cell-icon ops-cell-icon--violet">
-                        <Icon name="file" size={15} />
-                      </span>
-                      <span>
-                        <strong>{item.full_name}</strong>
-                        <small>{item.specialty || 'Specialty not set'}</small>
-                      </span>
-                    </span>
-                  </td>
-                  <td>{item.vacancy_title}</td>
-                  <td>{item.clinic}</td>
-                  <td>{item.applied}</td>
-                  <td>
-                    <span className={`app-status app-status--${statusTone(item.status)}`}>
-                      {item.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="link-arrow"
-                      onClick={() => { setSelected(item); setNotice('') }}
-                    >
-                      Review <Icon name="arrow" size={14} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {visible.length === 0 && !loading && (
-            <div className="ops-empty">
+        {loading && (
+          <div className="ops2-empty ops2-empty--lg">
+            <div className="ops2-empty__icon">
               <Icon name="file" size={22} />
-              <strong>Nothing matched</strong>
-              <span>Try a different search or status.</span>
             </div>
-          )}
-        </div>
+            <strong>Loading applications…</strong>
+          </div>
+        )}
+
+        {!loading && (
+          <div className="ops2-table-wrap">
+            <table className="ops2-table">
+              <thead>
+                <tr>
+                  <th className="table-number" scope="col">No.</th>
+                  <th>Candidate</th>
+                  <th>Role</th>
+                  <th>Clinic</th>
+                  <th>Applied</th>
+                  <th>Status</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {pagination.pageRows.map((item, index) => (
+                  <tr key={item.id}>
+                    <td className="table-number">{pagination.start + index + 1}</td>
+                    <td>
+                      <span className="ops2-cell-name">
+                        <span className="ops2-cell-name__icon ops2-cell-name__icon--candidate">
+                          <Icon name="file" size={14} />
+                        </span>
+                        <span className="ops2-cell-name__copy">
+                          <strong>{item.full_name}</strong>
+                          <small>{item.specialty || 'Specialty not set'}</small>
+                        </span>
+                      </span>
+                    </td>
+                    <td>{item.vacancy_title}</td>
+                    <td>{item.clinic}</td>
+                    <td>{item.applied}</td>
+                    <td>
+                      <span className={statusClass(item.status)}>{item.status}</span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="ops2-btn ops2-btn--sm ops2-btn--ghost"
+                        onClick={() => { setSelected(item); setNotice('') }}
+                      >
+                        Review <Icon name="arrow" size={12} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {visible.length === 0 && (
+              <div className="ops2-empty">
+                <div className="ops2-empty__icon">
+                  <Icon name="file" size={20} />
+                </div>
+                <strong>Nothing matched</strong>
+                <span>Try a different search or status.</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        <footer className="ops2-table-foot">
+          <TablePagination pagination={pagination} itemLabel="applications" />
+        </footer>
       </section>
 
       {selected && (
@@ -182,7 +230,7 @@ export default function OperationsApplications() {
             role="dialog"
             aria-modal="true"
             aria-label={`Application from ${selected.full_name}`}
-            onMouseDown={(event) => event.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
           >
             <header className="vacancy-drawer__head">
               <div>
@@ -210,7 +258,7 @@ export default function OperationsApplications() {
                       onClick={share}
                       disabled={busy || selected.status === 'Shared'}
                     >
-                      <Icon name={selected.status === 'Shared' ? 'check' : 'send'} size={15} />
+                      <Icon name={selected.status === 'Shared' ? 'check' : 'send'} size={14} />
                       {busy ? 'Sharing…' : selected.status === 'Shared' ? 'Shared with clinic' : 'Share with clinic'}
                     </button>
                     {notice && <span className="app-share__notice">{notice}</span>}

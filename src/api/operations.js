@@ -9,6 +9,14 @@ export const operationsApi = {
     return request('/api/operations/clinics/', { token }).then((data) => data.clinics || [])
   },
 
+  updateClinicVerification(token, userId, status) {
+    return request(`/api/operations/clinics/${userId}/verification/`, {
+      method: 'PATCH',
+      token,
+      body: { status },
+    })
+  },
+
   listVacancies(token) {
     return request('/api/operations/vacancies/', { token }).then((data) => data.vacancies || [])
   },

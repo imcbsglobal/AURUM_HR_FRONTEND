@@ -5,7 +5,7 @@ import { readSession } from '../../lib/session'
 import ApplicationDetail from './ApplicationDetail'
 import { cvHref } from './utils'
 
-export default function CandidateApplications() {
+export default function CandidateApplications({ embedded = false }) {
   const [applications, setApplications] = useState([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -49,14 +49,27 @@ export default function CandidateApplications() {
   }, [applications, query])
 
   return (
-    <section className="app-panel">
-      <div className="app-toolbar">
-        <div className="app-toolbar__heading">
-          <span className="eyebrow"><span className="dot" /> Candidate</span>
-          <h2>My applications</h2>
-          <p>Track every role you have applied to</p>
+    <section className={embedded ? '' : 'app-panel'}>
+      {!embedded && (
+        <div className="app-toolbar">
+          <div className="app-toolbar__heading">
+            <span className="eyebrow"><span className="dot" /> Candidate</span>
+            <h2>My applications</h2>
+            <p>Track every role you have applied to</p>
+          </div>
+          <label className="ops-search">
+            <Icon name="search" size={15} />
+            <input
+              type="search"
+              value={query}
+              placeholder="Search your applications"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
         </div>
-        <label className="ops-search">
+      )}
+      {embedded && (
+        <label className="ops-search" style={{ marginBottom: 14, maxWidth: 360 }}>
           <Icon name="search" size={15} />
           <input
             type="search"
@@ -65,7 +78,7 @@ export default function CandidateApplications() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-      </div>
+      )}
 
       {error && <p className="auth__error" role="alert">{error}</p>}
 

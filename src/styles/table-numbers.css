@@ -1,0 +1,21 @@
+/* Shared first column for every data table. */
+table .table-number {
+  width: 52px;
+  min-width: 52px;
+  padding-inline: 10px;
+  text-align: center;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+table th.table-number {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+table td.table-number {
+  font-size: 0.78rem;
+  font-weight: 600;
+}

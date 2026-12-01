@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { applicationsApi } from '../../api'
-import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
 import { statusTone } from './utils'
+import { useToast } from '../../components/ui/Toast'
 
 const OPTIONS = ['Selected', 'Not selected', 'Pending']
 
 export default function SelectionControl({ application, onChanged }) {
+  const { pushToast } = useToast()
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
 
@@ -21,8 +22,11 @@ export default function SelectionControl({ application, onChanged }) {
       })
       onChanged(updated)
       setNotice(`Marked as ${status.toLowerCase()}.`)
+      pushToast(`Candidate marked as ${status.toLowerCase()}.`, status === 'Selected' ? 'success' : status === 'Not selected' ? 'warning' : 'info')
     } catch (error) {
-      setNotice(error.message || 'Could not update selection.')
+      const message = error.message || 'Could not update selection.'
+      setNotice(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }
@@ -31,7 +35,6 @@ export default function SelectionControl({ application, onChanged }) {
   return (
     <section className="app-selection">
       <div className="app-selection__head">
-        <span className="app-selection__icon"><Icon name="badge" size={17} /></span>
         <div>
           <h4>Selection</h4>
           <p>Record the outcome for your team</p>

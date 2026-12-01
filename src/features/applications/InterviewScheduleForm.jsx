@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { applicationsApi } from '../../api'
 import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
+import { useToast } from '../../components/ui/Toast'
 
 export default function InterviewScheduleForm({ application, onSaved }) {
+  const { pushToast } = useToast()
   const [date, setDate] = useState(application.interview_date || '')
   const [time, setTime] = useState(application.interview_time || '')
   const [note, setNote] = useState(application.interview_note || '')
@@ -14,6 +16,7 @@ export default function InterviewScheduleForm({ application, onSaved }) {
     event.preventDefault()
     if (!date || !time) {
       setNotice('Choose both a date and a time.')
+      pushToast('Choose both an interview date and time.', 'warning')
       return
     }
     const token = readSession()?.token
@@ -27,9 +30,13 @@ export default function InterviewScheduleForm({ application, onSaved }) {
         interview_note: note,
       })
       onSaved(updated)
-      setNotice('Interview saved.')
+      const message = application.scheduled ? 'Interview schedule updated.' : 'Interview scheduled.'
+      setNotice(message)
+      pushToast(message, application.scheduled ? 'info' : 'success')
     } catch (error) {
-      setNotice(error.message || 'Could not save the interview.')
+      const message = error.message || 'Could not save the interview.'
+      setNotice(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }
@@ -51,8 +58,11 @@ export default function InterviewScheduleForm({ application, onSaved }) {
       setNote('')
       onSaved(updated)
       setNotice('Interview cleared.')
+      pushToast('Interview schedule cleared.', 'warning')
     } catch (error) {
-      setNotice(error.message || 'Could not clear the interview.')
+      const message = error.message || 'Could not clear the interview.'
+      setNotice(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }
@@ -61,7 +71,6 @@ export default function InterviewScheduleForm({ application, onSaved }) {
   return (
     <section className="app-schedule">
       <div className="app-schedule__head">
-        <span className="app-schedule__icon"><Icon name="calendar" size={17} /></span>
         <div>
           <h4>Schedule interview</h4>
           <p>Set a slot for {application.full_name}</p>

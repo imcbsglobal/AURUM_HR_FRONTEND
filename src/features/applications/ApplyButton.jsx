@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { applicationsApi } from '../../api'
 import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
+import { useToast } from '../../components/ui/Toast'
 
 export default function ApplyButton({ vacancyId, onApplied }) {
+  const { pushToast } = useToast()
   const [applied, setApplied] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -28,9 +30,12 @@ export default function ApplyButton({ vacancyId, onApplied }) {
     try {
       const application = await applicationsApi.apply(token, vacancyId)
       setApplied(true)
+      pushToast('Application submitted successfully.', 'success')
       if (onApplied) onApplied(application)
     } catch (requestError) {
-      setError(requestError.message || 'Could not submit your application.')
+      const message = requestError.message || 'Could not submit your application.'
+      setError(message)
+      pushToast(message, 'error')
     } finally {
       setBusy(false)
     }

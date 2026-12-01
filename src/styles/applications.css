@@ -388,18 +388,6 @@
   gap: 11px;
 }
 
-.app-schedule__icon,
-.app-selection__icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(11, 107, 83, 0.1);
-  color: var(--brand, #0b6b53);
-}
-
 .app-schedule__head > div,
 .app-selection__head > div {
   flex: 1;

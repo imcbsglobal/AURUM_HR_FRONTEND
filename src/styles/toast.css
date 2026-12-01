@@ -1,0 +1,93 @@
+/* Global action feedback — anchored at the lower-right edge of the viewport. */
+.app-toast-stack {
+  position: fixed;
+  top: auto !important;
+  right: max(16px, env(safe-area-inset-right)) !important;
+  bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  left: auto !important;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(280px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.app-toast {
+  --toast-accent: #16866d;
+  --toast-surface: #ecfdf5;
+  --toast-border: #a7f3d0;
+  --toast-ink: #075c48;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid var(--toast-border);
+  border-radius: 7px;
+  background: var(--toast-surface);
+  color: var(--toast-ink);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.13);
+  pointer-events: auto;
+  animation: toast-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.app-toast--info {
+  --toast-accent: #2563eb;
+  --toast-surface: #eff6ff;
+  --toast-border: #bfdbfe;
+  --toast-ink: #1e3a8a;
+}
+
+.app-toast--warning {
+  --toast-accent: #d97706;
+  --toast-surface: #fffbeb;
+  --toast-border: #fde68a;
+  --toast-ink: #92400e;
+}
+
+.app-toast--error {
+  --toast-accent: #dc2626;
+  --toast-surface: #fef2f2;
+  --toast-border: #fecaca;
+  --toast-ink: #991b1b;
+}
+
+.app-toast__icon {
+  display: none;
+}
+
+.app-toast__text {
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-toast__close {
+  display: none;
+}
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0) translateY(0); }
+}
+
+@media (max-width: 680px) {
+  .app-toast-stack {
+    top: auto !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    left: auto !important;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast { animation: none; }
+}

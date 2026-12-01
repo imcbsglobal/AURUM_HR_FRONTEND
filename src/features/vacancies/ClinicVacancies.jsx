@@ -1,16 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import { vacanciesApi } from '../../api'
 import { readSession } from '../../lib/session'
 import VacancyForm from './VacancyForm'
+import { useToast } from '../../components/ui/Toast.jsx'
+import { TablePagination, useTablePagination } from '../../components/ui/TablePagination'
 
 export default function ClinicVacancies() {
+  const { pushToast } = useToast()
   const [vacancies, setVacancies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('All')
 
   const refresh = useCallback(async () => {
     const session = readSession()
@@ -66,13 +71,17 @@ export default function ClinicVacancies() {
     try {
       if (editing) {
         await vacanciesApi.update(session.token, editing.id, values)
+        pushToast('Vacancy updated successfully.', 'info')
       } else {
         await vacanciesApi.create(session.token, values)
+        pushToast('Vacancy created successfully.', 'success')
       }
       closeForm()
       await refresh()
     } catch (requestError) {
-      setError(requestError.message || 'Could not save the vacancy.')
+      const msg = requestError.message || 'Could not save the vacancy.'
+      setError(msg)
+      pushToast(msg, 'error')
     } finally {
       setBusy(false)
     }
@@ -85,9 +94,12 @@ export default function ClinicVacancies() {
     setError('')
     try {
       await vacanciesApi.remove(session.token, vacancy.id)
+      pushToast('Vacancy deleted successfully.', 'warning')
       await refresh()
     } catch (requestError) {
-      setError(requestError.message || 'Could not delete the vacancy.')
+      const msg = requestError.message || 'Could not delete the vacancy.'
+      setError(msg)
+      pushToast(msg, 'error')
     } finally {
       setBusy(false)
     }
@@ -95,6 +107,25 @@ export default function ClinicVacancies() {
 
   const publishedCount = vacancies.filter((item) => item.status === 'Published').length
   const draftCount = vacancies.filter((item) => item.status === 'Draft').length
+
+  const statusCounts = useMemo(() => ({
+    All: vacancies.length,
+    Published: publishedCount,
+    Draft: draftCount,
+    Closed: vacancies.filter((item) => item.status === 'Closed').length,
+  }), [vacancies, publishedCount, draftCount])
+
+  const visibleVacancies = useMemo(() => {
+    const term = query.trim().toLowerCase()
+    return vacancies.filter((item) => {
+      if (statusFilter !== 'All' && item.status !== statusFilter) return false
+      if (!term) return true
+      return `${item.title} ${item.specialty} ${item.city} ${item.clinic || ''}`
+        .toLowerCase()
+        .includes(term)
+    })
+  }, [vacancies, query, statusFilter])
+  const pagination = useTablePagination(visibleVacancies)
 
   return (
     <section className="vacancy-panel">
@@ -163,19 +194,60 @@ export default function ClinicVacancies() {
         </div>
       )}
 
+      {!loading && vacancies.length > 0 && (
+        <div className="vacancy-filter-bar">
+          <label className="ops-search">
+            <Icon name="search" size={15} />
+            <input
+              type="search"
+              value={query}
+              placeholder="Search roles, specialties or cities"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <div className="job-filters" role="group" aria-label="Filter vacancies by status">
+            {['All', 'Published', 'Draft', 'Closed'].map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={statusFilter === item ? 'is-active' : ''}
+                onClick={() => setStatusFilter(item)}
+              >
+                {item} <span>{statusCounts[item]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <p className="vacancy-empty">Loading vacancies…</p>
-      ) : vacancies.length === 0 ? (
+      ) : visibleVacancies.length === 0 ? (
         <div className="vacancy-empty">
           <Icon name="briefcase" size={26} />
-          <strong>No vacancies yet</strong>
-          <span>Use “Create vacancy” to add your first role.</span>
+          <strong>{vacancies.length === 0 ? 'No vacancies yet' : 'No vacancies found'}</strong>
+          <span>
+            {vacancies.length === 0
+              ? 'Use “Create vacancy” to add your first role.'
+              : 'No roles match your search or filter.'}
+          </span>
+          {vacancies.length > 0 && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => { setQuery(''); setStatusFilter('All') }}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       ) : (
+        <>
         <div className="vacancy-table-wrap">
           <table className="vacancy-table">
             <thead>
               <tr>
+                <th className="table-number" scope="col">No.</th>
                 <th>Role</th>
                 <th>Location</th>
                 <th>Employment</th>
@@ -186,8 +258,9 @@ export default function ClinicVacancies() {
               </tr>
             </thead>
             <tbody>
-              {vacancies.map((vacancy) => (
+              {pagination.pageRows.map((vacancy, index) => (
                 <tr key={vacancy.id}>
+                  <td className="table-number">{pagination.start + index + 1}</td>
                   <td>
                     <div className="vacancy-table__role">
                       <span className="vacancy-item__icon"><Icon name="briefcase" size={17} /></span>
@@ -229,6 +302,8 @@ export default function ClinicVacancies() {
             </tbody>
           </table>
         </div>
+        <TablePagination pagination={pagination} itemLabel="vacancies" />
+        </>
       )}
     </section>
   )

@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthModalProvider } from './features/auth/components/AuthModal'
+import { ToastProvider } from './components/ui/Toast'
 import App from './app/App'
 import './styles/base.css'
 import './styles/sections.css'
@@ -13,14 +14,27 @@ import './styles/candidate-profile-polish.css'
 import './styles/candidate-profile-compact.css'
 import './styles/vacancies.css'
 import './styles/applications.css'
+import './styles/clinic-tables.css'
+import './styles/professional-tables.css'
 import './styles/mobile-compact.css'
+import './styles/dashboard.css'
+import './styles/premium.css'
+import './styles/colour-override.css'
+import './styles/shell.css'
+import './styles/table-numbers.css'
+import './styles/table-pagination.css'
+import './styles/toast.css'
+import './styles/landing-chat.css'
+import './styles/clinic-details-polish.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      <AuthModalProvider>
-        <App />
-      </AuthModalProvider>
+      <ToastProvider>
+        <AuthModalProvider>
+          <App />
+        </AuthModalProvider>
+      </ToastProvider>
     </BrowserRouter>
   </React.StrictMode>
 )

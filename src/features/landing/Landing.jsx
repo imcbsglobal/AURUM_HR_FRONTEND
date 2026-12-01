@@ -11,6 +11,7 @@ import Voices from '../../components/landing/Voices'
 import Faq from '../../components/landing/Faq'
 import Cta from '../../components/landing/Cta'
 import Footer from '../../components/landing/Footer'
+import LandingChat from '../../components/landing/LandingChat'
 
 export default function Landing() {
   return (
@@ -36,6 +37,7 @@ export default function Landing() {
       </main>
 
       <Footer />
+      <LandingChat />
     </>
   )
 }

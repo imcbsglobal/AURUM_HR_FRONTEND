@@ -2,16 +2,16 @@ import Icon from '../../components/ui/Icon'
 import PortalShell from '../shared/PortalShell'
 import ClinicDetails from './ClinicDetails'
 import ClinicVacancies from '../vacancies/ClinicVacancies'
-import ClinicApplications from '../applications/ClinicApplications'
-import ClinicInterviews from '../applications/ClinicInterviews'
+import ClinicApplicationsProfessional from '../applications/ClinicApplicationsProfessional'
+import ClinicInterviewsProfessional from '../applications/ClinicInterviewsProfessional'
 
 const WORKSPACE = {
   heading: 'Clinic workspace',
   lede: 'Your vacancies, applications and interviews will live here. AURUM verifies the clinic before anything goes live.',
   cards: [
-    { icon: 'briefcase', title: 'Vacancies', note: 'Create roles and manage listing status' },
-    { icon: 'users', title: 'Applicants', note: 'Shared profiles to screen and compare' },
-    { icon: 'calendar', title: 'Interviews', note: 'Scheduled slots and selection decisions' },
+    { icon: 'briefcase', title: 'Vacancies',   note: 'Create roles and manage listing status' },
+    { icon: 'users',     title: 'Applicants',  note: 'Shared profiles to screen and compare' },
+    { icon: 'calendar',  title: 'Interviews',  note: 'Scheduled slots and selection decisions' },
   ],
 }
 
@@ -23,50 +23,78 @@ export default function ClinicPortal() {
       defaultSection="overview"
       renderSidebarDetails={({ clinicProfile }) => (
         <>
-          <div className="member-portal__detail-row">
+          <div className="sh__meta-row">
             <span>City</span>
             <strong>{clinicProfile.city || 'Not set'}</strong>
           </div>
-          <div className="member-portal__detail-row">
+          <div className="sh__meta-row">
             <span>Phone</span>
             <strong>{clinicProfile.phone || 'Not set'}</strong>
           </div>
+          <div className="sh__meta-row">
+            <span>Status</span>
+            <strong className={clinicProfile.is_verified ? 'sh__meta-good' : 'sh__meta-warn'}>
+              {clinicProfile.verification_status || (clinicProfile.is_verified ? 'Verified' : 'Pending')}
+            </strong>
+          </div>
         </>
       )}
-      renderMain={({ user, clinicProfile, name, activeSection }) => (
-        <>
-          {activeSection === 'overview' && (
-            <div className="portal__grid">
-              {WORKSPACE.cards.map((item) => (
-                <article className="portal__card" key={item.title}>
-                  <span className="portal__icon">
-                    <Icon name={item.icon} size={19} />
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p>{item.note}</p>
-                  <span className="portal__status">Ready</span>
-                </article>
-              ))}
-            </div>
-          )}
-          {activeSection === 'clinic' && (
-            <ClinicDetails clinicProfile={clinicProfile} user={user} name={name} />
-          )}
-          {activeSection === 'Vacancies' && <ClinicVacancies />}
-          {activeSection === 'Applicants' && <ClinicApplications />}
-          {activeSection === 'Interviews' && <ClinicInterviews />}
-          {WORKSPACE.cards.some((card) => card.title === activeSection && !['Vacancies', 'Applicants', 'Interviews'].includes(card.title)) && (
-            <div className="candidate-placeholder">
-              <span className="candidate-placeholder__icon">
-                <Icon name={WORKSPACE.cards.find((card) => card.title === activeSection).icon} size={24} />
-              </span>
-              <h2>{activeSection}</h2>
-              <p>{WORKSPACE.cards.find((card) => card.title === activeSection).note}</p>
-              <span className="tag">Queued for this build</span>
-            </div>
-          )}
-        </>
-      )}
+      renderMain={({ user, clinicProfile, name, activeSection }) => {
+        const verified = Boolean(clinicProfile?.is_verified)
+        const vStatus = clinicProfile?.verification_status || (verified ? 'Verified' : 'Pending')
+        const showVerifyBanner = !verified
+
+        return (
+          <>
+            {showVerifyBanner && (
+              <div
+                role="alert"
+                style={{
+                  marginBottom: 16,
+                  padding: '14px 16px',
+                  borderRadius: 12,
+                  border: '1px solid rgba(232,135,42,0.45)',
+                  background: '#FFF7ED',
+                  color: '#9A3412',
+                  fontSize: '0.88rem',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong>Your account is not verified yet.</strong> You can do all activities in the app, but your job-related details and listings won’t be visible to candidates until AURUM verifies your clinic.
+              </div>
+            )}
+
+            {activeSection === 'overview' && (
+              <div className="psh-cards">
+                {WORKSPACE.cards.map((item) => (
+                  <article className="psh-card" key={item.title}>
+                    <div className="psh-card__icon">
+                      <Icon name={item.icon} size={18} />
+                    </div>
+                    <h3 className="psh-card__title">{item.title}</h3>
+                    <p className="psh-card__note">{item.note}</p>
+                    <span className="psh-card__status">{verified ? 'Verified' : vStatus}</span>
+                  </article>
+                ))}
+              </div>
+            )}
+            {activeSection === 'clinic'     && <ClinicDetails clinicProfile={clinicProfile} user={user} name={name} verified={verified} verificationStatus={vStatus} />}
+            {activeSection === 'Vacancies'  && <ClinicVacancies />}
+            {activeSection === 'Applicants' && <ClinicApplicationsProfessional />}
+            {activeSection === 'Interviews' && <ClinicInterviewsProfessional />}
+            {WORKSPACE.cards.some((c) => c.title === activeSection && !['Vacancies', 'Applicants', 'Interviews'].includes(c.title)) && (
+              <div className="psh-placeholder">
+                <span className="psh-placeholder__icon">
+                  <Icon name={WORKSPACE.cards.find((c) => c.title === activeSection).icon} size={22} />
+                </span>
+                <h2>{activeSection}</h2>
+                <p>{WORKSPACE.cards.find((c) => c.title === activeSection).note}</p>
+                <span className="psh-tag">Coming soon</span>
+              </div>
+            )}
+          </>
+        )
+      }}
     />
   )
 }
