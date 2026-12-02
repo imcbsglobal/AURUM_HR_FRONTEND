@@ -30,6 +30,7 @@ export default function PortalShell({
   })
 
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [menuOpen, setMenuOpen]           = useState(false)
 
   /* ── Persist active section ── */
   useEffect(() => { saveUiState({ [sectionKey]: activeSection }) }, [sectionKey, activeSection])
