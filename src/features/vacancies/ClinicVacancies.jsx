@@ -19,10 +19,10 @@ export default function ClinicVacancies() {
   const [statusFilter, setStatusFilter] = useState('All')
   const [qrOpen, setQrOpen] = useState(false)
 
-  // Get clinic ID from session
+  // Get clinic profile ID from session (user.profile.id is the clinic profile ID)
   const session = readSession()
-  const clinicId = session?.user?.id
-  const applyUrl = clinicId ? `${window.location.origin}/apply/clinic/${clinicId}` : ''
+  const clinicProfileId = session?.user?.profile?.id
+  const applyUrl = clinicProfileId ? `${window.location.origin}/apply/clinic/${clinicProfileId}` : ''
 
   const refresh = useCallback(async () => {
     const session = readSession()
