@@ -1,7 +1,7 @@
 /** HTTP client for the AURUM HR Django API. */
-const RAW_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+import { API_BASE_URL } from './config'
 
-export const API_BASE_URL = RAW_BASE.replace(/\/+$/, '')
+export { API_BASE_URL }
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = '', field = '' } = {}) {
@@ -35,7 +35,7 @@ export async function request(path, { method = 'GET', body, token } = {}) {
     })
   } catch {
     throw new ApiError(
-      'Cannot reach the AURUM API. Start the Django server on port 8000 and try again.',
+      'Cannot reach the AURUM API. Make sure the Django server is running.',
       { code: 'network' }
     )
   }

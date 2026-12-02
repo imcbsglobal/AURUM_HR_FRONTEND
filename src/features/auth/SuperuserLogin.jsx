@@ -205,10 +205,7 @@ export default function SuperuserLogin() {
             </button>
           </form>
 
-          <p className="suser-hint">
-            Superuser: <code>suser</code> &middot; set password with{' '}
-            <code>python manage.py ensure_suser</code>
-          </p>
+
 
           <div className="suser-alt">
             <span>Clinic or candidate?</span>

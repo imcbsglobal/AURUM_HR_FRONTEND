@@ -29,7 +29,7 @@ export default function PortalShell({
     return allowed.includes(saved) ? saved : defaultSection
   })
 
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
 
   /* ── Persist active section ── */
   useEffect(() => { saveUiState({ [sectionKey]: activeSection }) }, [sectionKey, activeSection])
@@ -159,17 +159,7 @@ export default function PortalShell({
 
         {/* Nav */}
         <nav id="sh-nav" className="sh__nav" aria-label={`${roleTag} menu`}>
-          <div className="sh__nav-group">
-            <span className="sh__nav-label">{role === 'clinic' ? 'Your clinic' : 'Your profile'}</span>
-            <div className="sh__profile-card">
-              <span className="sh__user-av sh__user-av--sm" style={avStyle}>{role === 'candidate' ? sidebarInitials : initials}</span>
-              <div className="sh__user-info">
-                <strong className="sh__user-name">{displayName}</strong>
-                <small className="sh__user-role">{displaySub}</small>
-              </div>
-            </div>
-            {renderSidebarDetails(context)}
-          </div>
+
 
           <div className="sh__nav-group">
             <span className="sh__nav-label">Workspace</span>
@@ -245,17 +235,18 @@ export default function PortalShell({
           </nav>
 
           <div className="sh__topbar-right">
-            <div className="sh__topbar-user">
+            <div className="sh__topbar-user" onClick={() => setUserMenuOpen((v) => !v)}>
               <span className="sh__topbar-av" style={avStyle}>{initials}</span>
               <div className="sh__topbar-meta">
                 <strong>{name}</strong>
                 <small>{roleTag}</small>
               </div>
+              {userMenuOpen && (
+                <div className="sh__user-menu">
+                  <button type="button" onClick={signOut}>Sign out</button>
+                </div>
+              )}
             </div>
-            <button type="button" className="sh__signout" aria-label="Sign out" onClick={signOut}>
-              <Icon name="arrow" size={14} />
-              <span>Sign out</span>
-            </button>
           </div>
         </header>
 

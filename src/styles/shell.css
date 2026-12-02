@@ -256,6 +256,7 @@
 }
 
 .sh__topbar-user {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -275,7 +276,70 @@
 
 .sh__topbar-meta { display: flex; flex-direction: column; }
 .sh__topbar-meta strong { font-size: 0.76rem; line-height: 1.2; color: #1a1208; }
-.sh__topbar-meta small { font-size: 0.64rem; color: #aaa; }
+.sh__confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+}
+.sh__confirm {
+  width: min(360px, 90vw);
+  background: #fff;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.sh__confirm h3 { margin: 0 0 6px; color: #1a1208; }
+.sh__confirm p { margin: 0 0 18px; color: #666; font-size: 0.86rem; }
+.sh__confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.sh__confirm-actions button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #ebebeb;
+  background: #fff;
+  color: #555;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sh__confirm-danger {
+  border-color: #D45B55 !important;
+  background: #D45B55 !important;
+  color: #fff !important;
+}
+
+.sh__user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  background: #fff;
+  border: 1px solid #ebebeb;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+  padding: 12px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sh__user-meta { display: flex; flex-direction: column; }
+.sh__user-meta strong { font-size: 0.82rem; color: #1a1208; }
+.sh__user-meta small { font-size: 0.7rem; color: #888; }
+.sh__user-menu button {
+  align-self: stretch;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #D45B55;
+  background: #D45B55;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.sh__user-menu button:hover { border-color: #b9443f; background: #b9443f; color: #fff; }
 
 .sh__signout {
   display: inline-flex;

@@ -19,6 +19,8 @@ export default function OperationsLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
@@ -43,7 +45,9 @@ export default function OperationsLayout() {
   const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()
   const pageTitle = titleFor(pathname)
 
-  const signOut = async () => {
+  const requestSignOut = () => setConfirmOpen(true)
+  const confirmSignOut = async () => {
+    setConfirmOpen(false)
     try { await authApi.logout(session.token) } catch { /* ignored */ }
     clearSession()
     navigate('/login/suser', { replace: true })
@@ -65,15 +69,6 @@ export default function OperationsLayout() {
           </button>
         </div>
 
-        {/* User card */}
-        <div className="sh__user">
-          <span className="sh__user-av">{initials}</span>
-          <div className="sh__user-info">
-            <strong className="sh__user-name">{email}</strong>
-            <small className="sh__user-role">AURUM Operations</small>
-          </div>
-          <span className="sh__online" title="Online" />
-        </div>
 
         {/* Nav */}
         <nav id="sh-nav" className="sh__nav" aria-label="Operations menu">
@@ -132,17 +127,18 @@ export default function OperationsLayout() {
           </nav>
 
           <div className="sh__topbar-right">
-            <div className="sh__topbar-user">
+            <div className="sh__topbar-user" onClick={() => setUserMenuOpen((v) => !v)}>
               <span className="sh__topbar-av">{initials}</span>
-              <div className="sh__topbar-meta">
-                <strong>{email}</strong>
-                <small>AURUM operations</small>
-              </div>
+              {userMenuOpen && (
+                <div className="sh__user-menu">
+                  <div className="sh__user-meta">
+                    <strong>{name}</strong>
+                    <small>{email}</small>
+                  </div>
+                  <button type="button" onClick={requestSignOut}>Sign out</button>
+                </div>
+              )}
             </div>
-            <button type="button" className="sh__signout" aria-label="Sign out" onClick={signOut}>
-              <Icon name="arrow" size={14} />
-              <span>Sign out</span>
-            </button>
           </div>
         </header>
 
@@ -150,6 +146,18 @@ export default function OperationsLayout() {
           <Outlet />
         </main>
       </div>
+{confirmOpen && (
+        <div className="sh__confirm-backdrop" onClick={() => setConfirmOpen(false)}>
+          <div className="sh__confirm" onClick={(e) => e.stopPropagation()}>
+            <h3>Sign out?</h3>
+            <p>Are you sure you want to end your operations session?</p>
+            <div className="sh__confirm-actions">
+              <button type="button" onClick={() => setConfirmOpen(false)}>Cancel</button>
+              <button type="button" className="sh__confirm-danger" onClick={confirmSignOut}>Sign out</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
