@@ -9,6 +9,7 @@ export default function ApplyButton({ vacancyId, onApplied }) {
   const [applied, setApplied] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -23,6 +24,7 @@ export default function ApplyButton({ vacancyId, onApplied }) {
   }, [vacancyId])
 
   const apply = async () => {
+    setConfirmOpen(false)
     const token = readSession()?.token
     if (!token || busy) return
     setBusy(true)
@@ -47,11 +49,23 @@ export default function ApplyButton({ vacancyId, onApplied }) {
 
   return (
     <div className="app-apply">
-      <button type="button" className="btn btn--brand btn--sm" onClick={apply} disabled={busy}>
+      <button type="button" className="btn btn--brand btn--sm" onClick={() => setConfirmOpen(true)} disabled={busy}>
         <Icon name="send" size={15} />
         {busy ? 'Submitting…' : 'Apply now'}
       </button>
       {error && <p className="auth__error" role="alert">{error}</p>}
+      {confirmOpen && (
+        <div className="sh__confirm-backdrop" onMouseDown={() => setConfirmOpen(false)}>
+          <div className="sh__confirm" onMouseDown={(event) => event.stopPropagation()}>
+            <h3>Apply for this role?</h3>
+            <p>Your profile will be shared with the clinic for this position.</p>
+            <div className="sh__confirm-actions">
+              <button type="button" onClick={() => setConfirmOpen(false)}>Cancel</button>
+              <button type="button" className="sh__confirm-danger" onClick={apply}>Confirm apply</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

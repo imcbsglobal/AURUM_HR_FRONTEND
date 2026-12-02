@@ -11,6 +11,7 @@ import Dashboard from '../features/operations/Dashboard'
 import Directory from '../features/operations/Directory'
 import Planner from '../features/operations/Planner'
 import OperationsApplications from '../features/applications/OperationsApplications'
+import PublicApply from '../features/public/PublicApply'
 import { OperationsProvider } from '../features/operations/store'
 
 function OperationsArea() {
@@ -51,6 +52,9 @@ export default function App() {
           <Route path="vacancies" element={<Planner />} />
           <Route path="applications" element={<OperationsApplications />} />
         </Route>
+
+        {/* Public apply page (no auth required) - accessed via QR code */}
+        <Route path="/apply/clinic/:clinicId" element={<PublicApply />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

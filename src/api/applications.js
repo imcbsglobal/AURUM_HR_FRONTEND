@@ -28,4 +28,18 @@ export const applicationsApi = {
   updateClinic(token, applicationId, body) {
     return request(`/api/clinic/applications/${applicationId}/`, { method: 'PATCH', body, token })
   },
+
+  // Public endpoints (no authentication required)
+  getPublicClinicVacancies(clinicId) {
+    return request(`/api/public/clinic/${clinicId}/vacancies/`).then((data) => data)
+  },
+
+  publicApply(vacancyId, formData) {
+    return request(`/api/public/vacancy/${vacancyId}/apply/`, {
+      method: 'POST',
+      body: formData,
+      // Don't set Content-Type header for FormData - browser will set it with boundary
+      headers: {},
+    })
+  },
 }

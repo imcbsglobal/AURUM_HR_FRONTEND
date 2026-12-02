@@ -52,7 +52,6 @@ function StatusPill({ status }) {
 }
 
 
-
 export default function Directory({ type }) {
   const {
     clinics, candidates,
@@ -158,7 +157,7 @@ export default function Directory({ type }) {
               </button>
             ))}
           </div>
-          <span className="dir-count">{visible.length} records</span>
+          <span className="dir-count">{visible.length} {visible.length === 1 ? 'record' : 'records'}</span>
         </div>
 
         {/* Loading */}

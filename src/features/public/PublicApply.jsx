@@ -1,0 +1,439 @@
+import { useEffect, useState } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import { applicationsApi } from '../../api'
+import { useToast } from '../../components/ui/Toast.jsx'
+import Icon from '../../components/ui/Icon'
+import Logo from '../../components/ui/Logo'
+
+export default function PublicApply() {
+  const { clinicId } = useParams()
+  const navigate = useNavigate()
+  const { pushToast } = useToast()
+
+  const [clinic, setClinic] = useState(null)
+  const [vacancies, setVacancies] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const [selectedVacancy, setSelectedVacancy] = useState(null)
+  const [applying, setApplying] = useState(false)
+  const [formData, setFormData] = useState({
+    full_name: '',
+    email: '',
+    phone: '',
+    specialty: '',
+    registration_number: '',
+    experience_years: '',
+    education: '',
+    skills: '',
+    location: '',
+    summary: '',
+  })
+  const [cvFile, setCvFile] = useState(null)
+  const [cvError, setCvError] = useState('')
+
+  useEffect(() => {
+    async function fetchClinicVacancies() {
+      setLoading(true)
+      setError('')
+      try {
+        const data = await applicationsApi.getPublicClinicVacancies(clinicId)
+        setClinic(data.clinic)
+        setVacancies(data.vacancies)
+      } catch (err) {
+        setError(err.message || 'Could not load clinic vacancies.')
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchClinicVacancies()
+  }, [clinicId])
+
+  const handleChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }))
+  }
+
+  const handleCvChange = (event) => {
+    const file = event.target.files[0]
+    if (!file) {
+      setCvFile(null)
+      setCvError('')
+      return
+    }
+    const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+    if (!validTypes.includes(file.type)) {
+      setCvError('Please upload a PDF, DOC, or DOCX file.')
+      setCvFile(null)
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setCvError('File size must be less than 5MB.')
+      setCvFile(null)
+      return
+    }
+    setCvFile(file)
+    setCvError('')
+  }
+
+  const resetForm = () => {
+    setSelectedVacancy(null)
+    setFormData({
+      full_name: '',
+      email: '',
+      phone: '',
+      specialty: '',
+      registration_number: '',
+      experience_years: '',
+      education: '',
+      skills: '',
+      location: '',
+      summary: '',
+    })
+    setCvFile(null)
+    setCvError('')
+  }
+
+  const openApply = (vacancy) => {
+    setSelectedVacancy(vacancy)
+    resetForm()
+  }
+
+  const closeApply = () => {
+    setSelectedVacancy(null)
+    resetForm()
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!selectedVacancy) return
+
+    const required = ['full_name', 'email', 'phone']
+    const missing = required.filter(field => !formData[field]?.trim())
+    if (missing.length > 0) {
+      pushToast(`Please fill in all required fields: ${missing.join(', ')}`, 'error')
+      return
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(formData.email)) {
+      pushToast('Please enter a valid email address.', 'error')
+      return
+    }
+
+    setApplying(true)
+    try {
+      const formDataToSend = new FormData()
+      Object.entries(formData).forEach(([key, value]) => {
+        formDataToSend.append(key, value)
+      })
+      if (cvFile) {
+        formDataToSend.append('cv_file', cvFile)
+      }
+
+      await applicationsApi.publicApply(selectedVacancy.id, formDataToSend)
+      pushToast('Application submitted successfully! The clinic will review your profile and contact you if shortlisted.', 'success')
+      closeApply()
+    } catch (err) {
+      pushToast(err.message || 'Could not submit application. Please try again.', 'error')
+    } finally {
+      setApplying(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="public-apply-loading">
+        <div className="spinner" />
+        <p>Loading clinic vacancies…</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="public-apply-error">
+        <Icon name="close" size={32} />
+        <strong>Couldn't load vacancies</strong>
+        <p>{error}</p>
+        <Link to="/" className="btn btn--brand">Back to home</Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="public-apply">
+      {/* Header */}
+      <header className="public-apply__header">
+        <div className="public-apply__brand">
+          <Link to="/" className="public-apply__logo" aria-label="AURUM HR home">
+            <Logo size="md" tone="light" />
+          </Link>
+          <span className="public-apply__tag">Apply directly</span>
+        </div>
+      </header>
+
+      <main className="public-apply__main">
+        {/* Clinic info */}
+        <section className="public-apply__clinic">
+          <div className="public-apply__clinic-info">
+            <div className="public-apply__clinic-avatar">
+              <span>{clinic?.name?.charAt(0) || 'C'}</span>
+            </div>
+            <div>
+              <h1>{clinic?.name || 'Clinic'}</h1>
+              <p className="public-apply__clinic-meta">
+                {clinic?.city && <span>{clinic.city}</span>}
+                {clinic?.contact_name && <span>• {clinic.contact_name}</span>}
+                {clinic?.phone && <span>• {clinic.phone}</span>}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Vacancies list or Application form */}
+        {selectedVacancy ? (
+          /* Application Form */
+          <section className="public-apply__form-section">
+            <div className="public-apply__form-card">
+              <header className="public-apply__form-header">
+                <button type="button" className="public-apply__back" onClick={closeApply}>
+                  <Icon name="arrow" size={16} style={{ transform: 'rotate(180deg)' }} />
+                  Back to vacancies
+                </button>
+                <div>
+                  <span className="eyebrow">Apply for</span>
+                  <h2>{selectedVacancy.title}</h2>
+                  <p>{selectedVacancy.specialty} • {selectedVacancy.city} • {selectedVacancy.employment_type}</p>
+                </div>
+              </header>
+
+              <form onSubmit={handleSubmit} className="public-apply__form" encType="multipart/form-data">
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label htmlFor="full_name">Full name *</label>
+                    <input
+                      type="text"
+                      id="full_name"
+                      value={formData.full_name}
+                      onChange={(e) => handleChange('full_name', e.target.value)}
+                      required
+                      placeholder="Dr. Jane Smith"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="email">Email *</label>
+                    <input
+                      type="email"
+                      id="email"
+                      value={formData.email}
+                      onChange={(e) => handleChange('email', e.target.value)}
+                      required
+                      placeholder="jane@clinic.com"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="phone">Phone *</label>
+                    <input
+                      type="tel"
+                      id="phone"
+                      value={formData.phone}
+                      onChange={(e) => handleChange('phone', e.target.value)}
+                      required
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="specialty">Specialty</label>
+                    <input
+                      type="text"
+                      id="specialty"
+                      value={formData.specialty}
+                      onChange={(e) => handleChange('specialty', e.target.value)}
+                      placeholder="e.g., Orthodontics, Oral Surgery"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="registration_number">Registration number</label>
+                    <input
+                      type="text"
+                      id="registration_number"
+                      value={formData.registration_number}
+                      onChange={(e) => handleChange('registration_number', e.target.value)}
+                      placeholder="e.g., D-12345"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="experience_years">Experience (years)</label>
+                    <input
+                      type="number"
+                      id="experience_years"
+                      value={formData.experience_years}
+                      onChange={(e) => handleChange('experience_years', e.target.value)}
+                      min="0"
+                      max="50"
+                      placeholder="5"
+                    />
+                  </div>
+
+                  <div className="form-field form-field--full">
+                    <label htmlFor="education">Education</label>
+                    <textarea
+                      id="education"
+                      value={formData.education}
+                      onChange={(e) => handleChange('education', e.target.value)}
+                      rows={2}
+                      placeholder="e.g., BDS, MDS Orthodontics"
+                    />
+                  </div>
+
+                  <div className="form-field form-field--full">
+                    <label htmlFor="skills">Skills</label>
+                    <textarea
+                      id="skills"
+                      value={formData.skills}
+                      onChange={(e) => handleChange('skills', e.target.value)}
+                      rows={2}
+                      placeholder="e.g., Invisalign, Damon System, Surgical Extractions"
+                    />
+                  </div>
+
+                  <div className="form-field form-field--full">
+                    <label htmlFor="location">Preferred location</label>
+                    <input
+                      type="text"
+                      id="location"
+                      value={formData.location}
+                      onChange={(e) => handleChange('location', e.target.value)}
+                      placeholder="e.g., Kochi, Kerala"
+                    />
+                  </div>
+
+                  <div className="form-field form-field--full">
+                    <label htmlFor="summary">Professional summary</label>
+                    <textarea
+                      id="summary"
+                      value={formData.summary}
+                      onChange={(e) => handleChange('summary', e.target.value)}
+                      rows={3}
+                      placeholder="Brief overview of your experience and what you're looking for…"
+                    />
+                  </div>
+
+                  <div className="form-field form-field--full">
+                    <label htmlFor="cv_file">CV / Resume (optional)</label>
+                    <div className="file-upload">
+                      <input
+                        type="file"
+                        id="cv_file"
+                        accept=".pdf,.doc,.docx"
+                        onChange={handleCvChange}
+                        style={{ display: 'none' }}
+                        ref={(el) => { window.cvFileInput = el; }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn--ghost"
+                        onClick={() => window.cvFileInput?.click()}
+                      >
+                        <Icon name="upload" size={16} />
+                        Choose file
+                      </button>
+                      {cvFile && (
+                        <span className="file-name">
+                          <Icon name="file" size={14} />
+                          {cvFile.name} ({(cvFile.size / 1024).toFixed(1)} KB)
+                        </span>
+                      )}
+                      {cvError && <p className="file-error">{cvError}</p>}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="public-apply__actions">
+                  <button type="button" className="btn btn--ghost" onClick={closeApply}>Cancel</button>
+                  <button type="submit" className="btn btn--brand" disabled={applying}>
+                    {applying ? (
+                      <>
+                        <span className="spinner-sm" />
+                        Submitting…
+                      </>
+                    ) : (
+                      'Submit application'
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        ) : (
+          /* Vacancies List */
+          <section className="public-apply__vacancies">
+            <header className="public-apply__vacancies-header">
+              <h2>Open positions</h2>
+              <p>{vacancies.length} {vacancies.length === 1 ? 'vacancy' : 'vacancies'} available</p>
+            </header>
+
+            {vacancies.length === 0 ? (
+              <div className="public-apply__empty">
+                <Icon name="briefcase" size={32} />
+                <strong>No open positions</strong>
+                <p>This clinic doesn't have any published vacancies at the moment.</p>
+              </div>
+            ) : (
+              <div className="public-apply__vacancies-grid">
+                {vacancies.map((vacancy) => (
+                  <article key={vacancy.id} className="public-apply__vacancy-card">
+                    <div className="public-apply__vacancy-icon">
+                      <Icon name="briefcase" size={20} />
+                    </div>
+                    <h3>{vacancy.title}</h3>
+                    <p className="public-apply__vacancy-meta">
+                      <span>{vacancy.specialty}</span>
+                      <span>•</span>
+                      <span>{vacancy.city}</span>
+                      <span>•</span>
+                      <span>{vacancy.employment_type}</span>
+                    </p>
+                    {vacancy.experience_years > 0 && (
+                      <p className="public-apply__vacancy-exp">
+                        <Icon name="award" size={14} />
+                        {vacancy.experience_years}+ years experience
+                      </p>
+                    )}
+                    {vacancy.salary && (
+                      <p className="public-apply__vacancy-salary">
+                        <Icon name="dollar" size={14} />
+                        {vacancy.salary}
+                      </p>
+                    )}
+                    {vacancy.description && (
+                      <p className="public-apply__vacancy-desc">{vacancy.description}</p>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn--brand btn--sm public-apply__apply-btn"
+                      onClick={() => openApply(vacancy)}
+                    >
+                      Apply now
+                      <Icon name="arrow" size={14} />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="public-apply__footer">
+        <Link to="/">← Back to AURUM HR</Link>
+        <p>Powered by AURUM HR — Kerala's first dental workforce network</p>
+      </footer>
+    </div>
+  )
+}

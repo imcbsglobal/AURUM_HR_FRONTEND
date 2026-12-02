@@ -31,6 +31,7 @@ export default function PortalShell({
 
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [menuOpen, setMenuOpen]           = useState(false)
+  const [confirmOpen, setConfirmOpen]     = useState(false)
 
   /* ── Persist active section ── */
   useEffect(() => { saveUiState({ [sectionKey]: activeSection }) }, [sectionKey, activeSection])
@@ -120,7 +121,12 @@ export default function PortalShell({
     : activeSection === 'clinic'     ? 'Clinic details'
     : (workspace.cards.find((c) => c.title === activeSection)?.title || 'Workspace')
 
+  const requestSignOut = () => {
+    setUserMenuOpen(false)
+    setConfirmOpen(true)
+  }
   const signOut = async () => {
+    setConfirmOpen(false)
     try { await authApi.logout(session.token) } catch { /* ignored */ }
     clearSession()
     navigate(role === 'clinic' ? '/login/clinic' : '/login/candidate', { replace: true })
@@ -244,7 +250,11 @@ export default function PortalShell({
               </div>
               {userMenuOpen && (
                 <div className="sh__user-menu">
-                  <button type="button" onClick={signOut}>Sign out</button>
+                  <div className="sh__user-meta">
+                    <strong>{name}</strong>
+                    <small>{email}</small>
+                  </div>
+                  <button type="button" onClick={requestSignOut}>Sign out</button>
                 </div>
               )}
             </div>
@@ -277,6 +287,18 @@ export default function PortalShell({
           </div>
         </main>
       </div>
+      {confirmOpen && (
+        <div className="sh__confirm-backdrop" onClick={() => setConfirmOpen(false)}>
+          <div className="sh__confirm" onClick={(e) => e.stopPropagation()}>
+            <h3>Sign out?</h3>
+            <p>Are you sure you want to end your {roleTag.toLowerCase()} session?</p>
+            <div className="sh__confirm-actions">
+              <button type="button" onClick={() => setConfirmOpen(false)}>Cancel</button>
+              <button type="button" className="sh__confirm-danger" onClick={signOut}>Sign out</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
