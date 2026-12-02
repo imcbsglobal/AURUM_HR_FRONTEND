@@ -9,10 +9,11 @@ export const authApi = {
 
   signUp: (payload) => request('/api/auth/register/', { method: 'POST', body: payload }),
 
-  googleSignIn: (credential, role) =>
-    request('/api/auth/google/', { method: 'POST', body: { credential, role } }),
+  googleSignIn: (credential, role, intent = 'signin') =>
+    request('/api/auth/google/', { method: 'POST', body: { credential, role, intent } }),
 
-  googleSignUp: (payload) => request('/api/auth/google/', { method: 'POST', body: payload }),
+  googleSignUp: (payload) =>
+    request('/api/auth/google/', { method: 'POST', body: { intent: 'register', ...payload } }),
 
   me: (token) => request('/api/auth/me/', { token }),
 

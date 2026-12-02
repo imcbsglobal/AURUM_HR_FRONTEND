@@ -36,6 +36,7 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
   const [credentials, setCredentials] = useState(null)
   const [pendingAuth, setPendingAuth] = useState(null)
   const [googleCredential, setGoogleCredential] = useState('')
+  const [accountMissing, setAccountMissing] = useState(false)
   const [step, setStep] = useState(googleFirst ? 'google' : 'details')
 
   useEffect(() => {
@@ -52,6 +53,7 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
     setCredentials(null)
     setPendingAuth(null)
     setGoogleCredential('')
+    setAccountMissing(false)
   }, [role, mode])
 
   const update = (field) => (event) => {
@@ -147,6 +149,7 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
   const handleGoogle = async (credential) => {
     setError('')
     setErrorReason('')
+    setAccountMissing(false)
 
     if (googleFirst) {
       const details = googleDetails(credential)
@@ -162,10 +165,14 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
 
     setBusy(true)
     try {
-      completeAuthentication(await authApi.googleSignIn(credential, role))
+      completeAuthentication(await authApi.googleSignIn(credential, role, 'signin'))
     } catch (err) {
-      setError(err.message)
-      setErrorReason(err.reason || '')
+      if (err.code === 'account_not_found') {
+        setAccountMissing(true)
+      } else {
+        setError(err.message)
+        setErrorReason(err.reason || '')
+      }
       setBusy(false)
     }
   }
@@ -265,6 +272,26 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
             {!busy && <Icon name="arrow" size={16} />}
           </button>
         </form>
+      )}
+
+      {accountMissing && (
+        <div className="auth__account-missing" role="alert">
+          <p>
+            <Icon name="shield" size={15} />
+            <span>No account found for this Google email. Create one to continue.</span>
+          </p>
+          <button
+            type="button"
+            className="btn btn--brand btn--block auth__submit"
+            onClick={() => {
+              setAccountMissing(false)
+              onModeChange?.('register')
+            }}
+          >
+            Create an account
+            <Icon name="arrow" size={16} />
+          </button>
+        </div>
       )}
 
       <p className="auth__switch">

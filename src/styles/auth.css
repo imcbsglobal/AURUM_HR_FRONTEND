@@ -487,6 +487,33 @@
   line-height: 1.4;
 }
 
+.auth__account-missing {
+  margin: 0 0 16px;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.auth__account-missing p {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.auth__account-missing p svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.auth__account-missing .auth__submit {
+  margin: 0;
+}
+
 .auth__note {
   margin: 0 0 16px;
   padding: 11px 13px;
