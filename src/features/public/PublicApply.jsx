@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { applicationsApi } from '../../api'
 import { useToast } from '../../components/ui/Toast.jsx'
 import Icon from '../../components/ui/Icon'
@@ -7,7 +7,6 @@ import Logo from '../../components/ui/Logo'
 
 export default function PublicApply() {
   const { clinicId } = useParams()
-  const navigate = useNavigate()
   const { pushToast } = useToast()
 
   const [clinic, setClinic] = useState(null)
@@ -22,15 +21,8 @@ export default function PublicApply() {
     email: '',
     phone: '',
     specialty: '',
-    registration_number: '',
     experience_years: '',
-    education: '',
-    skills: '',
-    location: '',
-    summary: '',
   })
-  const [cvFile, setCvFile] = useState(null)
-  const [cvError, setCvError] = useState('')
 
   useEffect(() => {
     async function fetchClinicVacancies() {
@@ -53,28 +45,6 @@ export default function PublicApply() {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
-  const handleCvChange = (event) => {
-    const file = event.target.files[0]
-    if (!file) {
-      setCvFile(null)
-      setCvError('')
-      return
-    }
-    const validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
-    if (!validTypes.includes(file.type)) {
-      setCvError('Please upload a PDF, DOC, or DOCX file.')
-      setCvFile(null)
-      return
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setCvError('File size must be less than 5MB.')
-      setCvFile(null)
-      return
-    }
-    setCvFile(file)
-    setCvError('')
-  }
-
   const resetForm = () => {
     setSelectedVacancy(null)
     setFormData({
@@ -82,15 +52,8 @@ export default function PublicApply() {
       email: '',
       phone: '',
       specialty: '',
-      registration_number: '',
       experience_years: '',
-      education: '',
-      skills: '',
-      location: '',
-      summary: '',
     })
-    setCvFile(null)
-    setCvError('')
   }
 
   const openApply = (vacancy) => {
@@ -126,9 +89,6 @@ export default function PublicApply() {
       Object.entries(formData).forEach(([key, value]) => {
         formDataToSend.append(key, value)
       })
-      if (cvFile) {
-        formDataToSend.append('cv_file', cvFile)
-      }
 
       await applicationsApi.publicApply(selectedVacancy.id, formDataToSend)
       pushToast('Application submitted successfully! The clinic will review your profile and contact you if shortlisted.', 'success')
@@ -192,7 +152,7 @@ export default function PublicApply() {
 
         {/* Vacancies list or Application form */}
         {selectedVacancy ? (
-          /* Application Form */
+          /* Application Form - Simple direct apply */
           <section className="public-apply__form-section">
             <div className="public-apply__form-card">
               <header className="public-apply__form-header">
@@ -207,7 +167,7 @@ export default function PublicApply() {
                 </div>
               </header>
 
-              <form onSubmit={handleSubmit} className="public-apply__form" encType="multipart/form-data">
+              <form onSubmit={handleSubmit} className="public-apply__form">
                 <div className="form-grid">
                   <div className="form-field">
                     <label htmlFor="full_name">Full name *</label>
@@ -218,6 +178,7 @@ export default function PublicApply() {
                       onChange={(e) => handleChange('full_name', e.target.value)}
                       required
                       placeholder="Dr. Jane Smith"
+                      autoComplete="name"
                     />
                   </div>
 
@@ -230,6 +191,7 @@ export default function PublicApply() {
                       onChange={(e) => handleChange('email', e.target.value)}
                       required
                       placeholder="jane@clinic.com"
+                      autoComplete="email"
                     />
                   </div>
 
@@ -242,6 +204,7 @@ export default function PublicApply() {
                       onChange={(e) => handleChange('phone', e.target.value)}
                       required
                       placeholder="+91 98765 43210"
+                      autoComplete="tel"
                     />
                   </div>
 
@@ -257,17 +220,6 @@ export default function PublicApply() {
                   </div>
 
                   <div className="form-field">
-                    <label htmlFor="registration_number">Registration number</label>
-                    <input
-                      type="text"
-                      id="registration_number"
-                      value={formData.registration_number}
-                      onChange={(e) => handleChange('registration_number', e.target.value)}
-                      placeholder="e.g., D-12345"
-                    />
-                  </div>
-
-                  <div className="form-field">
                     <label htmlFor="experience_years">Experience (years)</label>
                     <input
                       type="number"
@@ -278,79 +230,6 @@ export default function PublicApply() {
                       max="50"
                       placeholder="5"
                     />
-                  </div>
-
-                  <div className="form-field form-field--full">
-                    <label htmlFor="education">Education</label>
-                    <textarea
-                      id="education"
-                      value={formData.education}
-                      onChange={(e) => handleChange('education', e.target.value)}
-                      rows={2}
-                      placeholder="e.g., BDS, MDS Orthodontics"
-                    />
-                  </div>
-
-                  <div className="form-field form-field--full">
-                    <label htmlFor="skills">Skills</label>
-                    <textarea
-                      id="skills"
-                      value={formData.skills}
-                      onChange={(e) => handleChange('skills', e.target.value)}
-                      rows={2}
-                      placeholder="e.g., Invisalign, Damon System, Surgical Extractions"
-                    />
-                  </div>
-
-                  <div className="form-field form-field--full">
-                    <label htmlFor="location">Preferred location</label>
-                    <input
-                      type="text"
-                      id="location"
-                      value={formData.location}
-                      onChange={(e) => handleChange('location', e.target.value)}
-                      placeholder="e.g., Kochi, Kerala"
-                    />
-                  </div>
-
-                  <div className="form-field form-field--full">
-                    <label htmlFor="summary">Professional summary</label>
-                    <textarea
-                      id="summary"
-                      value={formData.summary}
-                      onChange={(e) => handleChange('summary', e.target.value)}
-                      rows={3}
-                      placeholder="Brief overview of your experience and what you're looking for…"
-                    />
-                  </div>
-
-                  <div className="form-field form-field--full">
-                    <label htmlFor="cv_file">CV / Resume (optional)</label>
-                    <div className="file-upload">
-                      <input
-                        type="file"
-                        id="cv_file"
-                        accept=".pdf,.doc,.docx"
-                        onChange={handleCvChange}
-                        style={{ display: 'none' }}
-                        ref={(el) => { window.cvFileInput = el; }}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn--ghost"
-                        onClick={() => window.cvFileInput?.click()}
-                      >
-                        <Icon name="upload" size={16} />
-                        Choose file
-                      </button>
-                      {cvFile && (
-                        <span className="file-name">
-                          <Icon name="file" size={14} />
-                          {cvFile.name} ({(cvFile.size / 1024).toFixed(1)} KB)
-                        </span>
-                      )}
-                      {cvError && <p className="file-error">{cvError}</p>}
-                    </div>
                   </div>
                 </div>
 
