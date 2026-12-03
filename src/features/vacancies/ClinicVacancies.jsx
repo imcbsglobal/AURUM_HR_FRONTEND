@@ -179,7 +179,7 @@ export default function ClinicVacancies() {
       )}
 
       {/* QR Code Section - always visible when clinic has vacancies */}
-      {clinicId && !formOpen && (
+      {clinicProfileId && !formOpen && (
         <section className="vacancy-qr-section">
           <div className="vacancy-qr-card">
             <div className="vacancy-qr__header">
