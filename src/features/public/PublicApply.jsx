@@ -103,8 +103,18 @@ export default function PublicApply() {
       setDetailsVerified(false)
       pushToast('CV details fetched. Please check and edit them before applying.', 'success')
     } catch (err) {
-      setCvFile(null)
-      pushToast(err.message || 'Could not read this CV.', 'error')
+      // Keep the QR flow usable while an older deployed API is being updated.
+      // The application endpoint can still receive the original CV and the
+      // candidate can enter the details manually on the next screen.
+      if (err.status === 404) {
+        setCvFound([])
+        setApplyStep('details')
+        setDetailsVerified(false)
+        pushToast('CV uploaded. Please enter your details below while CV reading is being enabled on the server.', 'warning')
+      } else {
+        setCvFile(null)
+        pushToast(err.message || 'Could not read this CV.', 'error')
+      }
     } finally {
       setParsingCv(false)
     }
