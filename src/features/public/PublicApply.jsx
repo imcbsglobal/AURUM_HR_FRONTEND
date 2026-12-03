@@ -57,6 +57,7 @@ export default function PublicApply() {
   }
 
   const openApply = (vacancy) => {
+    console.log('openApply called with:', vacancy)
     setSelectedVacancy(vacancy)
     resetForm()
   }
