@@ -1992,7 +1992,7 @@
 .public-apply__confirm-summary { display: grid; gap: 10px; max-width: 430px; margin: 20px auto; text-align: left; }
 .public-apply__confirm-summary div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0e8de; font-size: 0.8rem; }
 .public-apply__confirm-summary span { color: #8b8177; }
-.public-apply__confirm-summary strong { color: #2d241c; text-align: right; overflow-wrap: anywhere; }
+.public-apply__confirm-summary strong { max-width: 68%; color: #2d241c; text-align: right; white-space: pre-wrap; overflow-wrap: anywhere; }
 .public-apply__verify-check { display: flex; justify-content: center; align-items: center; gap: 8px; color: #5f554b; font-size: 0.8rem; }
 
 .form-grid {

@@ -370,6 +370,11 @@ export default function PublicApply() {
                       <div><span>Email</span><strong>{formData.email}</strong></div>
                       <div><span>Phone</span><strong>{formData.phone}</strong></div>
                       <div><span>Specialty</span><strong>{formData.specialty || 'Not provided'}</strong></div>
+                      <div><span>Experience</span><strong>{formData.experience_years ? `${formData.experience_years} years` : 'Not provided'}</strong></div>
+                      <div><span>Education</span><strong>{formData.education || 'Not provided'}</strong></div>
+                      <div><span>Skills</span><strong>{formData.skills || 'Not provided'}</strong></div>
+                      <div><span>City</span><strong>{formData.location || 'Not provided'}</strong></div>
+                      <div><span>Summary</span><strong>{formData.summary || 'Not provided'}</strong></div>
                       <div><span>CV</span><strong>{cvFile?.name}</strong></div>
                     </div>
                     <label className="public-apply__verify-check">
