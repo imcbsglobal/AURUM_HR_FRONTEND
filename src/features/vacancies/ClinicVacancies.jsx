@@ -6,6 +6,7 @@ import { readSession } from '../../lib/session'
 import VacancyForm from './VacancyForm'
 import { useToast } from '../../components/ui/Toast.jsx'
 import { TablePagination, useTablePagination } from '../../components/ui/TablePagination'
+import { apiClient } from '../../api/client'
 
 export default function ClinicVacancies() {
   const { pushToast } = useToast()
@@ -18,11 +19,48 @@ export default function ClinicVacancies() {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [qrOpen, setQrOpen] = useState(false)
+  const [qrEnabled, setQrEnabled] = useState(true)
+  const [qrLoading, setQrLoading] = useState(false)
 
   // Get clinic profile ID from session (user.profile.id is the clinic profile ID)
   const session = readSession()
   const clinicProfileId = session?.user?.profile?.id
   const applyUrl = clinicProfileId ? `${window.location.origin}/apply/clinic/${clinicProfileId}` : ''
+
+  // Fetch QR enabled status from backend
+  useEffect(() => {
+    if (!clinicProfileId || !session?.token) return
+    async function fetchQrStatus() {
+      try {
+        const response = await apiClient.request(`/api/clinic/profile/`, { token: session.token })
+        if (response?.qr_enabled !== undefined) {
+          setQrEnabled(response.qr_enabled)
+        }
+      } catch (err) {
+        console.warn('Could not fetch QR status:', err)
+      }
+    }
+    fetchQrStatus()
+  }, [clinicProfileId, session?.token])
+
+  const toggleQr = async () => {
+    if (!clinicProfileId || !session?.token) return
+    setQrLoading(true)
+    try {
+      const newValue = !qrEnabled
+      await apiClient.request(`/api/clinic/profile/`, {
+        method: 'PATCH',
+        token: session.token,
+        body: { qr_enabled: newValue },
+      })
+      setQrEnabled(newValue)
+      pushToast(newValue ? 'QR code enabled' : 'QR code disabled', 'success')
+    } catch (err) {
+      pushToast('Failed to update QR setting', 'error')
+    } finally {
+      setQrLoading(false)
+    }
+  }
 
   const refresh = useCallback(async () => {
     const session = readSession()
@@ -178,8 +216,8 @@ export default function ClinicVacancies() {
         </div>
       )}
 
-      {/* QR Code Section - always visible when clinic has vacancies */}
-      {clinicProfileId && !formOpen && (
+      {/* QR Code Section - only visible when QR is enabled */}
+      {qrEnabled && clinicProfileId && !formOpen && (
         <section className="vacancy-qr-section">
           <div className="vacancy-qr-card">
             <div className="vacancy-qr__header">
@@ -188,15 +226,28 @@ export default function ClinicVacancies() {
                 <h3>QR Code for Direct Applications</h3>
                 <p>Candidates scan to apply instantly — no account needed.</p>
               </div>
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                onClick={() => setQrOpen(!qrOpen)}
-                aria-expanded={qrOpen}
-                aria-controls="qr-content"
-              >
-                {qrOpen ? 'Hide QR' : 'Show QR'} <Icon name={qrOpen ? 'eye-off' : 'eye'} size={14} />
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => setQrOpen(!qrOpen)}
+                  aria-expanded={qrOpen}
+                  aria-controls="qr-content"
+                >
+                  {qrOpen ? 'Hide QR' : 'Show QR'} <Icon name={qrOpen ? 'eye-off' : 'eye'} size={14} />
+                </button>
+                <label className="qr-toggle">
+                  <input
+                    type="checkbox"
+                    checked={qrEnabled}
+                    onChange={toggleQr}
+                    disabled={qrLoading}
+                    aria-label="Enable/disable QR code for direct applications"
+                  />
+                  <span className="qr-toggle__slider" />
+                  <span className="qr-toggle__label">{qrEnabled ? 'Enabled' : 'Disabled'}</span>
+                </label>
+              </div>
             </div>
 
             {qrOpen && (
