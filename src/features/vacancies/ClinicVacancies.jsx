@@ -216,8 +216,8 @@ export default function ClinicVacancies() {
         </div>
       )}
 
-      {/* QR Code Section - only visible when QR is enabled */}
-      {qrEnabled && clinicProfileId && !formOpen && (
+      {/* QR Code Section - always visible when clinic has profile */}
+      {clinicProfileId && !formOpen && (
         <section className="vacancy-qr-section">
           <div className="vacancy-qr-card">
             <div className="vacancy-qr__header">
@@ -233,6 +233,7 @@ export default function ClinicVacancies() {
                   onClick={() => setQrOpen(!qrOpen)}
                   aria-expanded={qrOpen}
                   aria-controls="qr-content"
+                  disabled={!qrEnabled}
                 >
                   {qrOpen ? 'Hide QR' : 'Show QR'} <Icon name={qrOpen ? 'eye-off' : 'eye'} size={14} />
                 </button>
@@ -250,114 +251,126 @@ export default function ClinicVacancies() {
               </div>
             </div>
 
-            {qrOpen && (
-              <div id="qr-content" className="vacancy-qr__content">
-                <div className="vacancy-qr__code-wrap">
-                  <div className="vacancy-qr__code-inner">
-                    <QRCodeSVG
-                      value={applyUrl}
-                      size={200}
-                      level="M"
-                      includeMargin={true}
-                      shape="square"
-                    />
-                  </div>
-                  <div className="vacancy-qr__badge">
-                    <Icon name="phone" size={14} />
-                    <span>Scan to apply</span>
-                  </div>
-                </div>
-                <div className="vacancy-qr__details">
-                  <div className="vacancy-qr__url">
-                    <label>Direct link:</label>
-                    <div className="vacancy-qr__url-row">
-                      <code>{applyUrl}</code>
-                      <button
-                        type="button"
-                        className="btn btn--ghost btn--sm"
-                        onClick={async () => {
-                          await navigator.clipboard.writeText(applyUrl)
-                          pushToast('Link copied to clipboard!', 'success')
-                        }}
-                        aria-label="Copy link"
-                      >
-                        <Icon name="copy" size={14} /> Copy
-                      </button>
-                    </div>
-                  </div>
-                  <div className="vacancy-qr__steps">
-                    <h4>How it works</h4>
-                    <ol>
-                      <li>
-                        <span className="vacancy-qr__step-num">1</span>
-                        <span>Display this QR code on your notice board, website, or social media</span>
-                      </li>
-                      <li>
-                        <span className="vacancy-qr__step-num">2</span>
-                        <span>Candidates scan with their phone camera — no app needed</span>
-                      </li>
-                      <li>
-                        <span className="vacancy-qr__step-num">3</span>
-                        <span>They see your open vacancies and apply instantly with CV upload</span>
-                      </li>
-                      <li>
-                        <span className="vacancy-qr__step-num">4</span>
-                        <span>You receive applications in your <strong>Applicants</strong> tab</span>
-                      </li>
-                    </ol>
-                  </div>
-                  <div className="vacancy-qr__tip">
-                    <Icon name="info" size={16} />
-                    <span>Only <strong>Published</strong> vacancies from <strong>Verified</strong> clinics appear to candidates.</span>
-                  </div>
-                  <div className="vacancy-qr__actions">
-                    <button
-                      type="button"
-                      className="btn btn--brand"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(applyUrl)
-                        pushToast('Link copied to clipboard!', 'success')
-                      }}
-                    >
-                      <Icon name="copy" size={16} /> Copy link to share
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn--ghost"
-                      onClick={() => {
-                        const printWindow = window.open('', '_blank')
-                        printWindow.document.write(`
-                          <html>
-                            <head>
-                              <title>QR Code - ${session?.user?.profile?.clinic_name || 'Clinic'}</title>
-                              <style>
-                                body { font-family: system-ui; display: flex; flex-direction: column; align-items: center; padding: 40px; margin: 0; }
-                                .qr-print { text-align: center; }
-                                .qr-print h1 { margin: 0 0 8px; color: #1a1208; font-size: 1.5rem; }
-                                .qr-print p { color: #888; margin: 0 0 24px; }
-                                .qr-print svg { border: 1px solid #ebebeb; border-radius: 12px; padding: 20px; background: #fff; }
-                                .qr-print .tagline { margin-top: 16px; color: #666; font-size: 0.9rem; }
-                              </style>
-                            </head>
-                            <body>
-                              <div class="qr-print">
-                                <h1>${session?.user?.profile?.clinic_name || 'Clinic'}</h1>
-                                <p>Scan to apply for open positions</p>
-                                <div>${document.querySelector('#qr-content .vacancy-qr__code-inner')?.innerHTML || ''}</div>
-                                <p class="tagline">Powered by AURUM HR</p>
-                              </div>
-                              <script>window.onload = () => window.print()</script>
-                            </body>
-                          </html>
-                        `)
-                        printWindow.document.close()
-                      }}
-                    >
-                      <Icon name="printer" size={16} /> Print QR
-                    </button>
-                  </div>
+            {!qrEnabled ? (
+              <div className="vacancy-qr__disabled">
+                <Icon name="lock" size={24} />
+                <div>
+                  <strong>QR code is disabled</strong>
+                  <p>Enable the toggle above to allow candidates to scan and apply directly.</p>
                 </div>
               </div>
+            ) : (
+              <>
+                {qrOpen && (
+                  <div id="qr-content" className="vacancy-qr__content">
+                    <div className="vacancy-qr__code-wrap">
+                      <div className="vacancy-qr__code-inner">
+                        <QRCodeSVG
+                          value={applyUrl}
+                          size={200}
+                          level="M"
+                          includeMargin={true}
+                          shape="square"
+                        />
+                      </div>
+                      <div className="vacancy-qr__badge">
+                        <Icon name="phone" size={14} />
+                        <span>Scan to apply</span>
+                      </div>
+                    </div>
+                    <div className="vacancy-qr__details">
+                      <div className="vacancy-qr__url">
+                        <label>Direct link:</label>
+                        <div className="vacancy-qr__url-row">
+                          <code>{applyUrl}</code>
+                          <button
+                            type="button"
+                            className="btn btn--ghost btn--sm"
+                            onClick={async () => {
+                              await navigator.clipboard.writeText(applyUrl)
+                              pushToast('Link copied to clipboard!', 'success')
+                            }}
+                            aria-label="Copy link"
+                          >
+                            <Icon name="copy" size={14} /> Copy
+                          </button>
+                        </div>
+                      </div>
+                      <div className="vacancy-qr__steps">
+                        <h4>How it works</h4>
+                        <ol>
+                          <li>
+                            <span className="vacancy-qr__step-num">1</span>
+                            <span>Display this QR code on your notice board, website, or social media</span>
+                          </li>
+                          <li>
+                            <span className="vacancy-qr__step-num">2</span>
+                            <span>Candidates scan with their phone camera — no app needed</span>
+                          </li>
+                          <li>
+                            <span className="vacancy-qr__step-num">3</span>
+                            <span>They see your open vacancies and apply instantly with CV upload</span>
+                          </li>
+                          <li>
+                            <span className="vacancy-qr__step-num">4</span>
+                            <span>You receive applications in your <strong>Applicants</strong> tab</span>
+                          </li>
+                        </ol>
+                      </div>
+                      <div className="vacancy-qr__tip">
+                        <Icon name="info" size={16} />
+                        <span>Only <strong>Published</strong> vacancies from <strong>Verified</strong> clinics appear to candidates.</span>
+                      </div>
+                      <div className="vacancy-qr__actions">
+                        <button
+                          type="button"
+                          className="btn btn--brand"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(applyUrl)
+                            pushToast('Link copied to clipboard!', 'success')
+                          }}
+                        >
+                          <Icon name="copy" size={16} /> Copy link to share
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost"
+                          onClick={() => {
+                            const printWindow = window.open('', '_blank')
+                            printWindow.document.write(`
+                              <html>
+                                <head>
+                                  <title>QR Code - ${session?.user?.profile?.clinic_name || 'Clinic'}</title>
+                                  <style>
+                                    body { font-family: system-ui; display: flex; flex-direction: column; align-items: center; padding: 40px; margin: 0; }
+                                    .qr-print { text-align: center; }
+                                    .qr-print h1 { margin: 0 0 8px; color: #1a1208; font-size: 1.5rem; }
+                                    .qr-print p { color: #888; margin: 0 0 24px; }
+                                    .qr-print svg { border: 1px solid #ebebeb; border-radius: 12px; padding: 20px; background: #fff; }
+                                    .qr-print .tagline { margin-top: 16px; color: #666; font-size: 0.9rem; }
+                                  </style>
+                                </head>
+                                <body>
+                                  <div class="qr-print">
+                                    <h1>${session?.user?.profile?.clinic_name || 'Clinic'}</h1>
+                                    <p>Scan to apply for open positions</p>
+                                    <div>${document.querySelector('#qr-content .vacancy-qr__code-inner')?.innerHTML || ''}</div>
+                                    <p class="tagline">Powered by AURUM HR</p>
+                                  </div>
+                                  <script>window.onload = () => window.print()</script>
+                                </body>
+                              </html>
+                            `)
+                            printWindow.document.close()
+                          }}
+                        >
+                          <Icon name="printer" size={16} /> Print QR
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </section>
