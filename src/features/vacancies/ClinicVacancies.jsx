@@ -6,7 +6,7 @@ import { readSession } from '../../lib/session'
 import VacancyForm from './VacancyForm'
 import { useToast } from '../../components/ui/Toast.jsx'
 import { TablePagination, useTablePagination } from '../../components/ui/TablePagination'
-import { apiClient } from '../../api/client'
+import { request } from '../../api/client'
 
 export default function ClinicVacancies() {
   const { pushToast } = useToast()
@@ -32,7 +32,7 @@ export default function ClinicVacancies() {
     if (!clinicProfileId || !session?.token) return
     async function fetchQrStatus() {
       try {
-        const response = await apiClient.request(`/api/clinic/profile/`, { token: session.token })
+        const response = await request(`/api/clinic/profile/`, { token: session.token })
         if (response?.qr_enabled !== undefined) {
           setQrEnabled(response.qr_enabled)
         }
@@ -48,7 +48,7 @@ export default function ClinicVacancies() {
     setQrLoading(true)
     try {
       const newValue = !qrEnabled
-      await apiClient.request(`/api/clinic/profile/`, {
+      await request(`/api/clinic/profile/`, {
         method: 'PATCH',
         token: session.token,
         body: { qr_enabled: newValue },
