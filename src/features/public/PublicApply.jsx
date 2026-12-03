@@ -19,6 +19,8 @@ export default function PublicApply() {
   const [parsingCv, setParsingCv] = useState(false)
   const [cvFile, setCvFile] = useState(null)
   const [cvFound, setCvFound] = useState([])
+  const [applyStep, setApplyStep] = useState('upload')
+  const [detailsVerified, setDetailsVerified] = useState(false)
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
@@ -51,6 +53,7 @@ export default function PublicApply() {
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }))
+    setDetailsVerified(false)
   }
 
   const resetForm = () => {
@@ -68,6 +71,8 @@ export default function PublicApply() {
     })
     setCvFile(null)
     setCvFound([])
+    setApplyStep('upload')
+    setDetailsVerified(false)
   }
 
   const openApply = (vacancy) => {
@@ -94,6 +99,8 @@ export default function PublicApply() {
         ...previous,
         ...Object.fromEntries(Object.entries(suggestions).map(([key, value]) => [key, String(value ?? '')])),
       }))
+      setApplyStep('details')
+      setDetailsVerified(false)
       pushToast('CV details fetched. Please check and edit them before applying.', 'success')
     } catch (err) {
       setCvFile(null)
@@ -136,6 +143,21 @@ export default function PublicApply() {
     } finally {
       setApplying(false)
     }
+  }
+
+  const verifyDetails = () => {
+    const required = ['full_name', 'email', 'phone']
+    const missing = required.filter((field) => !formData[field]?.trim())
+    if (missing.length) {
+      pushToast(`Please complete: ${missing.join(', ')}`, 'error')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      pushToast('Please enter a valid email address.', 'error')
+      return
+    }
+    setDetailsVerified(true)
+    setApplyStep('confirm')
   }
 
   if (loading) {
@@ -205,7 +227,36 @@ export default function PublicApply() {
                 </div>
               </header>
 
-              <form onSubmit={handleSubmit} className="public-apply__form">
+              <div className="public-apply__steps" aria-label="Application steps">
+                {['upload', 'details', 'confirm'].map((step, index) => (
+                  <div key={step} className={`public-apply__step${applyStep === step ? ' is-active' : ''}${['details', 'confirm'].indexOf(applyStep) > index ? ' is-done' : ''}`}>
+                    <span>{['details', 'confirm'].indexOf(applyStep) > index ? '✓' : index + 1}</span>
+                    {step === 'upload' ? 'Upload CV' : step === 'details' ? 'Check details' : 'Verify & apply'}
+                  </div>
+                ))}
+              </div>
+
+              {applyStep === 'upload' && (
+                <div className="public-apply__cv-screen">
+                  <div className="public-apply__cv-icon"><Icon name="file" size={28} /></div>
+                  <h3>Start with your CV</h3>
+                  <p>Upload your CV first. We’ll fetch your candidate details, then you can edit and verify everything before applying.</p>
+                  <label className="btn btn--brand public-apply__upload-btn" htmlFor="cv_file">
+                    {parsingCv ? 'Reading CV…' : 'Choose CV'}
+                  </label>
+                  <input id="cv_file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={handleCvChange} disabled={parsingCv || applying} hidden />
+                  <small>PDF, DOCX or TXT · up to 5 MB</small>
+                </div>
+              )}
+
+              {applyStep === 'details' && (
+                <div className="public-apply__form">
+                <div className="public-apply__cv-summary">
+                  <Icon name="file" size={16} />
+                  <span><strong>{cvFile?.name}</strong> · details fetched from CV</span>
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => setApplyStep('upload')}>Replace CV</button>
+                </div>
+                <p className="public-apply__edit-note">Review the details we found. You can edit any field before continuing.</p>
                 <div className="form-grid">
                   <div className="form-field">
                     <label htmlFor="full_name">Full name *</label>
@@ -275,12 +326,6 @@ export default function PublicApply() {
                     />
                   </div>
 
-                  <div className="form-field form-field--full">
-                    <label htmlFor="cv_file">CV / resume</label>
-                    <input id="cv_file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={handleCvChange} disabled={parsingCv || applying} />
-                    <small>{parsingCv ? 'Reading CV and fetching details…' : cvFile ? `${cvFile.name}${cvFound.length ? ' · details fetched — please review' : ''}` : 'Optional, but recommended. PDF, DOCX or TXT up to 5 MB.'}</small>
-                  </div>
-
                   <div className="form-field">
                     <label htmlFor="education">Education</label>
                     <textarea id="education" rows="2" value={formData.education} onChange={(e) => handleChange('education', e.target.value)} placeholder="BDS, MDS, college" />
@@ -304,18 +349,37 @@ export default function PublicApply() {
 
                 <div className="public-apply__actions">
                   <button type="button" className="btn btn--ghost" onClick={closeApply}>Cancel</button>
-                  <button type="submit" className="btn btn--brand" disabled={applying}>
-                    {applying ? (
-                      <>
-                        <span className="spinner-sm" />
-                        Submitting…
-                      </>
-                    ) : (
-                      'Submit application'
-                    )}
-                  </button>
+                  <button type="button" className="btn btn--brand" onClick={verifyDetails}>Continue to verify</button>
                 </div>
-              </form>
+                </div>
+              )}
+
+              {applyStep === 'confirm' && (
+                <form onSubmit={handleSubmit} className="public-apply__form">
+                  <div className="public-apply__confirm-card">
+                    <div className="public-apply__confirm-icon"><Icon name="check" size={24} /></div>
+                    <h3>Verify your candidate details</h3>
+                    <p>Your CV and details will be sent to the clinic for this job opening.</p>
+                    <div className="public-apply__confirm-summary">
+                      <div><span>Name</span><strong>{formData.full_name}</strong></div>
+                      <div><span>Email</span><strong>{formData.email}</strong></div>
+                      <div><span>Phone</span><strong>{formData.phone}</strong></div>
+                      <div><span>Specialty</span><strong>{formData.specialty || 'Not provided'}</strong></div>
+                      <div><span>CV</span><strong>{cvFile?.name}</strong></div>
+                    </div>
+                    <label className="public-apply__verify-check">
+                      <input type="checkbox" checked={detailsVerified} onChange={(event) => setDetailsVerified(event.target.checked)} />
+                      <span>These details are correct and I want to apply for this role.</span>
+                    </label>
+                  </div>
+                  <div className="public-apply__actions">
+                    <button type="button" className="btn btn--ghost" onClick={() => setApplyStep('details')}>Edit details</button>
+                    <button type="submit" className="btn btn--brand" disabled={applying || !detailsVerified}>
+                      {applying ? <><span className="spinner-sm" />Submitting…</> : 'Submit application'}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </section>
         ) : (

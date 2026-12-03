@@ -1974,6 +1974,26 @@
   gap: 20px;
 }
 
+.public-apply__steps { display: flex; gap: 8px; margin: 0 0 24px; padding-bottom: 16px; border-bottom: 1px solid #f0ece6; }
+.public-apply__step { display: flex; align-items: center; gap: 7px; flex: 1; color: #aaa; font-size: 0.74rem; font-weight: 600; }
+.public-apply__step span { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid #ddd5ca; border-radius: 50%; font-size: 0.7rem; }
+.public-apply__step.is-active { color: #bb681b; }
+.public-apply__step.is-active span, .public-apply__step.is-done span { color: #fff; background: #d9822b; border-color: #d9822b; }
+.public-apply__cv-screen, .public-apply__confirm-card { padding: 28px 20px; border: 1px solid #f0e8de; border-radius: 12px; background: #fffaf5; text-align: center; }
+.public-apply__cv-icon, .public-apply__confirm-icon { display: grid; width: 56px; height: 56px; margin: 0 auto 14px; place-items: center; border-radius: 50%; color: #bd6c20; background: #ffead5; }
+.public-apply__cv-screen h3, .public-apply__confirm-card h3 { margin: 0 0 8px; color: #1a1208; }
+.public-apply__cv-screen p, .public-apply__confirm-card > p { max-width: 48ch; margin: 0 auto 20px; color: #776d63; font-size: 0.84rem; line-height: 1.55; }
+.public-apply__upload-btn { display: inline-flex; cursor: pointer; }
+.public-apply__cv-screen small { display: block; margin-top: 10px; color: #999; font-size: 0.72rem; }
+.public-apply__cv-summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; color: #6e6256; background: #fff8ef; font-size: 0.78rem; }
+.public-apply__cv-summary > span { flex: 1; text-align: left; }
+.public-apply__edit-note { margin: -8px 0 0; color: #82776c; font-size: 0.78rem; }
+.public-apply__confirm-summary { display: grid; gap: 10px; max-width: 430px; margin: 20px auto; text-align: left; }
+.public-apply__confirm-summary div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #f0e8de; font-size: 0.8rem; }
+.public-apply__confirm-summary span { color: #8b8177; }
+.public-apply__confirm-summary strong { color: #2d241c; text-align: right; overflow-wrap: anywhere; }
+.public-apply__verify-check { display: flex; justify-content: center; align-items: center; gap: 8px; color: #5f554b; font-size: 0.8rem; }
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -2116,6 +2136,11 @@
 }
 
 @media (max-width: 700px) {
+  .public-apply__steps { gap: 4px; }
+  .public-apply__step { flex-direction: column; gap: 4px; text-align: center; font-size: 0.65rem; }
+  .public-apply__cv-summary { align-items: flex-start; flex-wrap: wrap; }
+  .public-apply__cv-summary .btn { margin-left: 32px; }
+
   .form-grid {
     grid-template-columns: 1fr;
   }
