@@ -27,7 +27,6 @@ export default function PublicApply() {
     email: '',
     phone: '',
     specialty: '',
-    registration_number: '',
     experience_years: '',
     education: '',
     skills: '',
@@ -63,7 +62,6 @@ export default function PublicApply() {
       email: '',
       phone: '',
       specialty: '',
-      registration_number: '',
       experience_years: '',
       education: '',
       skills: '',
@@ -100,7 +98,11 @@ export default function PublicApply() {
       setCvFound(parsed.found || [])
       setFormData((previous) => ({
         ...previous,
-        ...Object.fromEntries(Object.entries(suggestions).map(([key, value]) => [key, String(value ?? '')])),
+        ...Object.fromEntries(
+          Object.entries(suggestions)
+            .filter(([key]) => key !== 'registration_number')
+            .map(([key, value]) => [key, String(value ?? '')])
+        ),
       }))
       setApplyStep('details')
       setDetailsVerified(false)
@@ -314,11 +316,6 @@ export default function PublicApply() {
                       onChange={(e) => handleChange('specialty', e.target.value)}
                       placeholder="e.g., Orthodontics, Oral Surgery"
                     />
-                  </div>
-
-                  <div className="form-field">
-                    <label htmlFor="registration_number">Registration number</label>
-                    <input id="registration_number" value={formData.registration_number} onChange={(e) => handleChange('registration_number', e.target.value)} placeholder="Dental council number" />
                   </div>
 
                   <div className="form-field">
