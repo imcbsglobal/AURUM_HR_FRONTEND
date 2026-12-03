@@ -19,6 +19,7 @@ export default function PublicApply() {
   const [parsingCv, setParsingCv] = useState(false)
   const [cvFile, setCvFile] = useState(null)
   const [cvFound, setCvFound] = useState([])
+  const [cvError, setCvError] = useState('')
   const [applyStep, setApplyStep] = useState('upload')
   const [detailsVerified, setDetailsVerified] = useState(false)
   const [formData, setFormData] = useState({
@@ -71,6 +72,7 @@ export default function PublicApply() {
     })
     setCvFile(null)
     setCvFound([])
+    setCvError('')
     setApplyStep('upload')
     setDetailsVerified(false)
   }
@@ -90,6 +92,7 @@ export default function PublicApply() {
     event.target.value = ''
     if (!file) return
     setCvFile(file)
+    setCvError('')
     setParsingCv(true)
     try {
       const parsed = await applicationsApi.parsePublicResume(file)
@@ -103,17 +106,11 @@ export default function PublicApply() {
       setDetailsVerified(false)
       pushToast('CV details fetched. Please check and edit them before applying.', 'success')
     } catch (err) {
-      // Keep the QR flow usable while an older deployed API is being updated.
-      // The application endpoint can still receive the original CV and the
-      // candidate can enter the details manually on the next screen.
       if (err.status === 404) {
-        setCvFound([])
-        setApplyStep('details')
-        setDetailsVerified(false)
-        pushToast('CV uploaded. Please enter your details below while CV reading is being enabled on the server.', 'warning')
+        setCvError('CV reading is unavailable because the deployed backend is outdated. Please deploy the latest backend, then try again.')
       } else {
         setCvFile(null)
-        pushToast(err.message || 'Could not read this CV.', 'error')
+        setCvError(err.message || 'Could not read this CV.')
       }
     } finally {
       setParsingCv(false)
@@ -256,6 +253,7 @@ export default function PublicApply() {
                   </label>
                   <input id="cv_file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={handleCvChange} disabled={parsingCv || applying} hidden />
                   <small>PDF, DOCX or TXT · up to 5 MB</small>
+                  {cvError && <p className="public-apply__cv-error" role="alert">{cvError}</p>}
                 </div>
               )}
 
