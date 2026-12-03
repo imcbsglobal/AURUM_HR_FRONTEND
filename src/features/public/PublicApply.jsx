@@ -16,12 +16,20 @@ export default function PublicApply() {
 
   const [selectedVacancy, setSelectedVacancy] = useState(null)
   const [applying, setApplying] = useState(false)
+  const [parsingCv, setParsingCv] = useState(false)
+  const [cvFile, setCvFile] = useState(null)
+  const [cvFound, setCvFound] = useState([])
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
     phone: '',
     specialty: '',
+    registration_number: '',
     experience_years: '',
+    education: '',
+    skills: '',
+    location: '',
+    summary: '',
   })
 
   useEffect(() => {
@@ -46,25 +54,53 @@ export default function PublicApply() {
   }
 
   const resetForm = () => {
-    setSelectedVacancy(null)
     setFormData({
       full_name: '',
       email: '',
       phone: '',
       specialty: '',
+      registration_number: '',
       experience_years: '',
+      education: '',
+      skills: '',
+      location: '',
+      summary: '',
     })
+    setCvFile(null)
+    setCvFound([])
   }
 
   const openApply = (vacancy) => {
-    console.log('openApply called with:', vacancy)
-    setSelectedVacancy(vacancy)
     resetForm()
+    setSelectedVacancy(vacancy)
   }
 
   const closeApply = () => {
     setSelectedVacancy(null)
     resetForm()
+  }
+
+  const handleCvChange = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setCvFile(file)
+    setParsingCv(true)
+    try {
+      const parsed = await applicationsApi.parsePublicResume(file)
+      const suggestions = parsed.suggestions || {}
+      setCvFound(parsed.found || [])
+      setFormData((previous) => ({
+        ...previous,
+        ...Object.fromEntries(Object.entries(suggestions).map(([key, value]) => [key, String(value ?? '')])),
+      }))
+      pushToast('CV details fetched. Please check and edit them before applying.', 'success')
+    } catch (err) {
+      setCvFile(null)
+      pushToast(err.message || 'Could not read this CV.', 'error')
+    } finally {
+      setParsingCv(false)
+    }
   }
 
   const handleSubmit = async (event) => {
@@ -90,6 +126,7 @@ export default function PublicApply() {
       Object.entries(formData).forEach(([key, value]) => {
         formDataToSend.append(key, value)
       })
+      if (cvFile) formDataToSend.append('cv_file', cvFile)
 
       await applicationsApi.publicApply(selectedVacancy.id, formDataToSend)
       pushToast('Application submitted successfully! The clinic will review your profile and contact you if shortlisted.', 'success')
@@ -221,6 +258,11 @@ export default function PublicApply() {
                   </div>
 
                   <div className="form-field">
+                    <label htmlFor="registration_number">Registration number</label>
+                    <input id="registration_number" value={formData.registration_number} onChange={(e) => handleChange('registration_number', e.target.value)} placeholder="Dental council number" />
+                  </div>
+
+                  <div className="form-field">
                     <label htmlFor="experience_years">Experience (years)</label>
                     <input
                       type="number"
@@ -231,6 +273,32 @@ export default function PublicApply() {
                       max="50"
                       placeholder="5"
                     />
+                  </div>
+
+                  <div className="form-field form-field--full">
+                    <label htmlFor="cv_file">CV / resume</label>
+                    <input id="cv_file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={handleCvChange} disabled={parsingCv || applying} />
+                    <small>{parsingCv ? 'Reading CV and fetching details…' : cvFile ? `${cvFile.name}${cvFound.length ? ' · details fetched — please review' : ''}` : 'Optional, but recommended. PDF, DOCX or TXT up to 5 MB.'}</small>
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="education">Education</label>
+                    <textarea id="education" rows="2" value={formData.education} onChange={(e) => handleChange('education', e.target.value)} placeholder="BDS, MDS, college" />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="skills">Skills</label>
+                    <textarea id="skills" rows="2" value={formData.skills} onChange={(e) => handleChange('skills', e.target.value)} placeholder="Clinical skills" />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="location">City</label>
+                    <input id="location" value={formData.location} onChange={(e) => handleChange('location', e.target.value)} placeholder="Kochi" />
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="summary">Short summary</label>
+                    <textarea id="summary" rows="2" value={formData.summary} onChange={(e) => handleChange('summary', e.target.value)} placeholder="A short introduction" />
                   </div>
                 </div>
 

@@ -34,6 +34,12 @@ export const applicationsApi = {
     return request(`/api/public/clinic/${clinicId}/vacancies/`).then((data) => data)
   },
 
+  parsePublicResume(file) {
+    const body = new FormData()
+    body.append('resume', file)
+    return request('/api/public/resume/parse/', { method: 'POST', body })
+  },
+
   publicApply(vacancyId, formData) {
     return request(`/api/public/vacancy/${vacancyId}/apply/`, {
       method: 'POST',
