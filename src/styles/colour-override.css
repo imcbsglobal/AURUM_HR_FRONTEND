@@ -678,3 +678,111 @@
 
 /* Toast icon */
 .toast__icon { background: linear-gradient(140deg,#F9B000,#D45B55); }
+.auth-modal {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(248, 178, 65, 0.22), transparent 32%),
+    radial-gradient(circle at 86% 82%, rgba(212, 91, 85, 0.2), transparent 35%),
+    rgba(24, 16, 10, 0.68);
+  backdrop-filter: blur(12px) saturate(1.08);
+}
+
+.auth-modal__card {
+  width: min(100%, 720px);
+  padding: 34px 38px 30px;
+  border: 1px solid rgba(255,255,255,0.8);
+  border-radius: 26px;
+  background: linear-gradient(145deg, #fffefd 0%, #fffaf5 68%, #fff7ed 100%);
+  box-shadow: 0 38px 100px -34px rgba(25, 14, 5, 0.62), 0 0 0 1px rgba(111, 73, 35, 0.07);
+}
+
+.auth-modal__card::before {
+  position: absolute;
+  top: 0;
+  right: 42px;
+  left: 42px;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, #f8b241, #e8872a, #d45b55);
+  content: '';
+}
+
+.auth-modal__close {
+  top: 20px;
+  right: 20px;
+  width: 38px;
+  height: 38px;
+  border-color: #eadfd3;
+  background: rgba(255,255,255,0.72);
+  color: #75695e;
+  transition: transform 0.18s, background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.auth-modal__close:hover {
+  transform: rotate(90deg);
+  border-color: #e5a261;
+  background: #fff0e3;
+  color: #a84e1b;
+}
+
+.auth-modal__content .auth__kicker {
+  color: #b76a30;
+  letter-spacing: 0.18em;
+}
+
+.auth-modal__content .auth__form h2 {
+  margin-top: 8px;
+  color: #21150c;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: -0.055em;
+}
+
+.auth-modal__content .auth__sub {
+  max-width: 58ch;
+  color: #76685d;
+  font-size: 0.94rem;
+}
+
+.auth-modal__content .tabs {
+  margin-top: 18px;
+  padding: 5px;
+  border-color: #eadfd3;
+  background: #f7efe5;
+}
+
+.auth-modal__content .tabs__btn {
+  height: 42px;
+  color: #897c70;
+}
+
+.auth-modal__content .tabs__btn.is-active {
+  color: #2a1b10;
+  box-shadow: 0 7px 18px -12px rgba(73, 45, 19, 0.5);
+}
+
+.auth-modal__content .auth__google-only > p:first-child {
+  margin: 19px 0 14px;
+  color: #796b60;
+  font-size: 0.92rem;
+}
+
+.auth-modal__content .oauth__gsi {
+  min-height: 48px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px -16px rgba(50, 35, 20, 0.55);
+}
+
+.auth-modal__content .auth__switch {
+  color: #806f62;
+}
+
+.auth-modal__content .auth__switch button {
+  color: #a74e1c;
+  border-bottom-color: rgba(167,78,28,0.35);
+}
+
+@media (max-width: 680px) {
+  .auth-modal__card { width: calc(100vw - 20px); padding: 28px 20px 22px; border-radius: 20px; }
+  .auth-modal__card::before { right: 24px; left: 24px; }
+  .auth-modal__close { top: 14px; right: 14px; }
+  .auth-modal__content .auth__form h2 { font-size: 2rem; }
+}

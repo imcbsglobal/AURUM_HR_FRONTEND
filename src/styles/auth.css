@@ -617,13 +617,16 @@
   padding: 20px;
   background: rgba(10, 16, 25, 0.62);
   backdrop-filter: blur(7px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .auth-modal__card {
   position: relative;
-  width: min(100%, 520px);
+  width: min(100%, 680px);
   max-height: min(92vh, 860px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 30px;
   border-radius: var(--radius);
   background: var(--paper);
@@ -648,6 +651,54 @@
 .auth-modal__close:hover {
   color: var(--ink);
   border-color: var(--line-strong);
+}
+
+/* Keep the compact login/register dialog inside the viewport without a scrollbar. */
+.auth-modal__content .auth__panel {
+  display: block;
+  padding: 0;
+}
+
+.auth-modal__card {
+  overflow: hidden;
+}
+
+.auth-modal__content .auth__form {
+  max-width: none;
+}
+
+.auth-modal__content .auth__form h2 {
+  margin: 6px 0 7px;
+  font-size: clamp(1.75rem, 4vw, 2.35rem);
+}
+
+.auth-modal__content .auth__sub {
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.auth-modal__content .tabs {
+  margin-bottom: 12px;
+}
+
+.auth-modal__content .field {
+  margin-bottom: 9px;
+}
+
+.auth-modal__content .field__label {
+  margin-bottom: 5px;
+}
+
+.auth-modal__content .field__control {
+  height: 44px;
+}
+
+.auth-modal__content .auth__submit {
+  height: 46px;
+}
+
+.auth-modal__content .auth__switch {
+  margin-top: 10px;
 }
 
 /* ---------- one-time credentials ---------- */

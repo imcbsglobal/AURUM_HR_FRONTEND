@@ -1046,3 +1046,170 @@
   .vacancy-item { flex-direction: column; align-items: stretch; }
   .vacancy-item__side { flex-direction: row; align-items: center; justify-content: space-between; }
 }
+
+/* Professional candidate job details drawer */
+.vacancy-drawer-backdrop {
+  background: rgba(14, 24, 22, 0.58);
+  backdrop-filter: blur(7px);
+}
+
+.vacancy-drawer--job {
+  width: min(620px, 100vw);
+  padding: 30px;
+  border-left: 1px solid rgba(255,255,255,0.7);
+  background: linear-gradient(165deg, #ffffff 0%, #fbfffd 58%, #f1faf6 100%);
+  box-shadow: -28px 0 70px rgba(9, 24, 19, 0.28);
+}
+
+.vacancy-drawer--job .vacancy-drawer__head {
+  gap: 20px;
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom-color: rgba(18, 72, 61, 0.1);
+}
+
+.vacancy-drawer--job .vacancy-drawer__head h3 {
+  margin-top: 10px;
+  color: #17312d;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.12;
+}
+
+.vacancy-drawer--job .vacancy-drawer__head p {
+  margin-top: 9px;
+  color: #60736e;
+  font-size: 0.86rem;
+}
+
+.vacancy-drawer--job .vacancy-drawer__close {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+  border-color: #d8e6e1;
+  border-radius: 13px;
+  background: rgba(255,255,255,0.82);
+  color: #60736e;
+  transition: transform 0.18s, background 0.18s, color 0.18s;
+}
+
+.vacancy-drawer--job .vacancy-drawer__close:hover {
+  transform: rotate(90deg);
+  border-color: #9dc9bd;
+  background: #eaf8f3;
+  color: #126f60;
+}
+
+.vacancy-drawer--job .job-detail {
+  gap: 22px;
+}
+
+.vacancy-drawer--job .job-card__match {
+  width: fit-content;
+  padding: 7px 12px;
+  background: #168d7d;
+  box-shadow: 0 8px 18px -12px rgba(14,159,138,0.8);
+}
+
+.vacancy-drawer--job .job-detail__meta {
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid #dcebe6;
+  border-radius: 15px;
+  background: rgba(239, 250, 246, 0.72);
+}
+
+.vacancy-drawer--job .job-detail__meta span {
+  padding: 6px 10px;
+  border: 1px solid #cce9df;
+  background: #fff;
+  color: #167767;
+  font-size: 0.74rem;
+}
+
+.vacancy-drawer--job .job-detail__block {
+  padding: 18px;
+  border: 1px solid rgba(18,72,61,0.1);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.76);
+}
+
+.vacancy-drawer--job .job-detail__block h4 {
+  margin-bottom: 9px;
+  color: #23423b;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.vacancy-drawer--job .job-detail__block p {
+  color: #60736e;
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.vacancy-drawer--job .job-detail__facts {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.vacancy-drawer--job .job-detail__facts div {
+  padding: 13px 14px;
+  border: 1px solid #dcebe6;
+  border-radius: 13px;
+  background: rgba(255,255,255,0.78);
+}
+
+.vacancy-drawer--job .job-detail__facts span {
+  color: #71827e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.vacancy-drawer--job .job-detail__facts strong {
+  color: #23423b;
+  font-size: 0.84rem;
+}
+
+.vacancy-drawer--job .job-detail__actions {
+  position: sticky;
+  bottom: -30px;
+  z-index: 2;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px -30px -30px;
+  padding: 18px 30px 30px;
+  border-top: 1px solid rgba(18,72,61,0.1);
+  background: rgba(251,255,253,0.94);
+  backdrop-filter: blur(10px);
+}
+
+.vacancy-drawer--job .job-detail__actions .app-apply {
+  flex: 1;
+}
+
+.vacancy-drawer--job .job-detail__actions .app-apply .btn {
+  min-width: 150px;
+  min-height: 42px;
+  border-radius: 11px;
+}
+
+.vacancy-drawer--job .job-detail__actions > .btn {
+  min-height: 42px;
+  border-radius: 11px;
+}
+
+@media (max-width: 760px) {
+  .vacancy-drawer--job { padding: 22px 18px; }
+  .vacancy-drawer--job .job-detail__actions {
+    bottom: -22px;
+    margin: 2px -18px -22px;
+    padding: 15px 18px 22px;
+  }
+  .vacancy-drawer--job .job-detail__actions { align-items: stretch; flex-direction: column; }
+  .vacancy-drawer--job .job-detail__actions .app-apply,
+  .vacancy-drawer--job .job-detail__actions .app-apply .btn,
+  .vacancy-drawer--job .job-detail__actions > .btn { width: 100%; }
+}

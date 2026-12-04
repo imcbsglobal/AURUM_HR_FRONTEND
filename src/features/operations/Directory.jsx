@@ -1,10 +1,11 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { API_BASE_URL } from '../../api'
 import Icon from '../../components/ui/Icon'
 import { useToast } from '../../components/ui/Toast'
 import { TablePagination, useTablePagination } from '../../components/ui/TablePagination'
 import { useOperations } from './store'
+import { readSession } from '../../lib/session'
 
 function valueOrDash(v) { return v || '—' }
 
@@ -83,6 +84,43 @@ export default function Directory({ type }) {
   const [rejectingClinic, setRejectingClinic] = useState(null)
   const [rejectReason, setRejectReason] = useState('')
   const [rejectReasonChoice, setRejectReasonChoice] = useState('')
+  const [previewDocument, setPreviewDocument] = useState(null)
+  const [previewSource, setPreviewSource] = useState('')
+  const [previewError, setPreviewError] = useState('')
+
+  useEffect(() => {
+    if (!previewDocument) {
+      setPreviewSource('')
+      setPreviewError('')
+      return undefined
+    }
+
+    let active = true
+    let objectUrl = ''
+    const token = readSession()?.token
+    setPreviewSource('')
+    setPreviewError('')
+    fetch(previewDocument.url, {
+      headers: token ? { Authorization: `Token ${token}` } : {},
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('The document could not be loaded.')
+        return response.blob()
+      })
+      .then((blob) => {
+        if (!active) return
+        objectUrl = URL.createObjectURL(blob)
+        setPreviewSource(objectUrl)
+      })
+      .catch((error) => {
+        if (active) setPreviewError(error.message || 'The document could not be loaded.')
+      })
+
+    return () => {
+      active = false
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [previewDocument])
 
   const isClinic = type === 'clinic'
   const rows = isClinic ? clinics : candidates
@@ -400,7 +438,7 @@ export default function Directory({ type }) {
                                             <strong>CV file</strong>
                                             <small>{valueOrDash(item.resume_name)}</small>
                                           </div>
-                                          <a className="dir-btn" href={cvHref(item.resume_url)} target="_blank" rel="noreferrer">
+                                          <a className="dir-btn" href={cvHref(item.resume_url)}>
                                             Open CV <Icon name="arrow" size={12} />
                                           </a>
                                         </div>
@@ -484,7 +522,20 @@ export default function Directory({ type }) {
                 {selectedItem.documents?.length > 0 && (
                   <div className="dir-modal-documents">
                     <strong>Verification documents</strong>
-                    {selectedItem.documents.map((document) => <a key={document.id} href={document.url} target="_blank" rel="noreferrer"><Icon name="file" size={14} /> {document.name}</a>)}
+                    <div className="dir-document-grid">
+                      {selectedItem.documents.map((document) => (
+                        <button
+                          type="button"
+                          className="dir-document-card"
+                          key={document.id}
+                          onClick={() => setPreviewDocument(document)}
+                        >
+                          <span className="dir-document-card__icon"><Icon name="file" size={17} /></span>
+                          <span className="dir-document-card__copy"><strong>{document.name}</strong><small>Click to preview</small></span>
+                          <Icon name="arrow" size={14} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </>
@@ -506,7 +557,7 @@ export default function Directory({ type }) {
                         <strong>CV file</strong>
                         <small>{valueOrDash(selectedItem.resume_name)}</small>
                       </div>
-                      <a className="dir-btn" href={cvHref(selectedItem.resume_url)} target="_blank" rel="noreferrer">
+                      <a className="dir-btn" href={cvHref(selectedItem.resume_url)}>
                         Open CV <Icon name="arrow" size={12} />
                       </a>
                     </div>
@@ -522,6 +573,46 @@ export default function Directory({ type }) {
                 )}
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {previewDocument && (
+        <div className="dir-document-preview" role="presentation" onClick={() => setPreviewDocument(null)}>
+          <div
+            className="dir-document-preview__dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="directory-document-preview-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="dir-document-preview__head">
+              <div>
+                <span className="dir-modal__eyebrow">Verification document</span>
+                <h2 id="directory-document-preview-title">{previewDocument.name}</h2>
+              </div>
+              <button type="button" className="dir-btn dir-btn--ghost" onClick={() => setPreviewDocument(null)}>Close</button>
+            </header>
+            <div className="dir-document-preview__body">
+              {previewError ? (
+                <div className="dir-document-preview__unsupported"><Icon name="shield" size={30} /><strong>{previewError}</strong><span>Use the open file action below to try again.</span></div>
+              ) : !previewSource ? (
+                <div className="dir-document-preview__unsupported"><Icon name="loader" size={30} /><span>Loading document…</span></div>
+              ) : /\.(?:png|jpe?g|gif|webp|svg)(?:$|\?)/i.test(previewDocument.name || previewDocument.url || '') ? (
+                <img src={previewSource} alt={previewDocument.name} />
+              ) : /\.pdf(?:$|\?)/i.test(previewDocument.name || previewDocument.url || '') ? (
+                <iframe src={previewSource} title={previewDocument.name} />
+              ) : (
+                <div className="dir-document-preview__unsupported">
+                  <Icon name="file" size={30} />
+                  <strong>Preview unavailable</strong>
+                  <span>Open this file in a new browser tab to view it.</span>
+                </div>
+              )}
+            </div>
+            <footer className="dir-document-preview__foot">
+              <a className="dir-btn" href={previewDocument.url}>Open file <Icon name="arrow" size={12} /></a>
+            </footer>
           </div>
         </div>
       )}

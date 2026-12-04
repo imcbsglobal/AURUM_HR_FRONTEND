@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import { profileApi } from '../../api'
 
-export default function ClinicDetails({ clinicProfile, user, session, name, verified, verificationStatus, onProfileUpdated }) {
+export default function ClinicDetails({ clinicProfile, user, session, name, verified, verificationStatus, onProfileUpdated, onboarding = false, onOnboardingComplete }) {
   const isVerified = verified ?? Boolean(clinicProfile?.is_verified)
   const status = verificationStatus || clinicProfile?.verification_status || (isVerified ? 'Verified' : 'Pending')
   const statusTone = String(status).toLowerCase() === 'verified' ? 'verified' : String(status).toLowerCase() === 'rejected' ? 'rejected' : 'pending'
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(onboarding)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [documents, setDocuments] = useState([])
@@ -16,6 +16,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
     clinic_name: clinicProfile?.clinic_name || '',
     contact_name: clinicProfile?.contact_name || '',
     phone: clinicProfile?.phone || '',
+    address: clinicProfile?.address || '',
     city: clinicProfile?.city || '',
     licence_number: clinicProfile?.licence_number || '',
   })
@@ -25,13 +26,19 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
       clinic_name: clinicProfile?.clinic_name || '',
       contact_name: clinicProfile?.contact_name || '',
       phone: clinicProfile?.phone || '',
+      address: clinicProfile?.address || '',
       city: clinicProfile?.city || '',
       licence_number: clinicProfile?.licence_number || '',
     })
   }, [clinicProfile])
 
   useEffect(() => {
-    profileApi.listClinicDocuments(session.token).then(setDocuments).catch(() => setDocuments([]))
+    profileApi.listClinicDocuments(session.token)
+      .then((loaded) => {
+        setDocuments(loaded)
+        onProfileUpdated?.({ ...clinicProfile, documents_count: loaded.length })
+      })
+      .catch(() => setDocuments([]))
   }, [session.token])
 
   const startEditing = () => {
@@ -50,12 +57,17 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
       setError('Clinic name is required.')
       return
     }
+    if (!documents.length) {
+      setError('Upload at least one verification document before saving clinic details.')
+      return
+    }
     setSaving(true)
     setError('')
     try {
       const updated = await profileApi.saveClinic(session.token, form)
       onProfileUpdated?.(updated)
       setEditing(false)
+      onOnboardingComplete?.(updated)
     } catch (saveError) {
       setError(saveError.message || 'Could not save clinic details.')
     } finally {
@@ -77,7 +89,11 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
     setError('')
     try {
       const added = await profileApi.uploadClinicDocuments(session.token, pendingFiles)
-      setDocuments((current) => [...added, ...current])
+      setDocuments((current) => {
+        const next = [...added, ...current]
+        onProfileUpdated?.({ ...clinicProfile, documents_count: next.length })
+        return next
+      })
       setPendingFiles([])
     } catch (uploadError) {
       setError(uploadError.message || 'Could not upload documents.')
@@ -90,7 +106,11 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
     setDocumentsBusy(true)
     try {
       await profileApi.deleteClinicDocument(session.token, documentId)
-      setDocuments((current) => current.filter((document) => document.id !== documentId))
+      setDocuments((current) => {
+        const next = current.filter((document) => document.id !== documentId)
+        onProfileUpdated?.({ ...clinicProfile, documents_count: next.length })
+        return next
+      })
     } catch (removeError) {
       setError(removeError.message || 'Could not remove document.')
     } finally {
@@ -102,6 +122,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
     { label: 'Contact person', value: clinicProfile.contact_name || name || 'Not set', icon: 'user' },
     { label: 'Work email', value: user?.email || 'Not set', icon: 'mail' },
     { label: 'Mobile number', value: clinicProfile.phone || 'Not set', icon: 'message-square' },
+    { label: 'Company address', value: clinicProfile.address || 'Not set', icon: 'map-pin' },
     { label: 'City', value: clinicProfile.city || 'Not set', icon: 'map-pin' },
     { label: 'Licence no.', value: clinicProfile.licence_number || 'Not set', icon: 'file-text' },
   ]
@@ -133,6 +154,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
               ['clinic_name', 'Clinic name', 'building'],
               ['contact_name', 'Contact person', 'user'],
               ['phone', 'Mobile number', 'message-square'],
+              ['address', 'Company address', 'map-pin'],
               ['city', 'City', 'map-pin'],
               ['licence_number', 'Licence no.', 'file-text'],
             ].map(([field, label, icon]) => (
@@ -149,7 +171,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
           </div>
           <div className="psh-clinic__documents">
             <div className="psh-clinic__documents-head">
-              <div><strong>Verification documents</strong><small>PDF or image files, up to 10 MB each.</small></div>
+              <div><strong>Verification documents <em>(minimum 1 required)</em></strong><small>Upload at least one PDF or image file, up to 10 MB each.</small></div>
               <label className="psh-clinic__add-file"><Icon name="plus" size={14} /> Add more<input type="file" accept="application/pdf,image/*" multiple onChange={addFiles} /></label>
             </div>
             {pendingFiles.length > 0 && <div className="psh-clinic__pending-files">{pendingFiles.map((file, index) => <span key={`${file.name}-${index}`}><Icon name="file" size={13} /> {file.name}</span>)}</div>}
@@ -177,7 +199,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
             {documents.map((document) => (
               <div className="psh-clinic__document" key={document.id}>
                 <Icon name="file" size={17} />
-                <a href={document.url} target="_blank" rel="noreferrer">{document.name}</a>
+                <a href={document.url}>{document.name}</a>
                 <button type="button" onClick={() => removeDocument(document.id)} disabled={documentsBusy} aria-label={`Remove ${document.name}`}><Icon name="close" size={13} /></button>
               </div>
             ))}

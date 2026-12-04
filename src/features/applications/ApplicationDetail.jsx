@@ -96,7 +96,7 @@ export default function ApplicationDetail({
               <strong>{valueOrDash(application.cv_name)}</strong>
               <span>Attached with this application</span>
             </div>
-            <a className="link-arrow" href={href} target="_blank" rel="noreferrer">
+            <a className="link-arrow" href={href}>
               Open CV <Icon name="arrow" size={14} />
             </a>
           </div>

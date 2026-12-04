@@ -83,6 +83,13 @@ export default function PortalShell({
     return () => { active = false }
   }, [role, session?.token])
 
+  useEffect(() => {
+    const documentsReady = role !== 'clinic' || Number(user?.profile?.documents_count || 0) > 0
+    if (role === 'clinic' && user?.profile && !documentsReady && activeSection !== defaultSection && activeSection !== 'clinic') {
+      setActiveSection('clinic')
+    }
+  }, [role, user?.profile?.documents_count, activeSection, defaultSection])
+
   /* ── Guards ── */
   if (!session) return <Navigate to="/login" replace />
 
@@ -96,6 +103,7 @@ export default function PortalShell({
   const email        = user?.email || session.user?.email || name
   const roleTag      = role === 'clinic' ? 'Clinic' : 'Candidate'
   const clinicProfile = user?.profile || {}
+  const clinicDocumentsReady = role !== 'clinic' || Number(clinicProfile.documents_count || 0) > 0
   const initials     = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()
 
   const displayName = role === 'clinic'
@@ -184,11 +192,12 @@ export default function PortalShell({
               <button
                 key={item.title}
                 type="button"
-                className={`sh__nav-link${activeSection === item.title ? ' is-active' : ''}`}
+                className={`sh__nav-link${activeSection === item.title ? ' is-active' : ''}${role === 'clinic' && !clinicDocumentsReady ? ' is-locked' : ''}`}
+                disabled={role === 'clinic' && !clinicDocumentsReady}
                 onClick={() => setActiveSection(item.title)}
               >
                 <Icon name={item.icon} size={15} />
-                <span>{item.title}</span>
+                <span>{item.title}{role === 'clinic' && !clinicDocumentsReady ? ' · document required' : ''}</span>
               </button>
             ))}
 

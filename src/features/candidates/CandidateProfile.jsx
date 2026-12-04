@@ -49,10 +49,12 @@ function formatUploaded(value) {
   return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-function cvHref(url) {
+function cvHref(url, token = '') {
   if (!url) return ''
-  if (/^https?:\/\//i.test(url)) return url
-  return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`
+  const href = /^https?:\/\//i.test(url) ? url : `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`
+  return token && href.includes('/resume/') && !href.includes('access_token=')
+    ? `${href}${href.includes('?') ? '&' : '?'}access_token=${encodeURIComponent(token)}`
+    : href
 }
 
 export default function CandidateProfile({ token, name, onProfileChange }) {
@@ -220,7 +222,7 @@ export default function CandidateProfile({ token, name, onProfileChange }) {
   }
 
   const hasResume = Boolean(profile?.resume_name)
-  const cvLink = cvHref(profile?.resume_url)
+  const cvLink = cvHref(profile?.resume_url, token)
   const hasAnyDetails = FIELD_KEYS.some((key) => Boolean(form?.[key]))
   const filledCount = FIELD_KEYS.filter((key) => Boolean(form?.[key])).length
   const canReview = hasResume || hasAnyDetails || Boolean(Object.keys(profile?.resume_suggestions || {}).length)
@@ -527,6 +529,21 @@ export default function CandidateProfile({ token, name, onProfileChange }) {
               <span key={value}>{value}</span>
             ))}
           </div>
+          <div className="cp-done__details" aria-label="Saved candidate details">
+            {FIELD_KEYS.map((key) => {
+              const value = key === 'experience_years'
+                ? (profile?.[key] === '' || profile?.[key] === null || profile?.[key] === undefined
+                  ? ''
+                  : `${profile[key]} years`)
+                : profile?.[key]
+              return (
+                <div className="cp-done__detail" key={key}>
+                  <span>{FIELD_LABELS[key]}</span>
+                  <strong>{value || 'Not added yet'}</strong>
+                </div>
+              )
+            })}
+          </div>
           <div className="cp-foot">
             <span className="cp-hint">
               {hasResume
@@ -536,7 +553,7 @@ export default function CandidateProfile({ token, name, onProfileChange }) {
             <div className="cp-inline-actions">
               {hasResume && (
                 <>
-                  <a className="btn btn--ghost btn--sm" href={cvLink} target="_blank" rel="noreferrer">Open CV</a>
+                  <a className="btn btn--ghost btn--sm" href={cvLink}>Open CV</a>
                   <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={recheck}>Re-check</button>
                   <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => fileRef.current?.click()}>Replace CV</button>
                 </>

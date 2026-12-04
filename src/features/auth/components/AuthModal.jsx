@@ -45,25 +45,29 @@ export function AuthModalProvider({ children }) {
         <div
           className="auth-modal"
           role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) close()
-          }}
         >
-          <section className="auth-modal__card" role="dialog" aria-modal="true" aria-label="Sign in or create an account">
+          <section
+            className="auth-modal__card"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sign in or create an account"
+          >
             <button type="button" className="auth-modal__close" aria-label="Close" onClick={close}>
               <Icon name="close" size={20} />
             </button>
-            <AuthPanel
-              role={session.role}
-              mode={session.mode}
-              onRoleChange={(role) => setSession((prev) => ({
-                ...prev,
-                role,
-                mode: prev.mode === defaultModeFor(prev.role) ? defaultModeFor(role) : prev.mode,
-              }))}
-              onModeChange={(mode) => setSession((prev) => ({ ...prev, mode }))}
-              onComplete={complete}
-            />
+            <div className="auth-modal__content">
+              <AuthPanel
+                role={session.role}
+                mode={session.mode}
+                onRoleChange={(role) => setSession((prev) => ({
+                  ...prev,
+                  role,
+                  mode: prev.mode === defaultModeFor(prev.role) ? defaultModeFor(role) : prev.mode,
+                }))}
+                onModeChange={(mode) => setSession((prev) => ({ ...prev, mode }))}
+                onComplete={complete}
+              />
+            </div>
           </section>
         </div>
       )}

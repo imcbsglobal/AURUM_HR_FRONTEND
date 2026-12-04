@@ -814,6 +814,144 @@
 .dir-modal-documents strong { color: #4b5563; font-size: 0.74rem; }
 .dir-modal-documents a { display: flex; align-items: center; gap: 6px; color: #b66c18; font-size: 0.76rem; font-weight: 650; text-decoration: none; }
 .dir-modal-documents a:hover { text-decoration: underline; }
+
+.dir-document-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.dir-document-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #eadfd3;
+  border-radius: 12px;
+  background: #fffaf4;
+  color: #8b4d12;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+
+.dir-document-card:hover {
+  transform: translateY(-2px);
+  border-color: #e4a66c;
+  background: #fff5e9;
+  box-shadow: 0 10px 18px -14px rgba(151, 82, 18, 0.45);
+}
+
+.dir-document-card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #ffe7ce;
+  color: #c36c20;
+}
+
+.dir-document-card__copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.dir-document-card__copy strong {
+  overflow: hidden;
+  color: #7b4513;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dir-document-card__copy small { color: #a47b57; font-size: 0.66rem; }
+
+.dir-document-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(8px);
+}
+
+.dir-document-preview__dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(980px, 100%);
+  height: min(88vh, 820px);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.35);
+}
+
+.dir-document-preview__head,
+.dir-document-preview__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee8e1;
+}
+
+.dir-document-preview__head h2 {
+  max-width: 66ch;
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: #241a10;
+  font-size: 0.98rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dir-document-preview__body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  padding: 18px;
+  background: #f3f1ef;
+}
+
+.dir-document-preview__body img,
+.dir-document-preview__body iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: 0 10px 30px -20px rgba(15,23,42,0.5);
+}
+
+.dir-document-preview__unsupported {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  color: #7b7168;
+  text-align: center;
+}
+
+.dir-document-preview__unsupported strong { color: #34271c; }
+.dir-document-preview__unsupported span { font-size: 0.8rem; }
+.dir-document-preview__foot { justify-content: flex-end; border-top: 1px solid #eee8e1; border-bottom: 0; }
+
+@media (max-width: 640px) {
+  .dir-document-grid { grid-template-columns: 1fr; }
+  .dir-document-preview { padding: 10px; }
+  .dir-document-preview__dialog { height: calc(100vh - 20px); border-radius: 15px; }
+}
 .clinic-verification-alert { margin-bottom: 16px; padding: 14px 16px; border: 1px solid rgba(232, 135, 42, 0.45); border-radius: 12px; background: #fff7ed; color: #9a3412; font-size: 0.88rem; line-height: 1.5; }
 .clinic-verification-alert--rejected { border-color: rgba(201, 70, 50, 0.35); background: #fff1f0; color: #a33b2b; }
 
@@ -2739,3 +2877,11 @@
 .sh--clinic .status-scheduled-professional .status-dot-professional { background: #e8872a; }
 .sh--clinic .btn-view-professional { color: #d27820; border-color: #f1c98d; background: #fffaf3; }
 .sh--clinic .btn-view-professional:hover { background: #fff3e2; }
+.sh__nav-link.is-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sh__nav-link.is-locked span {
+  font-size: 0.72rem;
+}

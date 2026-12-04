@@ -134,7 +134,7 @@ export default function CandidateApplications({ embedded = false }) {
             </header>
             <div className="job-detail">
               {selected.cv_url && (
-                <a className="btn btn--ghost btn--sm" href={cvHref(selected.cv_url)} target="_blank" rel="noreferrer">
+                <a className="btn btn--ghost btn--sm" href={cvHref(selected.cv_url)}>
                   <Icon name="file" size={15} /> View submitted CV
                 </a>
               )}

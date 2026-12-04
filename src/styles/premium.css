@@ -509,13 +509,16 @@
   padding: 20px;
   background: rgba(10,16,25,0.6);
   backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .auth-modal__card {
   position: relative;
-  width: min(100%, 480px);
+  width: min(100%, 680px);
   max-height: min(92vh, 860px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 28px;
   border-radius: 20px;
   background: #fff;
@@ -539,6 +542,19 @@
 }
 
 .auth-modal__close:hover { background: var(--paper-2); border-color: var(--line-strong); }
+
+/* Keep the compact login/register dialog inside the viewport without a scrollbar. */
+.auth-modal__content .auth__panel { display: block; padding: 0; }
+.auth-modal__card { overflow: hidden; }
+.auth-modal__content .auth__form { max-width: none; }
+.auth-modal__content .auth__form h2 { margin: 6px 0 7px; font-size: clamp(1.75rem, 4vw, 2.35rem); }
+.auth-modal__content .auth__sub { margin-bottom: 12px; line-height: 1.4; }
+.auth-modal__content .tabs { margin-bottom: 12px; }
+.auth-modal__content .field { margin-bottom: 9px; }
+.auth-modal__content .field__label { margin-bottom: 5px; }
+.auth-modal__content .field__control { height: 44px; }
+.auth-modal__content .auth__submit { height: 46px; }
+.auth-modal__content .auth__switch { margin-top: 10px; }
 
 /* Credentials modal */
 .credentials-modal {
@@ -1041,8 +1057,44 @@
   border: 1px solid rgba(53,201,167,0.2);
 }
 
+.cp-done__details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.cp-done__detail {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper-2);
+}
+
+.cp-done__detail span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-3);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cp-done__detail strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 @media (max-width: 640px) {
   .cp-grid { grid-template-columns: 1fr; }
+  .cp-done__details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cp-steps { gap: 6px; }
   .cp-step { min-width: 80px; padding: 8px 10px; }
   .cp-upload { flex-direction: column; align-items: flex-start; }

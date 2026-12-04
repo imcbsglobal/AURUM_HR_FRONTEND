@@ -3,7 +3,7 @@ import Field from './Field'
 import GoogleAuth from './GoogleAuth'
 import CredentialsModal from './CredentialsModal'
 import Icon from '../../../components/ui/Icon'
-import { authApi, profileApi } from '../../../api'
+import { authApi } from '../../../api'
 import { saveSession } from '../../../lib/session'
 import { FORMS, ROLES } from '../config'
 
@@ -36,7 +36,7 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
   const [pendingAuth, setPendingAuth] = useState(null)
   const [googleCredential, setGoogleCredential] = useState('')
   const [accountMissing, setAccountMissing] = useState(false)
-  const [registrationFiles, setRegistrationFiles] = useState([])
+  const [accountExists, setAccountExists] = useState(false)
   const [step, setStep] = useState(googleFirst ? 'google' : 'details')
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
     setPendingAuth(null)
     setGoogleCredential('')
     setAccountMissing(false)
-    setRegistrationFiles([])
+    setAccountExists(false)
   }, [role, mode])
 
   const update = (field) => (event) => {
@@ -114,12 +114,6 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
     finish(data)
   }
 
-  const uploadRegistrationDocuments = async (data) => {
-    if (role === 'clinic' && mode === 'register' && registrationFiles.length && data?.token) {
-      await profileApi.uploadClinicDocuments(data.token, registrationFiles)
-    }
-  }
-
   const handleSubmit = async (event) => {
     event.preventDefault()
 
@@ -144,9 +138,14 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
       } else {
         data = await authApi.signUp({ role, ...values })
       }
-      await uploadRegistrationDocuments(data)
       completeAuthentication(data)
     } catch (err) {
+      if (err.code === 'email_taken' && mode === 'register') {
+        setAccountExists(true)
+        setStep('google')
+        setBusy(false)
+        return
+      }
       if (err.field) setFieldErrors({ [err.field]: err.message })
       setError(err.message)
       setErrorReason(err.reason || '')
@@ -158,6 +157,7 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
     setError('')
     setErrorReason('')
     setAccountMissing(false)
+    setAccountExists(false)
 
     if (googleFirst) {
       const details = googleDetails(credential)
@@ -176,9 +176,14 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
       try {
         const details = googleDetails(credential)
         const data = await authApi.googleSignUp({ credential, role, ...details })
-        await uploadRegistrationDocuments(data)
         completeAuthentication(data)
       } catch (err) {
+        if (err.code === 'email_taken') {
+          setAccountExists(true)
+          setStep('google')
+          setBusy(false)
+          return
+        }
         if (err.field) setFieldErrors({ [err.field]: err.message })
         setError(err.message)
         setErrorReason(err.reason || '')
@@ -254,11 +259,6 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
         <div className="auth__google-only">
           <p>Continue with Google to start setting up your {role} account.</p>
           <GoogleAuth onCredential={handleGoogle} busy={busy} showDivider={false} />
-          <p className="auth__switch auth__step-back">
-            <button type="button" onClick={() => setStep('details')}>
-              Register with email instead
-            </button>
-          </p>
           {errorNotice}
         </div>
       ) : (
@@ -286,15 +286,6 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
             </div>
           ))}
 
-          {role === 'clinic' && mode === 'register' && (
-            <div className="auth__registration-documents">
-              <label className="field__label" htmlFor="clinic-registration-documents">Verification documents</label>
-              <p>Upload PDF or image files now. You can add more later from Clinic details.</p>
-              <input id="clinic-registration-documents" type="file" accept="application/pdf,image/*" multiple onChange={(event) => setRegistrationFiles(Array.from(event.target.files || []))} />
-              {registrationFiles.length > 0 && <small>{registrationFiles.length} file{registrationFiles.length === 1 ? '' : 's'} selected</small>}
-            </div>
-          )}
-
           {rememberLabel}
 
           {errorNotice}
@@ -306,21 +297,24 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
         </form>
       )}
 
-      {accountMissing && (
+      {(accountMissing || accountExists) && (
         <div className="auth__account-missing" role="alert">
           <p>
             <Icon name="shield" size={15} />
-            <span>No account found for this Google email. Create one to continue.</span>
+            <span>{accountExists
+              ? 'This Google email is already registered. Sign in instead.'
+              : 'No account found for this Google email. Create one to continue.'}</span>
           </p>
           <button
             type="button"
             className="btn btn--brand btn--block auth__submit"
             onClick={() => {
               setAccountMissing(false)
-              onModeChange?.('register')
+              setAccountExists(false)
+              onModeChange?.(accountExists ? 'signin' : 'register')
             }}
           >
-            Create an account
+            {accountExists ? 'Sign in' : 'Create an account'}
             <Icon name="arrow" size={16} />
           </button>
         </div>
