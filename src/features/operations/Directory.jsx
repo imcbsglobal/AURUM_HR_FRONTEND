@@ -8,6 +8,12 @@ import { useOperations } from './store'
 
 function valueOrDash(v) { return v || '—' }
 
+function formatLoginTime(value) {
+  if (!value) return 'Never'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+}
+
 function cvHref(url) {
   if (!url) return ''
   return /^https?:\/\//.test(url) ? url : `${API_BASE_URL}${url}`
@@ -27,6 +33,14 @@ const AVATAR_COLORS = [
   { bg: '#E3F0FF', fg: '#5B9BEF' },
   { bg: '#FFF8E1', fg: '#F9B000' },
   { bg: '#F3E8FF', fg: '#B98796' },
+]
+
+const REJECTION_REASONS = [
+  'Clinic licence details are missing or invalid.',
+  'Clinic contact details need to be corrected.',
+  'The submitted clinic information could not be verified.',
+  'Please provide more information for verification.',
+  'Other',
 ]
 
 function avatarColor(name) {
@@ -66,6 +80,9 @@ export default function Directory({ type }) {
   const [openId, setOpenId] = useState(null)
   const [verifyBusyId, setVerifyBusyId] = useState(null)
   const [verifyError, setVerifyError] = useState('')
+  const [rejectingClinic, setRejectingClinic] = useState(null)
+  const [rejectReason, setRejectReason] = useState('')
+  const [rejectReasonChoice, setRejectReasonChoice] = useState('')
 
   const isClinic = type === 'clinic'
   const rows = isClinic ? clinics : candidates
@@ -74,22 +91,47 @@ export default function Directory({ type }) {
   const error = isClinic ? clinicError : candidateError
   const retry = isClinic ? refreshClinics : refreshCandidates
 
-  async function handleVerify(userId, nextStatus) {
+  async function handleVerify(userId, nextStatus, reason = '') {
     setVerifyError('')
     setVerifyBusyId(userId)
     try {
-      await verifyClinic(userId, nextStatus)
+      await verifyClinic(userId, nextStatus, reason)
       setOpenId(null)
       pushToast(
         `Clinic status updated to ${nextStatus}.`,
         nextStatus === 'Verified' ? 'success' : nextStatus === 'Rejected' ? 'warning' : 'info',
       )
+      return true
     } catch (e) {
       const msg = e.message || 'Could not update clinic status.'
       setVerifyError(msg)
       pushToast(msg, 'error')
+      return false
     } finally {
       setVerifyBusyId(null)
+    }
+  }
+
+  function openRejectDialog(item) {
+    setOpenId(null)
+    setVerifyError('')
+    const existingReason = item.rejection_reason || ''
+    setRejectReason(existingReason)
+    setRejectReasonChoice(REJECTION_REASONS.includes(existingReason) ? existingReason : existingReason ? 'Other' : '')
+    setRejectingClinic(item)
+  }
+
+  async function submitRejection() {
+    const reason = rejectReason.trim()
+    if (!reason) {
+      setVerifyError('Please enter a reason before rejecting this clinic.')
+      return
+    }
+    const saved = await handleVerify(rejectingClinic.id, 'Rejected', reason)
+    if (saved) {
+      setRejectingClinic(null)
+      setRejectReason('')
+      setRejectReasonChoice('')
     }
   }
 
@@ -110,9 +152,15 @@ export default function Directory({ type }) {
   const title   = isClinic ? 'Clinics' : 'Candidates'
   const oppLink = isClinic ? '/operations/candidates' : '/operations/clinics'
   const oppLabel = isClinic ? 'View candidates' : 'View clinics'
+  const verifiedCount = rows.filter((item) => item.status === 'Verified').length
+  const pendingCount = rows.filter((item) => item.status === 'Pending').length
+  const rejectedCount = rows.filter((item) => item.status === 'Rejected').length
+  const selectedItem = openId && !String(openId).startsWith('status-')
+    ? rows.find((item) => item.id === openId)
+    : null
 
   return (
-    <>
+    <div className={`dir-page dir-page--artifact dir-page--${type}`}>
       {/* ── Page header ── */}
       <div className="dir-head">
         <div>
@@ -130,6 +178,24 @@ export default function Directory({ type }) {
       </div>
 
       {/* ── Table card ── */}
+      <section className="dir-summary" aria-label={`${title} summary`}>
+        <article className="dir-summary__card dir-summary__card--orange">
+          <span className="dir-summary__label">Total {title.toLowerCase()}</span>
+          <strong>{rows.length}</strong>
+          <small>All registered profiles</small>
+        </article>
+        <article className="dir-summary__card dir-summary__card--teal">
+          <span className="dir-summary__label">Verified</span>
+          <strong>{verifiedCount}</strong>
+          <small>Ready in the network</small>
+        </article>
+        <article className="dir-summary__card dir-summary__card--violet">
+          <span className="dir-summary__label">Needs review</span>
+          <strong>{pendingCount}</strong>
+          <small>{rejectedCount} rejected · {pendingCount} pending</small>
+        </article>
+      </section>
+
       <div className="dir-card">
         {/* Toolbar */}
         <div className="dir-toolbar">
@@ -265,7 +331,7 @@ export default function Directory({ type }) {
                                     }}
                                   >
                                     <button type="button" className="dir-btn" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Verified'); setOpenId(null) }}>Verify</button>
-                                    <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Rejected'); setOpenId(null) }}>Reject</button>
+                                    <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => openRejectDialog(item)}>Reject</button>
                                     <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Pending'); setOpenId(null) }}>Set pending</button>
                                   </div>
                                 )}
@@ -287,7 +353,7 @@ export default function Directory({ type }) {
                         </tr>
 
                         {/* Detail panel */}
-                        {openId === item.id && (
+                        {false && openId === item.id && (
                           <tr className="dir-detail-row">
                             <td colSpan={6}>
                               <div className="dir-detail">
@@ -375,6 +441,147 @@ export default function Directory({ type }) {
           </>
         )}
       </div>
-    </>
+
+      {selectedItem && (
+        <div className="dir-modal" role="presentation" onClick={() => setOpenId(null)}>
+          <div
+            className="dir-modal__dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="directory-detail-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="dir-detail__head">
+              <div className="dir-row-name">
+                <span
+                  className="dir-av"
+                  style={{ background: avatarColor(selectedItem.name).bg, color: avatarColor(selectedItem.name).fg }}
+                >
+                  {getInitials(selectedItem.name)}
+                </span>
+                <div className="dir-row-name__copy">
+                  <strong id="directory-detail-title">{selectedItem.name}</strong>
+                  <small>{valueOrDash(selectedItem.email)}</small>
+                </div>
+              </div>
+              <button type="button" className="dir-btn dir-btn--ghost" onClick={() => setOpenId(null)}>
+                Close
+              </button>
+            </div>
+
+            {isClinic ? (
+              <>
+                <dl className="dir-dl">
+                <div><dt>Clinic name</dt><dd>{valueOrDash(selectedItem.name)}</dd></div>
+                <div><dt>Primary contact</dt><dd>{valueOrDash(selectedItem.contact)}</dd></div>
+                <div><dt>Work email</dt><dd>{valueOrDash(selectedItem.email)}</dd></div>
+                <div><dt>Mobile</dt><dd>{valueOrDash(selectedItem.phone)}</dd></div>
+                <div><dt>City</dt><dd>{valueOrDash(selectedItem.city)}</dd></div>
+                <div><dt>Licence no.</dt><dd>{valueOrDash(selectedItem.licence)}</dd></div>
+                <div><dt>Username</dt><dd>{valueOrDash(selectedItem.username)}</dd></div>
+                  <div><dt>Last login</dt><dd>{formatLoginTime(selectedItem.last_login)}</dd></div>
+                </dl>
+                {selectedItem.documents?.length > 0 && (
+                  <div className="dir-modal-documents">
+                    <strong>Verification documents</strong>
+                    {selectedItem.documents.map((document) => <a key={document.id} href={document.url} target="_blank" rel="noreferrer"><Icon name="file" size={14} /> {document.name}</a>)}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <dl className="dir-dl">
+                  <div><dt>Phone</dt><dd>{valueOrDash(selectedItem.phone)}</dd></div>
+                  <div><dt>Location</dt><dd>{valueOrDash(selectedItem.location)}</dd></div>
+                  <div><dt>Experience</dt><dd>{selectedItem.experience ? `${selectedItem.experience} yrs` : 'â€”'}</dd></div>
+                  <div><dt>Education</dt><dd>{valueOrDash(selectedItem.education)}</dd></div>
+                  <div><dt>Skills</dt><dd>{valueOrDash(selectedItem.skills)}</dd></div>
+                  <div><dt>Summary</dt><dd>{valueOrDash(selectedItem.summary)}</dd></div>
+                  <div><dt>Profile</dt><dd>{selectedItem.details_confirmed ? 'Confirmed' : 'Awaiting review'}</dd></div>
+                </dl>
+                {selectedItem.resume_url && (
+                  <div className="dir-cv">
+                    <div className="dir-cv__head">
+                      <div>
+                        <strong>CV file</strong>
+                        <small>{valueOrDash(selectedItem.resume_name)}</small>
+                      </div>
+                      <a className="dir-btn" href={cvHref(selectedItem.resume_url)} target="_blank" rel="noreferrer">
+                        Open CV <Icon name="arrow" size={12} />
+                      </a>
+                    </div>
+                    {/\.pdf(?:$|\?)/i.test(selectedItem.resume_name || '') ? (
+                      <iframe className="dir-cv__frame" src={cvHref(selectedItem.resume_url)} title={`CV â€” ${selectedItem.name}`} />
+                    ) : (
+                      <div className="dir-cv__nofile">
+                        <Icon name="file" size={18} />
+                        <span>Open the file to preview non-PDF CVs.</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {rejectingClinic && (
+        <div className="dir-modal" role="presentation" onClick={() => setRejectingClinic(null)}>
+          <div
+            className="dir-modal__dialog dir-reject-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reject-clinic-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="dir-detail__head">
+              <div>
+                <span className="dir-modal__eyebrow">Verification decision</span>
+                <h2 id="reject-clinic-title" className="dir-modal__title">Reject {rejectingClinic.name}?</h2>
+              </div>
+              <button type="button" className="dir-btn dir-btn--ghost" onClick={() => setRejectingClinic(null)}>Close</button>
+            </div>
+            <p className="dir-modal__copy">Add a clear reason so the clinic knows what needs to be corrected before requesting verification again.</p>
+            <label className="dir-reject-field">
+              <span>Choose a rejection reason</span>
+              <select
+                value={rejectReasonChoice}
+                onChange={(event) => {
+                  const choice = event.target.value
+                  setRejectReasonChoice(choice)
+                  setRejectReason(choice === 'Other' ? '' : choice)
+                  setVerifyError('')
+                }}
+              >
+                <option value="">Select a reason</option>
+                {REJECTION_REASONS.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
+              </select>
+            </label>
+            {rejectReasonChoice === 'Other' && (
+              <label className="dir-reject-field dir-reject-field--custom">
+                <span>Custom reason</span>
+                <textarea
+                  value={rejectReason}
+                  onChange={(event) => { setRejectReason(event.target.value); setVerifyError('') }}
+                  placeholder="Enter the reason for rejection."
+                  maxLength={1000}
+                  rows={4}
+                  autoFocus
+                />
+                <small>{rejectReason.length}/1000</small>
+              </label>
+            )}
+            {verifyError && <p className="dir-reject-error" role="alert">{verifyError}</p>}
+            <div className="dir-reject-actions">
+              <button type="button" className="dir-btn dir-btn--ghost" onClick={() => setRejectingClinic(null)}>Cancel</button>
+              <button type="button" className="dir-btn dir-btn--danger" onClick={submitRejection} disabled={verifyBusyId === rejectingClinic.id}>
+                {verifyBusyId === rejectingClinic.id ? 'Saving…' : 'Reject clinic'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

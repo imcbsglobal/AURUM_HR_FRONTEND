@@ -11,7 +11,7 @@ const FILTERS = ['All', 'Pending', 'Shared', 'Declined']
 
 function PageHead({ eyebrow, title, description, actions }) {
   return (
-    <header className="ops2-page-head">
+    <header className="ops2-page-head ops2-page-head--hero">
       <div>
         <span className="ops2-eyebrow">{eyebrow}</span>
         <h1>{title}</h1>
@@ -109,14 +109,21 @@ export default function OperationsApplications() {
   }
 
   return (
-    <>
+    <div className="app-page app-page--artifact">
       <PageHead
         eyebrow="Hiring desk"
         title="Applications"
         description="Review candidate submissions and share consented profiles with clinics."
       />
 
-      <section className="ops2-card">
+      <section className="app-summary" aria-label="Application summary">
+        <article className="app-summary__card app-summary__card--orange"><span>All applications</span><strong>{counts.All}</strong><small>Total submissions</small></article>
+        <article className="app-summary__card app-summary__card--amber"><span>Pending review</span><strong>{counts.Pending}</strong><small>Need your attention</small></article>
+        <article className="app-summary__card app-summary__card--violet"><span>Shared with clinics</span><strong>{counts.Shared}</strong><small>Profiles sent forward</small></article>
+        <article className="app-summary__card app-summary__card--teal"><span>Declined</span><strong>{counts.Declined}</strong><small>Closed submissions</small></article>
+      </section>
+
+      <section className="ops2-card app-page__card">
         <div className="ops2-toolbar">
           <label className="ops2-search">
             <Icon name="search" size={15} />
@@ -269,6 +276,6 @@ export default function OperationsApplications() {
           </aside>
         </div>
       )}
-    </>
+    </div>
   )
 }

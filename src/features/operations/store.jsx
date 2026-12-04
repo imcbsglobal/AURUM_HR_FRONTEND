@@ -83,10 +83,10 @@ export function OperationsProvider({ children }) {
     refreshApplications()
   }, [refreshClinics, refreshCandidates, refreshVacancies, refreshApplications])
 
-  const verifyClinic = useCallback(async (userId, status) => {
+  const verifyClinic = useCallback(async (userId, status, rejectionReason = '') => {
     const session = readSession()
     if (!session?.token) throw new Error('Not authenticated.')
-    const updated = await operationsApi.updateClinicVerification(session.token, userId, status)
+    const updated = await operationsApi.updateClinicVerification(session.token, userId, status, rejectionReason)
     setClinics((prev) => prev.map((c) => (c.id === userId ? updated : c)))
     return updated
   }, [])

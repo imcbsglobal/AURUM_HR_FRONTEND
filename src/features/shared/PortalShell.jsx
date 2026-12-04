@@ -141,13 +141,13 @@ export default function PortalShell({
     : { background: 'linear-gradient(135deg,#2a9d8f,#5B9BEF)' }
 
   const context = {
-    user, session, candidateProfile, setCandidateProfile, activeSection,
+    user, setUser, session, candidateProfile, setCandidateProfile, activeSection,
     name, email, roleTag, clinicProfile, initials, signOut,
     label: user?.label || session.user?.label || 'Access verified',
   }
 
   return (
-    <div className="sh">
+    <div className={`sh sh--${role}`}>
       {/* ── Sidebar ── */}
       <aside className={`sh__sidebar${menuOpen ? ' is-open' : ''}`} aria-label={`${roleTag} navigation`}>
 

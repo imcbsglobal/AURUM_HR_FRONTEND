@@ -24,8 +24,12 @@ export default function Planner() {
   })
   const pagination = useTablePagination(visible)
 
+  const publishedCount = vacancies.filter((item) => ['Published', 'Live'].includes(item.status)).length
+  const draftCount = vacancies.filter((item) => item.status === 'Draft').length
+  const closedCount = vacancies.filter((item) => item.status === 'Closed').length
+
   return (
-    <>
+    <div className="dir-page dir-page--artifact dir-page--vacancies">
       {/* Header */}
       <div className="dir-head">
         <div>
@@ -33,6 +37,24 @@ export default function Planner() {
           <p className="dir-head__sub">Roles published across the clinic network. Moderate before they go live.</p>
         </div>
       </div>
+
+      <section className="dir-summary" aria-label="Vacancy summary">
+        <article className="dir-summary__card dir-summary__card--orange">
+          <span className="dir-summary__label">Total vacancies</span>
+          <strong>{vacancies.length}</strong>
+          <small>All roles in the network</small>
+        </article>
+        <article className="dir-summary__card dir-summary__card--teal">
+          <span className="dir-summary__label">Live now</span>
+          <strong>{publishedCount}</strong>
+          <small>Visible to candidates</small>
+        </article>
+        <article className="dir-summary__card dir-summary__card--violet">
+          <span className="dir-summary__label">Draft & closed</span>
+          <strong>{draftCount + closedCount}</strong>
+          <small>{draftCount} draft · {closedCount} closed</small>
+        </article>
+      </section>
 
       {/* Table card */}
       <div className="dir-card">
@@ -126,6 +148,6 @@ export default function Planner() {
           </>
         )}
       </div>
-    </>
+    </div>
   )
 }

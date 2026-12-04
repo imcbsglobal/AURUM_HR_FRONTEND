@@ -1,9 +1,102 @@
+import { useEffect, useState } from 'react'
 import Icon from '../../components/ui/Icon'
+import { profileApi } from '../../api'
 
-export default function ClinicDetails({ clinicProfile, user, name, verified, verificationStatus }) {
+export default function ClinicDetails({ clinicProfile, user, session, name, verified, verificationStatus, onProfileUpdated }) {
   const isVerified = verified ?? Boolean(clinicProfile?.is_verified)
   const status = verificationStatus || clinicProfile?.verification_status || (isVerified ? 'Verified' : 'Pending')
   const statusTone = String(status).toLowerCase() === 'verified' ? 'verified' : String(status).toLowerCase() === 'rejected' ? 'rejected' : 'pending'
+  const [editing, setEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [documents, setDocuments] = useState([])
+  const [pendingFiles, setPendingFiles] = useState([])
+  const [documentsBusy, setDocumentsBusy] = useState(false)
+  const [form, setForm] = useState({
+    clinic_name: clinicProfile?.clinic_name || '',
+    contact_name: clinicProfile?.contact_name || '',
+    phone: clinicProfile?.phone || '',
+    city: clinicProfile?.city || '',
+    licence_number: clinicProfile?.licence_number || '',
+  })
+
+  useEffect(() => {
+    setForm({
+      clinic_name: clinicProfile?.clinic_name || '',
+      contact_name: clinicProfile?.contact_name || '',
+      phone: clinicProfile?.phone || '',
+      city: clinicProfile?.city || '',
+      licence_number: clinicProfile?.licence_number || '',
+    })
+  }, [clinicProfile])
+
+  useEffect(() => {
+    profileApi.listClinicDocuments(session.token).then(setDocuments).catch(() => setDocuments([]))
+  }, [session.token])
+
+  const startEditing = () => {
+    setError('')
+    setEditing(true)
+  }
+
+  const cancelEditing = () => {
+    setError('')
+    setEditing(false)
+  }
+
+  async function saveDetails(event) {
+    event.preventDefault()
+    if (!form.clinic_name.trim()) {
+      setError('Clinic name is required.')
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      const updated = await profileApi.saveClinic(session.token, form)
+      onProfileUpdated?.(updated)
+      setEditing(false)
+    } catch (saveError) {
+      setError(saveError.message || 'Could not save clinic details.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const updateField = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
+
+  const addFiles = (event) => {
+    const selected = Array.from(event.target.files || [])
+    setPendingFiles((current) => [...current, ...selected])
+    event.target.value = ''
+  }
+
+  async function uploadPendingFiles() {
+    if (!pendingFiles.length) return
+    setDocumentsBusy(true)
+    setError('')
+    try {
+      const added = await profileApi.uploadClinicDocuments(session.token, pendingFiles)
+      setDocuments((current) => [...added, ...current])
+      setPendingFiles([])
+    } catch (uploadError) {
+      setError(uploadError.message || 'Could not upload documents.')
+    } finally {
+      setDocumentsBusy(false)
+    }
+  }
+
+  async function removeDocument(documentId) {
+    setDocumentsBusy(true)
+    try {
+      await profileApi.deleteClinicDocument(session.token, documentId)
+      setDocuments((current) => current.filter((document) => document.id !== documentId))
+    } catch (removeError) {
+      setError(removeError.message || 'Could not remove document.')
+    } finally {
+      setDocumentsBusy(false)
+    }
+  }
   const rows = [
     { label: 'Clinic name', value: clinicProfile.clinic_name || 'Not set', icon: 'building' },
     { label: 'Contact person', value: clinicProfile.contact_name || name || 'Not set', icon: 'user' },
@@ -27,22 +120,70 @@ export default function ClinicDetails({ clinicProfile, user, name, verified, ver
             <p className="psh-clinic__sub">Your verified information for AURUM listings.</p>
           </div>
         </div>
-        <span className={`psh-clinic__status psh-clinic__status--${statusTone}`}>
-          <span /> {status}
-        </span>
+        <div className="psh-clinic__head-actions">
+          <span className={`psh-clinic__status psh-clinic__status--${statusTone}`}><span /> {status}</span>
+          {!editing && <button type="button" className="psh-clinic__edit" onClick={startEditing}><Icon name="edit" size={14} /> Edit details</button>}
+        </div>
       </header>
 
-      <dl className="psh-clinic__grid">
-        {rows.map((row) => (
-          <div className="psh-clinic__row" key={row.label}>
-            <span className="psh-clinic__row-icon"><Icon name={row.icon} size={16} /></span>
-            <div>
-              <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
-            </div>
+      {editing ? (
+        <form className="psh-clinic__edit-form" onSubmit={saveDetails}>
+          <div className="psh-clinic__form-grid">
+            {[
+              ['clinic_name', 'Clinic name', 'building'],
+              ['contact_name', 'Contact person', 'user'],
+              ['phone', 'Mobile number', 'message-square'],
+              ['city', 'City', 'map-pin'],
+              ['licence_number', 'Licence no.', 'file-text'],
+            ].map(([field, label, icon]) => (
+              <label className="psh-clinic__field" key={field}>
+                <span><Icon name={icon} size={14} /> {label}</span>
+                <input value={form[field]} onChange={updateField(field)} maxLength={field === 'clinic_name' ? 140 : field === 'contact_name' ? 120 : field === 'phone' ? 24 : field === 'city' ? 80 : 60} />
+              </label>
+            ))}
           </div>
-        ))}
-      </dl>
+          {error && <p className="psh-clinic__error" role="alert">{error}</p>}
+          <div className="psh-clinic__edit-actions">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={cancelEditing} disabled={saving}>Cancel</button>
+            <button type="submit" className="btn btn--brand btn--sm" disabled={saving}>{saving ? 'Saving…' : 'Save details'}</button>
+          </div>
+          <div className="psh-clinic__documents">
+            <div className="psh-clinic__documents-head">
+              <div><strong>Verification documents</strong><small>PDF or image files, up to 10 MB each.</small></div>
+              <label className="psh-clinic__add-file"><Icon name="plus" size={14} /> Add more<input type="file" accept="application/pdf,image/*" multiple onChange={addFiles} /></label>
+            </div>
+            {pendingFiles.length > 0 && <div className="psh-clinic__pending-files">{pendingFiles.map((file, index) => <span key={`${file.name}-${index}`}><Icon name="file" size={13} /> {file.name}</span>)}</div>}
+            <button type="button" className="btn btn--ghost btn--sm" onClick={uploadPendingFiles} disabled={!pendingFiles.length || documentsBusy}>{documentsBusy ? 'Uploading…' : 'Upload selected files'}</button>
+          </div>
+        </form>
+      ) : (
+        <dl className="psh-clinic__grid">
+          {rows.map((row) => (
+            <div className="psh-clinic__row" key={row.label}>
+              <span className="psh-clinic__row-icon"><Icon name={row.icon} size={16} /></span>
+              <div><dt>{row.label}</dt><dd>{row.value}</dd></div>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div className="psh-clinic__documents psh-clinic__documents--view">
+        <div className="psh-clinic__documents-head">
+          <div><strong>Verification documents</strong><small>Documents shared with AURUM for clinic verification.</small></div>
+          {!editing && <button type="button" className="psh-clinic__add-file" onClick={startEditing}><Icon name="plus" size={14} /> Add more</button>}
+        </div>
+        {documents.length ? (
+          <div className="psh-clinic__document-list">
+            {documents.map((document) => (
+              <div className="psh-clinic__document" key={document.id}>
+                <Icon name="file" size={17} />
+                <a href={document.url} target="_blank" rel="noreferrer">{document.name}</a>
+                <button type="button" onClick={() => removeDocument(document.id)} disabled={documentsBusy} aria-label={`Remove ${document.name}`}><Icon name="close" size={13} /></button>
+              </div>
+            ))}
+          </div>
+        ) : <p className="psh-clinic__documents-empty">No documents uploaded yet.</p>}
+      </div>
 
       <div className="psh-clinic__hint">
         <Icon name="shieldCheck" size={15} />

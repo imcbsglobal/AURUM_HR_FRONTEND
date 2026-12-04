@@ -111,9 +111,9 @@ function BarRow({ label, count, max, color }) {
   )
 }
 
-function SectionCard({ title, subtitle, linkTo, linkLabel, children, action }) {
+function SectionCard({ title, subtitle, linkTo, linkLabel, children, action, className = '' }) {
   return (
-    <section className="ops2-card">
+    <section className={`ops2-card ${className}`.trim()}>
       <div className="ops2-card__header">
         <div>
           <h2>{title}</h2>
@@ -213,29 +213,52 @@ export default function Dashboard() {
     { label: 'Closed', count: closedVacancies, color: 'var(--coral)' },
   ]
   const maxVCount = Math.max(...vacancyBreakdown.map((v) => v.count), 1)
+  const today = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long', month: 'short', day: 'numeric', year: 'numeric',
+  }).format(new Date())
 
   return (
-    <>
+    <div className="ops2-overview">
       {/* ── Page header ── */}
-      <header className="ops2-page-head">
+      <header className="ops2-page-head ops2-page-head--hero">
         <div>
           <span className="ops2-eyebrow">Operations overview</span>
           <h1>Network overview</h1>
           <p>Live data from clinics, candidates, vacancies and applications.</p>
         </div>
-        <div className="ops2-page-head__actions">
-          <Link className="btn btn--ghost btn--sm" to="/operations/applications">
-            <Icon name="file" size={14} />
-            Applications
-          </Link>
-          <Link className="btn btn--brand btn--sm" to="/operations/clinics">
-            Manage clinics
-            <Icon name="arrow" size={14} />
-          </Link>
+        <div className="ops2-page-head__right">
+          <div className="ops2-page-head__status">
+            <span className="ops2-page-head__live"><i /> Network live</span>
+            <span>{today}</span>
+          </div>
+          <div className="ops2-page-head__actions">
+            <Link className="btn btn--ghost btn--sm" to="/operations/applications">
+              <Icon name="file" size={14} />
+              Applications
+            </Link>
+            <Link className="btn btn--brand btn--sm" to="/operations/clinics">
+              Manage clinics
+              <Icon name="arrow" size={14} />
+            </Link>
+          </div>
         </div>
       </header>
 
       {/* ── 4 primary stat cards ── */}
+      <section className="ops2-brief" aria-label="Overview briefing">
+        <div className="ops2-brief__message">
+          <span className="ops2-brief__spark">✦</span>
+          <strong>AI briefing</strong>
+          <span>{pendingCount ? `${pendingCount} verification${pendingCount === 1 ? '' : 's'} waiting` : 'Everything is up to date'}</span>
+          <span>·</span>
+          <span>{totalApplications - scheduledApps} applications awaiting interview</span>
+        </div>
+        <div className="ops2-brief__actions">
+          <Link className="ops2-brief__btn ops2-brief__btn--accent" to="/operations/candidates">Review pending</Link>
+          <Link className="ops2-brief__btn" to="/operations/applications">Open applications</Link>
+        </div>
+      </section>
+
       <section className="ops2-stats" aria-label="Network statistics">
         <StatCard
           icon="building" tone="gold" loading={clinicLoading}
@@ -297,21 +320,20 @@ export default function Dashboard() {
         </SectionCard>
 
         {/* Verification breakdown */}
-        <SectionCard title="Verification status" subtitle="Across clinics and candidates">
+        <SectionCard title="Verification status" subtitle="Across clinics and candidates" className="ops2-card--verification">
           <div className="ops2-card__body">
             <div className="dash-veri-grid">
               <div className="dash-veri-block dash-veri-block--gold">
                 <span className="dash-veri-block__label">Clinics</span>
-                <div className="dash-veri-block__nums">
-                  <span className="dash-veri-block__num">
-                    <strong>{verifiedClinics}</strong> verified
-                  </span>
-                  <span className="dash-veri-block__num dash-veri-block__num--warn">
-                    <strong>{pendingClinics}</strong> pending
-                  </span>
-                  <span className="dash-veri-block__num dash-veri-block__num--bad">
-                    <strong>{rejectedClinics}</strong> rejected
-                  </span>
+                <div className="dash-veri-visual">
+                  <div className="dash-veri-ring" style={{ '--ring-progress': `${pct(verifiedClinics, clinics.length)}%` }}>
+                    <strong>{pct(verifiedClinics, clinics.length)}%</strong>
+                  </div>
+                  <div className="dash-veri-block__nums">
+                    <span className="dash-veri-block__num"><strong>{verifiedClinics}</strong> verified</span>
+                    <span className="dash-veri-block__num dash-veri-block__num--warn"><strong>{pendingClinics}</strong> pending</span>
+                    <span className="dash-veri-block__num dash-veri-block__num--bad"><strong>{rejectedClinics}</strong> rejected</span>
+                  </div>
                 </div>
                 <div className="dash-veri-block__bar">
                   <div
@@ -327,16 +349,15 @@ export default function Dashboard() {
 
               <div className="dash-veri-block dash-veri-block--violet">
                 <span className="dash-veri-block__label">Candidates</span>
-                <div className="dash-veri-block__nums">
-                  <span className="dash-veri-block__num">
-                    <strong>{verifiedCandidates}</strong> verified
-                  </span>
-                  <span className="dash-veri-block__num dash-veri-block__num--warn">
-                    <strong>{pendingCandidates}</strong> pending
-                  </span>
-                  <span className="dash-veri-block__num">
-                    <strong>{withCV}</strong> with CV
-                  </span>
+                <div className="dash-veri-visual">
+                  <div className="dash-veri-ring dash-veri-ring--violet" style={{ '--ring-progress': `${pct(verifiedCandidates, candidates.length)}%` }}>
+                    <strong>{pct(verifiedCandidates, candidates.length)}%</strong>
+                  </div>
+                  <div className="dash-veri-block__nums">
+                    <span className="dash-veri-block__num"><strong>{verifiedCandidates}</strong> verified</span>
+                    <span className="dash-veri-block__num dash-veri-block__num--warn"><strong>{pendingCandidates}</strong> pending</span>
+                    <span className="dash-veri-block__num"><strong>{withCV}</strong> with CV</span>
+                  </div>
                 </div>
                 <div className="dash-veri-block__bar">
                   <div
@@ -357,7 +378,7 @@ export default function Dashboard() {
       <div className="ops2-grid" style={{ marginTop: 16 }}>
 
         {/* Recent activity from real data */}
-        <SectionCard title="Recent activity" subtitle="Latest joins and updates from the network">
+        <SectionCard title="Recent activity" subtitle="Latest jobs and updates from the network" className="ops2-card--activity">
           {activity.length === 0 ? (
             <EmptyState icon="chart" title="No activity yet" detail="New joins and updates will appear here." />
           ) : (
@@ -385,6 +406,7 @@ export default function Dashboard() {
           title="Top cities"
           subtitle="Where clinics and candidates are based"
           linkTo="/operations/candidates"
+          className="ops2-card--cities"
         >
           <div className="ops2-card__body">
             {topCities.length === 0 ? (
@@ -414,6 +436,7 @@ export default function Dashboard() {
           title="Top specialties"
           subtitle="Candidates and vacancies"
           linkTo="/operations/candidates"
+          className="ops2-card--specialties"
         >
           <div className="ops2-card__body">
             {topSpecialties.length === 0 ? (
@@ -440,8 +463,17 @@ export default function Dashboard() {
           subtitle="Live, draft and closed"
           linkTo="/operations/vacancies"
           linkLabel="View vacancies"
+          className="ops2-card--vacancy"
         >
           <div className="ops2-card__body">
+            <div className="dash-vacancy-visual">
+              <div className="dash-vacancy-ring"><strong>{liveVacancies}</strong><span>live</span></div>
+              <div className="dash-vacancy-legend">
+                <span><i className="is-live" /> Live <strong>{liveVacancies}</strong></span>
+                <span><i className="is-draft" /> Draft <strong>{draftVacancies}</strong></span>
+                <span><i className="is-closed" /> Closed <strong>{closedVacancies}</strong></span>
+              </div>
+            </div>
             <div className="dash-bars">
               {vacancyBreakdown.map((v) => (
                 <BarRow
@@ -476,6 +508,7 @@ export default function Dashboard() {
           subtitle="Current state of all submissions"
           linkTo="/operations/applications"
           linkLabel="View all"
+          className="ops2-card--pipeline"
         >
           <div className="ops2-card__body">
             {appLoading ? (
@@ -524,7 +557,7 @@ export default function Dashboard() {
 
       {/* ── Row 5: Quick actions ── */}
       <div style={{ marginTop: 16 }}>
-        <SectionCard title="Quick actions" subtitle="Jump into the most used desks">
+        <SectionCard title="Quick actions" subtitle="Jump into the most used desks" className="ops2-card--quick">
           <div className="ops2-quick">
             <Link to="/operations/clinics" className="ops2-quick-item">
               <span className="ops2-quick-item__icon ops2-quick-item__icon--gold">
@@ -569,6 +602,6 @@ export default function Dashboard() {
           </div>
         </SectionCard>
       </div>
-    </>
+    </div>
   )
 }

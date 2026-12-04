@@ -150,6 +150,40 @@
 .psh-clinic__status--pending  { border-color: #fde0aa; background: #fff9eb; color: #a2630a; }
 .psh-clinic__status--rejected { border-color: #fecaca; background: #fff4f4; color: #b42318; }
 
+.psh-clinic__head-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.psh-clinic__edit { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid rgba(232, 135, 42, 0.28); border-radius: 10px; background: #fff; color: #b66c18; font-size: 0.72rem; font-weight: 750; cursor: pointer; }
+.psh-clinic__edit:hover { border-color: #e8872a; background: #fff8ed; }
+.psh-clinic__edit-form { padding: 24px; }
+.psh-clinic__form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.psh-clinic__field { display: grid; gap: 7px; }
+.psh-clinic__field > span { display: inline-flex; align-items: center; gap: 6px; color: #958776; font-size: 0.66rem; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; }
+.psh-clinic__field input { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #eadfd3; border-radius: 10px; background: #fffdf9; color: #332313; font: inherit; font-size: 0.84rem; outline: none; }
+.psh-clinic__field input:focus { border-color: #e8872a; box-shadow: 0 0 0 3px rgba(232, 135, 42, 0.12); }
+.psh-clinic__error { margin: 14px 0 0; color: #b42318; font-size: 0.78rem; }
+.psh-clinic__edit-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+.psh-clinic__documents { margin-top: 20px; padding: 16px; border: 1px solid #eee4d9; border-radius: 15px; background: #fffdf9; }
+.psh-clinic__documents--view { margin: 0 24px 24px; }
+.psh-clinic__documents-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.psh-clinic__documents-head strong, .psh-clinic__documents-head small { display: block; }
+.psh-clinic__documents-head strong { color: #4b321d; font-size: 0.82rem; }
+.psh-clinic__documents-head small { margin-top: 3px; color: #9a8978; font-size: 0.7rem; }
+.psh-clinic__add-file { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid #e9d7c1; border-radius: 9px; background: #fff; color: #b66c18; font-size: 0.72rem; font-weight: 750; cursor: pointer; }
+.psh-clinic__add-file:hover { border-color: #e8872a; background: #fff8ed; }
+.psh-clinic__add-file input { display: none; }
+.psh-clinic__pending-files { display: grid; gap: 5px; margin-bottom: 12px; color: #6b5b4c; font-size: 0.75rem; }
+.psh-clinic__pending-files span { display: flex; align-items: center; gap: 6px; }
+.psh-clinic__document-list { display: grid; gap: 7px; }
+.psh-clinic__document { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #eee4d9; border-radius: 9px; background: #fff; color: #b66c18; }
+.psh-clinic__document a { flex: 1; overflow: hidden; color: #5c4129; font-size: 0.76rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.psh-clinic__document button { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: #a99583; cursor: pointer; }
+.psh-clinic__document button:hover { color: #b42318; }
+.psh-clinic__documents-empty { margin: 0; color: #9a8978; font-size: 0.75rem; }
+
+.auth__registration-documents { margin: 14px 0 18px; padding: 13px; border: 1px dashed #e5d5c4; border-radius: 12px; background: #fffaf4; }
+.auth__registration-documents p { margin: 4px 0 9px; color: #8b7968; font-size: 0.72rem; line-height: 1.4; }
+.auth__registration-documents input[type="file"] { width: 100%; color: #6b5b4c; font-size: 0.75rem; }
+.auth__registration-documents small { display: block; margin-top: 6px; color: #b66c18; font-size: 0.7rem; }
+
 .psh-clinic__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -257,11 +291,16 @@
   .psh-clinic__head { padding: 24px 20px 22px; }
   .psh-clinic__grid { grid-template-columns: 1fr; padding: 18px 16px 6px; }
   .psh-clinic__hint { margin: 12px 16px 16px; }
+  .psh-clinic__head-actions { width: 100%; justify-content: space-between; }
+  .psh-clinic__edit-form { padding: 18px 16px; }
+  .psh-clinic__form-grid { grid-template-columns: 1fr; }
+  .psh-clinic__documents--view { margin: 0 16px 16px; }
+  .psh-clinic__documents-head { align-items: flex-start; flex-direction: column; }
 }
 
 @media (max-width: 450px) {
   .psh-clinic__head { align-items: flex-start; flex-direction: column; }
-  .psh-clinic__status { margin-left: 72px; }
+  .psh-clinic__status { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

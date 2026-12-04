@@ -71,9 +71,19 @@ export const FORMS = {
       ]],
     },
     register: {
-      sub: 'Join with your Google account. We use its email, so there is nothing to type.',
-      note: 'Tap "Continue with Google" above to create your candidate account. Add your profile details after you sign in.',
-      fields: [],
+      sub: 'Create your candidate profile and join the verified dental workforce network.',
+      cta: 'Create candidate account',
+      fields: [[
+        { name: 'name', label: 'Your name', type: 'text', icon: 'users', placeholder: 'Full name', autoComplete: 'name' },
+        { name: 'email', label: 'Email address', type: 'email', icon: 'mail', placeholder: 'you@example.com', autoComplete: 'email' },
+      ], [
+        { name: 'phone', label: 'Mobile number', type: 'tel', icon: 'message-square', placeholder: '+91 98xxx xxxxx', autoComplete: 'tel' },
+        { name: 'specialty', label: 'Specialty', type: 'text', icon: 'badge', placeholder: 'e.g. General dentistry', autoComplete: 'organization-title' },
+      ], [
+        { name: 'password', label: 'Create a password', type: 'password', icon: 'lock', placeholder: 'At least 8 characters', autoComplete: 'new-password' },
+      ], [
+        { name: 'password_confirmation', label: 'Confirm password', type: 'password', icon: 'lock', placeholder: 'Re-enter your password', autoComplete: 'new-password' },
+      ]],
     },
   },
 }

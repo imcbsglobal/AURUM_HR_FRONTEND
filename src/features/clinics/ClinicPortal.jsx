@@ -39,14 +39,22 @@ export default function ClinicPortal() {
           </div>
         </>
       )}
-      renderMain={({ user, clinicProfile, name, activeSection }) => {
+      renderMain={({ user, setUser, session, clinicProfile, name, activeSection }) => {
         const verified = Boolean(clinicProfile?.is_verified)
         const vStatus = clinicProfile?.verification_status || (verified ? 'Verified' : 'Pending')
         const showVerifyBanner = !verified
+        const isRejected = vStatus === 'Rejected'
 
         return (
           <>
-            {showVerifyBanner && (
+            {isRejected && (
+              <div className="clinic-verification-alert clinic-verification-alert--rejected" role="alert">
+                <strong>Your clinic verification was rejected.</strong>{' '}
+                {clinicProfile.rejection_reason || 'Please review your clinic details and contact AURUM for the next steps.'}
+              </div>
+            )}
+
+            {showVerifyBanner && !isRejected && (
               <div
                 role="alert"
                 style={{
@@ -78,7 +86,7 @@ export default function ClinicPortal() {
                 ))}
               </div>
             )}
-            {activeSection === 'clinic'     && <ClinicDetails clinicProfile={clinicProfile} user={user} name={name} verified={verified} verificationStatus={vStatus} />}
+            {activeSection === 'clinic'     && <ClinicDetails clinicProfile={clinicProfile} user={user} session={session} name={name} verified={verified} verificationStatus={vStatus} onProfileUpdated={(profile) => setUser((current) => ({ ...current, profile }))} />}
             {activeSection === 'Vacancies'  && <ClinicVacancies />}
             {activeSection === 'Applicants' && <ClinicApplicationsProfessional />}
             {activeSection === 'Interviews' && <ClinicInterviewsProfessional />}

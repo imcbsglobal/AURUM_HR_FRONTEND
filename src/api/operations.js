@@ -9,11 +9,11 @@ export const operationsApi = {
     return request('/api/operations/clinics/', { token }).then((data) => data.clinics || [])
   },
 
-  updateClinicVerification(token, userId, status) {
+  updateClinicVerification(token, userId, status, rejectionReason = '') {
     return request(`/api/operations/clinics/${userId}/verification/`, {
       method: 'PATCH',
       token,
-      body: { status },
+      body: { status, rejection_reason: rejectionReason },
     })
   },
 

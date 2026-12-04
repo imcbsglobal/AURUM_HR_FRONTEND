@@ -49,6 +49,7 @@ const PATHS = {
   copy: 'M16 3h-12a2 2 0 00-2 2v14a2 2 0 002 2h8M16 3v14M8 11h8M8 15h6',
   info: 'M12 16v-4M12 8h.01',
   upload: 'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12',
+  edit: 'M13.5 6.5l4 4M4 20l3.5-.8L19.8 6.9a2.1 2.1 0 00-3-3L4.5 16.2 4 20z',
 }
 
 export default function Icon({ name, size = 18, strokeWidth = 1.7, className = '', ...rest }) {
