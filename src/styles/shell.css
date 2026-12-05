@@ -262,6 +262,27 @@
   gap: 9px;
 }
 
+.sh__topbar-user-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.sh__topbar-user-trigger:hover,
+.sh__topbar-user-trigger[aria-expanded="true"] {
+  background: #f7faf9;
+  border-color: #e1eeeb;
+}
+
 .sh__topbar-av {
   display: grid;
   place-items: center;
@@ -276,6 +297,8 @@
 
 .sh__topbar-meta { display: flex; flex-direction: column; }
 .sh__topbar-meta strong { font-size: 0.76rem; line-height: 1.2; color: #1a1208; }
+.sh__topbar-meta small { margin-top: 2px; color: #6b7280; font-size: 0.68rem; line-height: 1.2; }
+.sh__topbar-chevron { color: #87938f; font-size: 1rem; line-height: 1; }
 .sh__confirm-backdrop {
   position: fixed;
   inset: 0;
@@ -3030,4 +3053,180 @@
     font-size: 0.9rem;
     border-radius: 10px;
   }
+}
+
+/* ============================================================
+   CANDIDATE PORTAL — no sidebar, clean top navigation
+   ============================================================ */
+.sh--topnav {
+  flex-direction: column;
+}
+
+.sh--topnav .sh__body {
+  margin-left: 0;
+}
+
+.sh__topnav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #ebebeb;
+}
+
+.sh__topnav-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  height: 64px;
+  padding: 0 28px;
+}
+
+.sh__topnav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.sh__topnav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sh__topnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #6b7280;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sh__topnav-link svg { color: #9ca3af; }
+
+.sh__topnav-link:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.sh__topnav-link:hover svg { color: #4b5563; }
+
+.sh__topnav-link.is-active {
+  background: rgba(42, 157, 143, 0.12);
+  color: #1e7a6e;
+  font-weight: 700;
+}
+
+.sh__topnav-link.is-active svg { color: #1e7a6e; }
+
+.sh__topnav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.sh--topnav .sh__content {
+  max-width: 1440px;
+  padding: 34px 28px 64px;
+}
+
+.sh--topnav .job-hub,
+.sh--topnav .profile-build {
+  margin-top: 0;
+}
+
+@media (max-width: 860px) {
+  .sh__topnav-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding: 10px 16px;
+    gap: 10px 12px;
+  }
+
+  .sh__topnav-brand {
+    min-width: 0;
+  }
+
+  .sh__topnav-right {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    min-width: 0;
+  }
+
+  .sh__topnav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    flex: none;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 1px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .sh__topnav-links::-webkit-scrollbar { display: none; }
+
+  .sh__topnav-link {
+    flex: none;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+  }
+
+  .sh--topnav .sh__content { padding: 22px 16px 42px; }
+
+  .sh--topnav .sh__topbar-user {
+    max-width: min(58vw, 280px);
+  }
+
+  .sh--topnav .sh__topbar-user-trigger {
+    max-width: 100%;
+  }
+
+  .sh--topnav .sh__topbar-meta {
+    display: flex;
+    min-width: 0;
+  }
+
+  .sh--topnav .sh__topbar-meta strong,
+  .sh--topnav .sh__topbar-meta small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sh--topnav .sh__user-menu {
+    right: 0;
+    width: min(240px, calc(100vw - 24px));
+    min-width: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .sh__topnav-bar { padding: 10px 12px 9px; }
+  .sh__topnav-right { gap: 8px; }
+  .sh__topnav-brand .sh__badge { display: none; }
+  .sh--topnav .sh__topbar-user { max-width: 62vw; }
+  .sh--topnav .sh__topbar-user-trigger { padding: 4px 5px; gap: 7px; }
+  .sh--topnav .sh__topbar-meta strong {
+    max-width: 150px;
+    font-size: 0.72rem;
+  }
+  .sh--topnav .sh__topbar-meta small { display: none; }
+  .sh__topbar-chevron { display: none; }
 }

@@ -154,9 +154,12 @@ export default function PortalShell({
     label: user?.label || session.user?.label || 'Access verified',
   }
 
+  const isCandidate = role === 'candidate'
+
   return (
-    <div className={`sh sh--${role}`}>
-      {/* ── Sidebar ── */}
+    <div className={`sh sh--${role}${isCandidate ? ' sh--topnav' : ''}`}>
+      {/* ── Sidebar (clinic only) ── */}
+      {!isCandidate && (
       <aside className={`sh__sidebar${menuOpen ? ' is-open' : ''}`} aria-label={`${roleTag} navigation`}>
 
         {/* Brand */}
@@ -223,52 +226,115 @@ export default function PortalShell({
           </div>
         </div>
       </aside>
+      )}
 
-      {/* Scrim */}
-      {menuOpen && (
+      {/* Scrim (clinic drawer only) */}
+      {!isCandidate && menuOpen && (
         <button type="button" className="sh__scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
       )}
 
       {/* ── Body ── */}
       <div className="sh__body">
         {/* Topbar */}
-        <header className="sh__topbar">
-          <button
-            type="button"
-            className="sh__menu-btn"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="sh-nav"
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <Icon name={menuOpen ? 'close' : 'menu'} size={18} />
-          </button>
+        {isCandidate ? (
+          <header className="sh__topnav">
+            <div className="sh__topnav-bar">
+              <Link to="/" className="sh__topnav-brand" aria-label="AURUM HR home">
+                <Logo size="sm" tone="dark" />
+                <span className="sh__badge sh__badge--teal">{roleTag}</span>
+              </Link>
 
-          <nav className="sh__crumbs" aria-label="Breadcrumb">
-            <span>AURUM HR</span>
-            <span className="sh__crumb-sep">/</span>
-            <strong>{sectionTitle}</strong>
-          </nav>
+              <nav className="sh__topnav-links" aria-label={`${roleTag} navigation`}>
+                <button
+                  type="button"
+                  className={`sh__topnav-link${activeSection === defaultSection ? ' is-active' : ''}`}
+                  onClick={() => setActiveSection(defaultSection)}
+                >
+                  <Icon name="badge" size={15} />
+                  <span>Profile setup</span>
+                </button>
 
-          <div className="sh__topbar-right">
-            <div className="sh__topbar-user" onClick={() => setUserMenuOpen((v) => !v)}>
-              <span className="sh__topbar-av" style={avStyle}>{initials}</span>
-              <div className="sh__topbar-meta">
-                <strong>{name}</strong>
-                <small>{roleTag}</small>
-              </div>
-              {userMenuOpen && (
-                <div className="sh__user-menu">
-                  <div className="sh__user-meta">
-                    <strong>{name}</strong>
-                    <small>{email}</small>
-                  </div>
-                  <button type="button" onClick={requestSignOut}>Sign out</button>
+                {workspace.cards.map((item) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    className={`sh__topnav-link${activeSection === item.title ? ' is-active' : ''}`}
+                    onClick={() => setActiveSection(item.title)}
+                  >
+                    <Icon name={item.icon} size={15} />
+                    <span>{item.title}</span>
+                  </button>
+                ))}
+              </nav>
+
+              <div className="sh__topnav-right">
+                <div className="sh__topbar-user">
+                  <button
+                    type="button"
+                    className="sh__topbar-user-trigger"
+                    aria-expanded={userMenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setUserMenuOpen((v) => !v)}
+                  >
+                    <span className="sh__topbar-av" style={avStyle}>{initials}</span>
+                    <span className="sh__topbar-meta">
+                      <strong>{displayName}</strong>
+                      <small>{displaySub}</small>
+                    </span>
+                    <span className="sh__topbar-chevron" aria-hidden="true">⌄</span>
+                  </button>
+                  {userMenuOpen && (
+                    <div className="sh__user-menu" role="menu" onClick={(e) => e.stopPropagation()}>
+                      <div className="sh__user-meta">
+                        <strong>{name}</strong>
+                        <small>{email}</small>
+                      </div>
+                      <button type="button" role="menuitem" onClick={requestSignOut}>Sign out</button>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        ) : (
+          <header className="sh__topbar">
+            <button
+              type="button"
+              className="sh__menu-btn"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="sh-nav"
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <Icon name={menuOpen ? 'close' : 'menu'} size={18} />
+            </button>
+
+            <nav className="sh__crumbs" aria-label="Breadcrumb">
+              <span>AURUM HR</span>
+              <span className="sh__crumb-sep">/</span>
+              <strong>{sectionTitle}</strong>
+            </nav>
+
+            <div className="sh__topbar-right">
+              <div className="sh__topbar-user" onClick={() => setUserMenuOpen((v) => !v)}>
+                <span className="sh__topbar-av" style={avStyle}>{initials}</span>
+                <div className="sh__topbar-meta">
+                  <strong>{name}</strong>
+                  <small>{roleTag}</small>
+                </div>
+                {userMenuOpen && (
+                  <div className="sh__user-menu">
+                    <div className="sh__user-meta">
+                      <strong>{name}</strong>
+                      <small>{email}</small>
+                    </div>
+                    <button type="button" onClick={requestSignOut}>Sign out</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </header>
+        )}
 
         {/* Main content */}
         <main className="sh__content">
