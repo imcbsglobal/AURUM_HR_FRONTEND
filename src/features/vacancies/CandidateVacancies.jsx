@@ -8,6 +8,7 @@ export default function CandidateVacancies({ profile, embedded = false }) {
   const [vacancies, setVacancies] = useState([])
   const [titleQuery, setTitleQuery] = useState('')
   const [placeQuery, setPlaceQuery] = useState('')
+  const [specialtyFilter, setSpecialtyFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
@@ -62,12 +63,37 @@ export default function CandidateVacancies({ profile, embedded = false }) {
 
   const titleTerm = titleQuery.trim().toLowerCase()
   const placeTerm = placeQuery.trim().toLowerCase()
+  const specialtyOptions = useMemo(() => [...new Set(vacancies.map((item) => item.specialty).filter(Boolean))].sort(), [vacancies])
+
+  const clearFilters = () => {
+    setTitleQuery('')
+    setPlaceQuery('')
+    setSpecialtyFilter('')
+  }
 
   const visible = ranked.filter((item) => {
     if (titleTerm && !`${item.title} ${item.specialty}`.toLowerCase().includes(titleTerm)) return false
     if (placeTerm && !`${item.city} ${item.clinic}`.toLowerCase().includes(placeTerm)) return false
+    if (specialtyFilter && item.specialty !== specialtyFilter) return false
     return true
   })
+
+  const filtersActive = Boolean(titleQuery || placeQuery || specialtyFilter)
+
+  const filterControls = (
+    <div className="job-filter-row" aria-label="Filter job openings">
+      <label className="job-filter-select">
+        <span>Specialty</span>
+        <select value={specialtyFilter} onChange={(event) => setSpecialtyFilter(event.target.value)}>
+          <option value="">All specialties</option>
+          {specialtyOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+        </select>
+      </label>
+      {filtersActive && (
+        <button type="button" className="job-filter-clear" onClick={clearFilters}>Clear filters</button>
+      )}
+    </div>
+  )
 
   return (
     <section className={embedded ? 'vacancy-panel--jobs' : 'vacancy-panel vacancy-panel--jobs'}>
@@ -102,7 +128,7 @@ export default function CandidateVacancies({ profile, embedded = false }) {
         </div>
       )}
       {embedded && (
-        <div className="job-search" style={{ marginBottom: 14 }}>
+        <div className="job-search job-search--embedded">
           <label className="ops-search">
             <Icon name="search" size={15} />
             <input
@@ -123,6 +149,8 @@ export default function CandidateVacancies({ profile, embedded = false }) {
           </label>
         </div>
       )}
+
+      {filterControls}
 
       {error && <p className="auth__error" role="alert">{error}</p>}
 

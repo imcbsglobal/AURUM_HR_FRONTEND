@@ -549,6 +549,10 @@
   min-width: 240px;
 }
 
+.job-search--embedded {
+  margin-bottom: 12px;
+}
+
 .job-search .ops-search {
   flex: 1 1 160px;
   min-width: 140px;
@@ -587,6 +591,69 @@
 .job-filters button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.job-filter-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid rgba(28, 45, 40, 0.1);
+  border-radius: 14px;
+  background: rgba(248, 250, 248, 0.78);
+}
+
+.job-filter-select {
+  display: grid;
+  gap: 5px;
+  min-width: 190px;
+  flex: 0 1 260px;
+}
+
+.job-filter-select span {
+  color: var(--muted, #61706b);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.job-filter-select select {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 30px 8px 11px;
+  border: 1px solid rgba(28, 45, 40, 0.14);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink, #1d2b27);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.job-filter-select select:focus {
+  outline: 2px solid rgba(11, 107, 83, 0.18);
+  outline-offset: 1px;
+  border-color: var(--brand, #0b6b53);
+}
+
+.job-filter-clear {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid rgba(168, 66, 51, 0.22);
+  border-radius: 9px;
+  background: #fff8f6;
+  color: #a84233;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.job-filter-clear:hover {
+  background: #fff0ec;
+  border-color: rgba(168, 66, 51, 0.4);
 }
 
 .job-toolbar .job-filters {
@@ -1021,9 +1088,7 @@
     padding: 14px 20px;
   }
   .job-hub__hero {
-    flex-direction: column;
-    padding-bottom: 14px;
-    gap: 10px;
+    display: none;
   }
   .job-hub__hero-aside {
     order: -1;
@@ -1037,6 +1102,36 @@
     justify-content: center;
   }
   .job-search { flex-basis: 100%; min-width: 0; }
+  .job-search--embedded { margin-bottom: 10px; }
+  .job-filter-row {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+  }
+  .job-filter-select {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+  .job-filter-select span {
+    flex: 0 0 auto;
+    font-size: 0.62rem;
+  }
+  .job-filter-select select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 34px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .job-filter-clear {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 6px 9px;
+  }
   .vacancy-filter-bar { align-items: stretch; }
   .vacancy-filter-bar .ops-search { flex-basis: 100%; min-width: 0; }
   .vacancy-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

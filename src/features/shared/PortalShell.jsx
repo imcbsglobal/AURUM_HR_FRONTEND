@@ -239,10 +239,10 @@ export default function PortalShell({
         {isCandidate ? (
           <header className="sh__topnav">
             <div className="sh__topnav-bar">
-              <Link to="/" className="sh__topnav-brand" aria-label="AURUM HR home">
+              <span className="sh__topnav-brand" aria-label="AURUM HR">
                 <Logo size="sm" tone="dark" />
                 <span className="sh__badge sh__badge--teal">{roleTag}</span>
-              </Link>
+              </span>
 
               <nav className="sh__topnav-links" aria-label={`${roleTag} navigation`}>
                 <button

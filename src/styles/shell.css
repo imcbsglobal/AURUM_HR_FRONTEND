@@ -3153,8 +3153,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     height: auto;
-    padding: 10px 16px;
-    gap: 10px 12px;
+    padding: 7px 16px 6px;
+    gap: 6px 10px;
   }
 
   .sh__topnav-brand {
@@ -3184,11 +3184,11 @@
 
   .sh__topnav-link {
     flex: none;
-    padding: 7px 12px;
+    padding: 6px 11px;
     font-size: 0.8rem;
   }
 
-  .sh--topnav .sh__content { padding: 22px 16px 42px; }
+  .sh--topnav .sh__content { padding: 14px 16px 36px; }
 
   .sh--topnav .sh__topbar-user {
     max-width: min(58vw, 280px);
@@ -3218,7 +3218,7 @@
 }
 
 @media (max-width: 520px) {
-  .sh__topnav-bar { padding: 10px 12px 9px; }
+  .sh__topnav-bar { padding: 6px 12px 5px; gap: 5px 8px; }
   .sh__topnav-right { gap: 8px; }
   .sh__topnav-brand .sh__badge { display: none; }
   .sh--topnav .sh__topbar-user { max-width: 62vw; }
@@ -3229,4 +3229,5 @@
   }
   .sh--topnav .sh__topbar-meta small { display: none; }
   .sh__topbar-chevron { display: none; }
+  .sh--topnav .sh__content { padding: 12px 12px 30px; }
 }
