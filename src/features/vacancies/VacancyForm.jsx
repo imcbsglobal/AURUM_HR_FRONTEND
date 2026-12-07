@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import { EMPTY_VACANCY, VACANCY_OPTIONS } from './config'
 
@@ -8,8 +8,132 @@ const TEMPLATES = [
   { label: 'What we offer', text: 'What we offer\n- ' },
 ]
 
+const DESCRIPTION_TEMPLATE = 'Responsibilities\n- \n\nRequirements\n- \n\nWhat we offer\n- '
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+const dateKey = (date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+const parseDateKey = (value) => {
+  if (!value) return null
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+const monthLabel = (date) => date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+
+function ExpiryDatePicker({ value, onChange }) {
+  const today = new Date()
+  const selected = parseDateKey(value)
+  const [open, setOpen] = useState(false)
+  const [viewDate, setViewDate] = useState(() => selected || today)
+  const pickerRef = useRef(null)
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      if (!pickerRef.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('mousedown', closeOnOutsideClick)
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick)
+  }, [])
+
+  const firstDay = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1)
+  const daysInMonth = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate()
+  const cells = Array.from({ length: Math.ceil((firstDay.getDay() + daysInMonth) / 7) * 7 }, (_, index) => {
+    const dayNumber = index - firstDay.getDay() + 1
+    return dayNumber > 0 && dayNumber <= daysInMonth
+      ? new Date(viewDate.getFullYear(), viewDate.getMonth(), dayNumber)
+      : null
+  })
+  const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1)
+  const previousMonth = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1)
+  const canGoBack = previousMonth >= currentMonth
+
+  return (
+    <div className="date-picker" ref={pickerRef}>
+      <button
+        type="button"
+        className={`date-picker__trigger ${value ? 'has-value' : ''}`}
+        onClick={() => setOpen((current) => !current)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+      >
+        <span className="date-picker__icon"><Icon name="calendar" size={17} /></span>
+        <span>
+          <strong>{selected ? selected.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Choose an expiry date'}</strong>
+          <small>{selected ? 'Listing closes after this date' : 'Select the last day candidates can apply'}</small>
+        </span>
+        <span className="date-picker__chevron">⌄</span>
+      </button>
+
+      {open && (
+        <div className="date-picker__popover" role="dialog" aria-label="Choose expiry date">
+          <div className="date-picker__header">
+            <div>
+              <span>EXPIRY DATE</span>
+              <strong>{monthLabel(viewDate)}</strong>
+            </div>
+            <div className="date-picker__month-actions">
+              <button type="button" onClick={() => canGoBack && setViewDate(previousMonth)} disabled={!canGoBack} aria-label="Previous month">‹</button>
+              <button type="button" onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))} aria-label="Next month">›</button>
+            </div>
+          </div>
+          <div className="date-picker__weekdays">
+            {WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
+          </div>
+          <div className="date-picker__days">
+            {cells.map((day, index) => {
+              if (!day) return <span className="date-picker__empty" key={`empty-${index}`} />
+              const key = dateKey(day)
+              const isPast = key < dateKey(today)
+              const isSelected = key === value
+              const isToday = key === dateKey(today)
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  className={`${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}`}
+                  disabled={isPast}
+                  onClick={() => {
+                    onChange(key)
+                    setOpen(false)
+                  }}
+                >
+                  {day.getDate()}
+                </button>
+              )
+            })}
+          </div>
+          <div className="date-picker__footer">
+            <span>Pick a date to close this listing</span>
+            <button type="button" onClick={() => { onChange(dateKey(today)); setViewDate(today); setOpen(false) }}>Today</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function VacancyForm({ initial, onSubmit, onCancel, busy = false, error = '', compact = false }) {
-  const [values, setValues] = useState({ ...EMPTY_VACANCY, ...(initial || {}) })
+  const [values, setValues] = useState({
+    ...EMPTY_VACANCY,
+    ...(initial || {}),
+    description: initial?.description ?? DESCRIPTION_TEMPLATE,
+  })
+  const [specialtyOther, setSpecialtyOther] = useState(
+    Boolean(initial?.specialty && (initial.specialty === 'Other' || !VACANCY_OPTIONS.SPECIALTIES.includes(initial.specialty)))
+  )
+  const [customSpecialty, setCustomSpecialty] = useState(
+    initial?.specialty && initial.specialty !== 'Other' && !VACANCY_OPTIONS.SPECIALTIES.includes(initial.specialty) ? initial.specialty : ''
+  )
+  const salaryOptions = initial?.salary && !VACANCY_OPTIONS.SALARY_RANGES.includes(initial.salary)
+    ? [initial.salary, ...VACANCY_OPTIONS.SALARY_RANGES]
+    : VACANCY_OPTIONS.SALARY_RANGES
 
   const update = (event) => {
     const { name, value } = event.target
@@ -26,6 +150,25 @@ export default function VacancyForm({ initial, onSubmit, onCancel, busy = false,
         ? `${current.description.trimEnd()}\n\n${text}`
         : text,
     }))
+  }
+
+  const handleDescriptionKeyDown = (event) => {
+    if (event.key !== 'Enter') return
+    const textarea = event.currentTarget
+    const lineStart = textarea.value.lastIndexOf('\n', textarea.selectionStart - 1) + 1
+    const currentLine = textarea.value.slice(lineStart, textarea.selectionStart)
+    if (!currentLine.trimStart().startsWith('-')) return
+
+    event.preventDefault()
+    const before = textarea.value.slice(0, textarea.selectionStart)
+    const after = textarea.value.slice(textarea.selectionEnd)
+    const nextValue = `${before}\n- ${after}`
+    setValues((current) => ({ ...current, description: nextValue }))
+    requestAnimationFrame(() => {
+      const cursor = before.length + 3
+      textarea.selectionStart = cursor
+      textarea.selectionEnd = cursor
+    })
   }
 
   const submit = (event) => {
@@ -54,11 +197,43 @@ export default function VacancyForm({ initial, onSubmit, onCancel, busy = false,
           <label className="field">
             <span className="field__label">Specialty</span>
             <span className="field__control">
-              <select name="specialty" value={values.specialty} onChange={update} required>
+              <select
+                name="specialty"
+                value={specialtyOther ? '__other__' : values.specialty}
+                onChange={(event) => {
+                  const next = event.target.value
+                  const isOther = next === '__other__'
+                  setSpecialtyOther(isOther)
+                  if (!isOther) {
+                    setCustomSpecialty('')
+                    setValues((current) => ({ ...current, specialty: next }))
+                  } else {
+                    setValues((current) => ({ ...current, specialty: customSpecialty }))
+                  }
+                }}
+                required
+              >
                 <option value="" disabled>Choose a specialty</option>
-                {VACANCY_OPTIONS.SPECIALTIES.map((item) => <option key={item} value={item}>{item}</option>)}
+                {VACANCY_OPTIONS.SPECIALTIES.filter((item) => item !== 'Other').map((item) => <option key={item} value={item}>{item}</option>)}
+                <option value="__other__">Other</option>
               </select>
             </span>
+            {specialtyOther && (
+              <span className="field__control field__control--custom-specialty">
+                <input
+                  name="custom_specialty"
+                  value={customSpecialty}
+                  onChange={(event) => {
+                    const next = event.target.value
+                    setCustomSpecialty(next)
+                    setValues((current) => ({ ...current, specialty: next }))
+                  }}
+                  placeholder="Type the specialty"
+                  autoFocus
+                  required
+                />
+              </span>
+            )}
           </label>
 
           <label className="field">
@@ -105,7 +280,10 @@ export default function VacancyForm({ initial, onSubmit, onCancel, busy = false,
           <label className="field">
             <span className="field__label">Salary range</span>
             <span className="field__control">
-              <input name="salary" value={values.salary} onChange={update} placeholder="e.g. ₹6–9 LPA" />
+              <select name="salary" value={values.salary} onChange={update}>
+                <option value="">Choose a salary range</option>
+                {salaryOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
             </span>
           </label>
         </div>
@@ -130,6 +308,9 @@ export default function VacancyForm({ initial, onSubmit, onCancel, busy = false,
                   + {item.label}
                 </button>
               ))}
+              <button type="button" className="vacancy-editor__clear" onClick={() => setValues((current) => ({ ...current, description: '' }))}>
+                Clear
+              </button>
             </div>
           </div>
           <textarea
@@ -138,6 +319,7 @@ export default function VacancyForm({ initial, onSubmit, onCancel, busy = false,
             rows="7"
             value={values.description}
             onChange={update}
+            onKeyDown={handleDescriptionKeyDown}
             placeholder={'About the role\n- What you will do day to day\n- Who you will work with\n\nRequirements\n- Qualification and experience'}
           />
           <div className="vacancy-editor__foot">
@@ -155,6 +337,11 @@ export default function VacancyForm({ initial, onSubmit, onCancel, busy = false,
             <p>Choose when this role should appear to candidates.</p>
           </div>
         </div>
+        <label className="field vacancy-expiry-field">
+          <span className="field__label">Expiry date</span>
+          <ExpiryDatePicker value={values.expiry_date || ''} onChange={(expiry_date) => setValues((current) => ({ ...current, expiry_date }))} />
+          <small className="vacancy-expiry-help">The listing will automatically close after this date.</small>
+        </label>
         <div className="vacancy-status-picker" role="group" aria-label="Vacancy status">
           {VACANCY_OPTIONS.VACANCY_STATUSES.map((item) => (
             <button

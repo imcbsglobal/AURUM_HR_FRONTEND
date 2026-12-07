@@ -3,14 +3,13 @@ import Icon from '../../components/ui/Icon'
 import PortalShell from '../shared/PortalShell'
 import CandidateProfile from './CandidateProfile'
 import CandidateVacancies from '../vacancies/CandidateVacancies'
-import CandidateApplications from '../applications/CandidateApplications'
 import CandidateInterviews from '../applications/CandidateInterviews'
 
 const WORKSPACE = {
   heading: 'Candidate workspace',
   lede: 'Your profile, credentials and applications will live here. Clinics only see what you consent to share.',
   cards: [
-    { icon: 'briefcase', title: 'Job openings', note: 'Browse roles, track applications, view interviews' },
+    { icon: 'bookmark', title: 'Saved jobs', note: 'Review the jobs you bookmarked for later.' },
   ],
 }
 
@@ -52,13 +51,13 @@ function JobOpeningsHub({ profile }) {
         <button
           type="button"
           role="tab"
-          id="job-hub-tab-applications"
-          aria-selected={tab === 'applications'}
-          aria-controls="job-hub-panel-applications"
-          className={`job-hub__tab${tab === 'applications' ? ' is-active' : ''}`}
-          onClick={() => setTab('applications')}
+          id="job-hub-tab-saved"
+          aria-selected={tab === 'saved'}
+          aria-controls="job-hub-panel-saved"
+          className={`job-hub__tab${tab === 'saved' ? ' is-active' : ''}`}
+          onClick={() => setTab('saved')}
         >
-          My applications
+          Saved jobs
         </button>
         <button
           type="button"
@@ -83,12 +82,12 @@ function JobOpeningsHub({ profile }) {
           {tab === 'jobs' && <CandidateVacancies profile={profile} embedded />}
         </div>
         <div
-          id="job-hub-panel-applications"
+          id="job-hub-panel-saved"
           role="tabpanel"
-          aria-labelledby="job-hub-tab-applications"
-          hidden={tab !== 'applications'}
+          aria-labelledby="job-hub-tab-saved"
+          hidden={tab !== 'saved'}
         >
-          {tab === 'applications' && <CandidateApplications embedded />}
+          {tab === 'saved' && <CandidateVacancies profile={profile} embedded savedOnly />}
         </div>
         <div
           id="job-hub-panel-interviews"
@@ -128,8 +127,8 @@ export default function CandidatePortal() {
           {activeSection === 'profile' && (
             <CandidateProfile token={session.token} name={name} onProfileChange={setCandidateProfile} />
           )}
-          {activeSection === 'Job openings' && <JobOpeningsHub profile={candidateProfile} />}
-          {WORKSPACE.cards.some((c) => c.title === activeSection && c.title !== 'Job openings') && (
+          {activeSection === 'Saved jobs' && <JobOpeningsHub profile={candidateProfile} />}
+          {WORKSPACE.cards.some((c) => c.title === activeSection && c.title !== 'Saved jobs') && (
             <div className="psh-placeholder">
               <span className="psh-placeholder__icon">
                 <Icon name={WORKSPACE.cards.find((c) => c.title === activeSection).icon} size={22} />

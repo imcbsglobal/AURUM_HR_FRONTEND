@@ -26,6 +26,7 @@ import './styles/table-pagination.css'
 import './styles/toast.css'
 import './styles/landing-chat.css'
 import './styles/clinic-details-polish.css'
+import './styles/brand-theme.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

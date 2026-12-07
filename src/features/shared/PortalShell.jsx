@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import Icon from '../../components/ui/Icon'
 import Logo from '../../components/ui/Logo'
@@ -26,10 +26,13 @@ export default function PortalShell({
       ...workspace.cards.map((c) => c.title),
       ...(role === 'clinic' ? ['clinic'] : []),
     ]
-    return allowed.includes(saved) ? saved : defaultSection
+    return role === 'candidate'
+      ? (workspace.cards[0]?.title || defaultSection)
+      : (allowed.includes(saved) ? saved : defaultSection)
   })
 
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const userMenuRef = useRef(null)
   const [menuOpen, setMenuOpen]           = useState(false)
   const [confirmOpen, setConfirmOpen]     = useState(false)
 
@@ -72,6 +75,15 @@ export default function PortalShell({
       window.removeEventListener('keydown', onKey)
     }
   }, [menuOpen])
+
+  useEffect(() => {
+    if (!userMenuOpen) return undefined
+    const closeOnOutsideClick = (event) => {
+      if (!userMenuRef.current?.contains(event.target)) setUserMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick)
+  }, [userMenuOpen])
 
   /* ── Load candidate profile ── */
   useEffect(() => {
@@ -241,7 +253,6 @@ export default function PortalShell({
             <div className="sh__topnav-bar">
               <span className="sh__topnav-brand" aria-label="AURUM HR">
                 <Logo size="sm" tone="dark" />
-                <span className="sh__badge sh__badge--teal">{roleTag}</span>
               </span>
 
               <nav className="sh__topnav-links" aria-label={`${roleTag} navigation`}>
@@ -268,7 +279,7 @@ export default function PortalShell({
               </nav>
 
               <div className="sh__topnav-right">
-                <div className="sh__topbar-user">
+                <div ref={userMenuRef} className="sh__topbar-user">
                   <button
                     type="button"
                     className="sh__topbar-user-trigger"
@@ -276,6 +287,7 @@ export default function PortalShell({
                     aria-haspopup="menu"
                     onClick={() => setUserMenuOpen((v) => !v)}
                   >
+                    <Icon name="user" size={18} />
                     <span className="sh__topbar-av" style={avStyle}>{initials}</span>
                     <span className="sh__topbar-meta">
                       <strong>{displayName}</strong>
@@ -289,6 +301,12 @@ export default function PortalShell({
                         <strong>{name}</strong>
                         <small>{email}</small>
                       </div>
+                      <button className="sh__user-menu-link" type="button" role="menuitem" onClick={() => { setActiveSection(defaultSection); setUserMenuOpen(false) }}>
+                        <Icon name="badge" size={15} /> Profile setup
+                      </button>
+                      <button className="sh__user-menu-link" type="button" role="menuitem" onClick={() => { setActiveSection('Saved jobs'); setUserMenuOpen(false) }}>
+                        <Icon name="bookmark" size={15} /> Saved jobs
+                      </button>
                       <button type="button" role="menuitem" onClick={requestSignOut}>Sign out</button>
                     </div>
                   )}
@@ -316,7 +334,7 @@ export default function PortalShell({
             </nav>
 
             <div className="sh__topbar-right">
-              <div className="sh__topbar-user" onClick={() => setUserMenuOpen((v) => !v)}>
+              <div ref={userMenuRef} className="sh__topbar-user" onClick={() => setUserMenuOpen((v) => !v)}>
                 <span className="sh__topbar-av" style={avStyle}>{initials}</span>
                 <div className="sh__topbar-meta">
                   <strong>{name}</strong>

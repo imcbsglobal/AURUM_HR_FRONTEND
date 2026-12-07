@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { applicationsApi } from '../../api'
 import { useToast } from '../../components/ui/Toast.jsx'
@@ -13,6 +13,9 @@ export default function PublicApply() {
   const [vacancies, setVacancies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [titleQuery, setTitleQuery] = useState('')
+  const [placeQuery, setPlaceQuery] = useState('')
+  const [specialtyFilter, setSpecialtyFilter] = useState('')
 
   const [selectedVacancy, setSelectedVacancy] = useState(null)
   const [applying, setApplying] = useState(false)
@@ -169,6 +172,22 @@ export default function PublicApply() {
     setApplyStep('confirm')
   }
 
+  const specialtyOptions = useMemo(
+    () => [...new Set(vacancies.map((item) => item.specialty).filter(Boolean))].sort(),
+    [vacancies]
+  )
+
+  const visibleVacancies = useMemo(() => {
+    const title = titleQuery.trim().toLowerCase()
+    const place = placeQuery.trim().toLowerCase()
+    return vacancies.filter((vacancy) => {
+      if (title && !`${vacancy.title} ${vacancy.specialty}`.toLowerCase().includes(title)) return false
+      if (place && !`${vacancy.city} ${vacancy.clinic}`.toLowerCase().includes(place)) return false
+      if (specialtyFilter && vacancy.specialty !== specialtyFilter) return false
+      return true
+    })
+  }, [vacancies, titleQuery, placeQuery, specialtyFilter])
+
   if (loading) {
     return (
       <div className="public-apply-loading">
@@ -202,22 +221,14 @@ export default function PublicApply() {
       </header>
 
       <main className="public-apply__main">
-        {/* Clinic info */}
-        <section className="public-apply__clinic">
-          <div className="public-apply__clinic-info">
-            <div className="public-apply__clinic-avatar">
-              <span>{clinic?.name?.charAt(0) || 'C'}</span>
-            </div>
-            <div>
-              <h1>{clinic?.name || 'Clinic'}</h1>
-              <p className="public-apply__clinic-meta">
-                {clinic?.city && <span>{clinic.city}</span>}
-                {clinic?.contact_name && <span>• {clinic.contact_name}</span>}
-                {clinic?.phone && <span>• {clinic.phone}</span>}
-              </p>
-            </div>
+        <header className="public-apply__job-hero">
+          <div>
+            <p className="public-apply__job-eyebrow"><span /> Careers</p>
+            <h1>Job openings</h1>
+            <p>Browse roles and apply directly to {clinic?.name || 'this clinic'}.</p>
           </div>
-        </section>
+          <span className="public-apply__job-hero-icon" aria-hidden="true"><Icon name="briefcase" size={22} /></span>
+        </header>
 
         {/* Vacancies list or Application form */}
         {selectedVacancy ? (
@@ -396,11 +407,23 @@ export default function PublicApply() {
           /* Vacancies List */
           <section className="public-apply__vacancies">
             <header className="public-apply__vacancies-header">
-              <h2>Open positions</h2>
-              <p>{vacancies.length} {vacancies.length === 1 ? 'vacancy' : 'vacancies'} available</p>
+              <div>
+                <h2>Browse jobs</h2>
+                <p>{vacancies.length} {vacancies.length === 1 ? 'vacancy' : 'vacancies'} available</p>
+              </div>
+              <div className="public-apply__job-tabs" aria-label="Application options">
+                <span className="is-active">Browse jobs</span>
+                <span>Apply directly</span>
+              </div>
             </header>
 
-            {vacancies.length === 0 ? (
+            <div className="public-apply__filters">
+              <label><Icon name="search" size={15} /><input value={titleQuery} onChange={(event) => setTitleQuery(event.target.value)} placeholder="Job title or specialty" /></label>
+              <label><Icon name="search" size={15} /><input value={placeQuery} onChange={(event) => setPlaceQuery(event.target.value)} placeholder="Place or clinic" /></label>
+              <label className="public-apply__specialty"><span>Specialty</span><select value={specialtyFilter} onChange={(event) => setSpecialtyFilter(event.target.value)}><option value="">All specialties</option>{specialtyOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
+            </div>
+
+            {visibleVacancies.length === 0 ? (
               <div className="public-apply__empty">
                 <Icon name="briefcase" size={32} />
                 <strong>No open positions</strong>
@@ -408,7 +431,7 @@ export default function PublicApply() {
               </div>
             ) : (
               <div className="public-apply__vacancies-grid">
-                {vacancies.map((vacancy) => (
+                {visibleVacancies.map((vacancy) => (
                   <article key={vacancy.id} className="public-apply__vacancy-card">
                     <div className="public-apply__vacancy-icon">
                       <Icon name="briefcase" size={20} />

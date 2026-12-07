@@ -174,18 +174,6 @@ export default function ClinicVacancies() {
 
   return (
     <section className="vacancy-panel">
-      <div className="vacancy-panel__head">
-        <div>
-          <span className="eyebrow"><span className="dot" /> Your listings</span>
-          <h2>Vacancies</h2>
-          <p>Create a role, choose when it goes live, and keep every listing in one place.</p>
-        </div>
-        <button type="button" className="btn btn--brand btn--sm" onClick={openCreate}>
-          <Icon name="plus" size={16} />
-          Create vacancy
-        </button>
-      </div>
-
       {formOpen && (
         <div className="vacancy-drawer-backdrop" onMouseDown={closeForm}>
           <aside
@@ -226,7 +214,11 @@ export default function ClinicVacancies() {
                 <h3>QR Code for Direct Applications</h3>
                 <p>Candidates scan to apply instantly — no account needed.</p>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div className="vacancy-qr__header-actions">
+                <button type="button" className="btn btn--brand btn--sm" onClick={openCreate}>
+                  <Icon name="plus" size={16} />
+                  Create job
+                </button>
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
@@ -377,27 +369,6 @@ export default function ClinicVacancies() {
       )}
 
       {!formOpen && error && <p className="auth__error" role="alert">{error}</p>}
-
-      {!loading && vacancies.length > 0 && (
-        <div className="vacancy-summary">
-          <div className="vacancy-summary__item">
-            <strong>{vacancies.length}</strong>
-            <span>Total roles</span>
-          </div>
-          <div className="vacancy-summary__item">
-            <strong>{publishedCount}</strong>
-            <span>Published</span>
-          </div>
-          <div className="vacancy-summary__item">
-            <strong>{draftCount}</strong>
-            <span>Drafts</span>
-          </div>
-          <div className="vacancy-summary__item vacancy-summary__item--hint">
-            <Icon name="briefcase" size={20} />
-            <span>Keep your listings live and up to date.</span>
-          </div>
-        </div>
-      )}
 
       {!loading && vacancies.length > 0 && (
         <div className="vacancy-filter-bar">

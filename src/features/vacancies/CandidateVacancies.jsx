@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Icon from '../../components/ui/Icon'
-import { vacanciesApi } from '../../api'
+import { profileApi, vacanciesApi } from '../../api'
 import { readSession } from '../../lib/session'
 import ApplyButton from '../applications/ApplyButton'
 
-export default function CandidateVacancies({ profile, embedded = false }) {
+export default function CandidateVacancies({ profile, embedded = false, savedOnly = false }) {
   const [vacancies, setVacancies] = useState([])
   const [titleQuery, setTitleQuery] = useState('')
   const [placeQuery, setPlaceQuery] = useState('')
@@ -12,6 +12,7 @@ export default function CandidateVacancies({ profile, embedded = false }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
+  const [savedIds, setSavedIds] = useState(() => new Set())
 
   const refresh = useCallback(async () => {
     const session = readSession()
@@ -23,14 +24,26 @@ export default function CandidateVacancies({ profile, embedded = false }) {
     setLoading(true)
     setError('')
     try {
-      setVacancies(await vacanciesApi.listPublished(session.token))
+      let loaded
+      if (savedOnly) {
+        loaded = await profileApi.listSavedJobs(session.token)
+      } else {
+        const [published, saved] = await Promise.all([
+          vacanciesApi.listPublished(session.token),
+          profileApi.listSavedJobs(session.token),
+        ])
+        loaded = published
+        setSavedIds(new Set(saved.map((item) => item.id)))
+      }
+      setVacancies(loaded)
+      if (savedOnly) setSavedIds(new Set(loaded.map((item) => item.id)))
     } catch (requestError) {
       setError(requestError.message || 'Could not load job openings.')
       setVacancies([])
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [savedOnly])
 
     useEffect(() => {
     refresh()
@@ -79,6 +92,34 @@ export default function CandidateVacancies({ profile, embedded = false }) {
   })
 
   const filtersActive = Boolean(titleQuery || placeQuery || specialtyFilter)
+
+  const toggleSaved = async (id) => {
+    const session = readSession()
+    if (!session?.token) return
+    const isSaved = savedIds.has(id)
+    setSavedIds((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+    try {
+      if (isSaved) {
+        await profileApi.removeSavedJob(session.token, id)
+        if (savedOnly) setVacancies((current) => current.filter((item) => item.id !== id))
+      } else {
+        await profileApi.saveJob(session.token, id)
+      }
+    } catch (requestError) {
+      setSavedIds((current) => {
+        const next = new Set(current)
+        if (next.has(id)) next.delete(id)
+        else next.add(id)
+        return next
+      })
+      setError(requestError.message || 'Could not update saved jobs.')
+    }
+  }
 
   const filterControls = (
     <div className="job-filter-row" aria-label="Filter job openings">
@@ -165,19 +206,41 @@ export default function CandidateVacancies({ profile, embedded = false }) {
       ) : (
         <div className="job-list">
           {visible.map((item) => (
-            <button type="button" className="job-card" key={item.id} onClick={() => setSelected(item)}>
-              <span className="job-card__icon"><Icon name="briefcase" size={19} /></span>
+            <article
+              className="job-card"
+              key={item.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => setSelected(item)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  setSelected(item)
+                }
+              }}
+            >
               <span className="job-card__body">
+                <span className="job-card__apply">Easily apply</span>
                 <strong>{item.title}</strong>
-                <span>{item.clinic} · {item.city}</span>
+                <span className="job-card__company">{item.clinic}</span>
+                <span className="job-card__location">{item.city}</span>
                 <span className="job-card__meta">
-                  <span>{item.specialty}</span>
-                  <span>{item.employment_type}</span>
-                  <span>{item.experience_years}+ yrs</span>
+                  {item.salary && <span className="job-card__chip job-card__chip--salary"><Icon name="check" size={14} />{item.salary}</span>}
+                  {item.employment_type && <span className="job-card__chip"><Icon name="check" size={14} />{item.employment_type}</span>}
                 </span>
               </span>
-              <Icon name="arrow" size={17} className="job-card__chevron" />
-            </button>
+              <span className="job-card__actions">
+                <button
+                  type="button"
+                  className={`job-card__action${savedIds.has(item.id) ? ' is-active' : ''}`}
+                  aria-label={savedIds.has(item.id) ? 'Remove saved job' : 'Save job'}
+                  aria-pressed={savedIds.has(item.id)}
+                  onClick={(event) => { event.stopPropagation(); toggleSaved(item.id) }}
+                >
+                  <Icon name="bookmark" size={25} />
+                </button>
+              </span>
+            </article>
           ))}
         </div>
       )}

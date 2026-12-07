@@ -510,10 +510,10 @@
 .profile-build.cp {
   margin: 18px 0 28px;
   padding: 22px;
-  border: 1px solid rgba(14, 159, 138, 0.14);
+  border: none;
   border-radius: 24px;
   background: linear-gradient(145deg, #ffffff 0%, #fbfffd 62%, #f4fbf8 100%);
-  box-shadow: 0 18px 45px -30px rgba(16, 24, 39, 0.34), 0 0 0 1px rgba(255,255,255,0.75) inset;
+  box-shadow: 0 18px 45px -30px rgba(16, 24, 39, 0.34);
 }
 
 .cp-head {

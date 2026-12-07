@@ -83,7 +83,7 @@
 
 .ops__link.is-active {
   color: #fff;
-  background: linear-gradient(90deg, rgba(122, 90, 248, 0.32), rgba(47, 124, 246, 0.16));
+  background: linear-gradient(90deg, rgba(122, 90, 248, 0.38), rgba(168, 85, 247, 0.16));
   box-shadow: inset 2px 0 0 #a855f7;
 }
 

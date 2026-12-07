@@ -50,6 +50,7 @@ const PATHS = {
   info: 'M12 16v-4M12 8h.01',
   upload: 'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12',
   edit: 'M13.5 6.5l4 4M4 20l3.5-.8L19.8 6.9a2.1 2.1 0 00-3-3L4.5 16.2 4 20z',
+  bookmark: 'M6 4.5A1.5 1.5 0 017.5 3h9A1.5 1.5 0 0118 4.5V21l-6-3.5L6 21V4.5z',
 }
 
 export default function Icon({ name, size = 18, strokeWidth = 1.7, className = '', ...rest }) {

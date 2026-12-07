@@ -23,4 +23,12 @@ export const profileApi = {
 
   saveCandidate: (token, payload) =>
     request('/api/profile/candidate/', { method: 'PUT', body: payload, token }),
+
+  listSavedJobs: (token) =>
+    request('/api/profile/candidate/saved-jobs/', { token }).then((data) => data.vacancies || []),
+  saveJob: (token, vacancyId) => request('/api/profile/candidate/saved-jobs/', {
+    method: 'POST', body: { vacancy_id: vacancyId }, token,
+  }),
+  removeSavedJob: (token, vacancyId) =>
+    request(`/api/profile/candidate/saved-jobs/${vacancyId}/`, { method: 'DELETE', token }),
 }

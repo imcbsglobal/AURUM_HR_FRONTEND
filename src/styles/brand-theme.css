@@ -1,0 +1,1056 @@
+/* Shared AURUM violet-blue theme for every application surface. */
+:root {
+  --paper: #f8f7ff;
+  --paper-2: #f1edff;
+  --paper-3: #e8e0fb;
+  --card: #ffffff;
+  --ink: #211531;
+  --ink-2: #493960;
+  --ink-3: #75698a;
+  --line: rgba(82, 54, 110, 0.12);
+  --line-strong: rgba(82, 54, 110, 0.22);
+  --violet: #7a5af8;
+  --sky: #5b9bef;
+  --brand: linear-gradient(110deg, #6d3fc1 0%, #7a5af8 52%, #5b9bef 100%);
+  --brand-soft: linear-gradient(135deg, rgba(122, 90, 248, 0.14), rgba(91, 155, 239, 0.1));
+  --shadow-sm: 0 4px 18px rgba(61, 38, 88, 0.08);
+  --shadow-md: 0 18px 45px rgba(61, 38, 88, 0.12);
+}
+
+body {
+  background: #f7f8ff;
+  color: var(--ink);
+}
+
+/* Shared authenticated page canvas and navigation. */
+.sh__body,
+.ops__body,
+.ops {
+  background:
+    radial-gradient(circle at 96% 0%, rgba(221, 208, 255, 0.48), transparent 30%),
+    #f7f8ff;
+}
+
+.sh__sidebar,
+.ops__sidebar {
+  background: linear-gradient(180deg, #2b1b45 0%, #18162b 100%);
+  border-color: rgba(196, 181, 253, 0.16);
+}
+
+.sh__nav-link.is-active,
+.ops__link.is-active {
+  background: linear-gradient(90deg, rgba(122, 90, 248, 0.34), rgba(91, 155, 239, 0.16));
+  color: #f5f3ff;
+  box-shadow: inset 3px 0 0 #a855f7;
+}
+
+.sh__nav-link.is-active svg,
+.ops__link.is-active svg {
+  color: #c4b5fd;
+}
+
+.sh__nav-link:hover,
+.ops__link:hover {
+  background: rgba(122, 90, 248, 0.16);
+}
+
+.sh__topbar,
+.sh__topnav {
+  border-color: #e4dcf0;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* Shared buttons and form focus treatment. */
+.btn--brand,
+.auth__submit,
+.ops2-brief__btn--accent {
+  border-color: transparent;
+  background: var(--brand);
+  box-shadow: 0 8px 22px rgba(122, 90, 248, 0.22);
+}
+
+.btn--brand:hover:not(:disabled),
+.auth__submit:hover:not(:disabled),
+.ops2-brief__btn--accent:hover {
+  box-shadow: 0 10px 26px rgba(91, 155, 239, 0.28);
+}
+
+/* Keep authentication screens on the same brand system. */
+.auth__brand {
+  background: linear-gradient(145deg, #2b1b45 0%, #5d3ca2 62%, #7a5af8 100%);
+}
+
+.auth__panel,
+.auth-modal__card {
+  background: linear-gradient(145deg, #ffffff 0%, #faf8ff 100%);
+}
+
+.auth__kicker {
+  color: #6d3fc1;
+}
+
+.auth__form h2,
+.auth-modal__card h2 {
+  color: #3e185b;
+}
+
+/* Clinic vacancy sharing card follows the same violet-blue language. */
+.vacancy-qr-card {
+  border-color: #e3d9ee;
+  box-shadow: var(--shadow-sm);
+}
+
+.vacancy-qr__header {
+  border-bottom-color: #e8e0f4;
+  background: linear-gradient(110deg, rgba(122, 90, 248, 0.12), rgba(91, 155, 239, 0.1));
+}
+
+.vacancy-qr__info .eyebrow {
+  color: #6d3fc1;
+}
+
+.vacancy-qr__info .eyebrow .dot {
+  background: #7a5af8;
+}
+
+.vacancy-qr__info h3 {
+  color: #3e185b;
+}
+
+.vacancy-qr-card {
+  border-radius: 24px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.vacancy-qr__header {
+  position: relative;
+  min-height: 126px;
+  padding: 28px 30px;
+  background:
+    radial-gradient(circle at 92% 18%, rgba(91, 155, 239, 0.2), transparent 24%),
+    linear-gradient(120deg, #f3edff 0%, #f8f5ff 55%, #eef6ff 100%);
+}
+
+.vacancy-qr__info {
+  min-width: 240px;
+  max-width: 560px;
+}
+
+.vacancy-qr__info .eyebrow {
+  padding: 6px 10px;
+  border: 1px solid rgba(122, 90, 248, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.vacancy-qr__info h3 {
+  font-size: 1.3rem;
+  letter-spacing: -0.035em;
+}
+
+.vacancy-qr__info p {
+  color: #6d6380;
+  line-height: 1.5;
+}
+
+.vacancy-qr__header-actions {
+  padding: 8px;
+  border: 1px solid rgba(122, 90, 248, 0.14);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow: 0 8px 24px rgba(78, 55, 128, 0.1);
+  backdrop-filter: blur(12px);
+}
+
+.vacancy-qr__header-actions .btn {
+  min-height: 40px;
+  border-radius: 12px;
+}
+
+.vacancy-qr__header-actions .btn--ghost {
+  border-color: rgba(109, 63, 193, 0.2);
+  color: #54318e;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.vacancy-qr__header-actions .btn--ghost:hover:not(:disabled) {
+  border-color: rgba(122, 90, 248, 0.46);
+  background: #ffffff;
+}
+
+.qr-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: #4f4266;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.qr-toggle input {
+  accent-color: #7a5af8;
+}
+
+.qr-toggle__slider {
+  display: none;
+}
+
+.qr-toggle__label {
+  color: #5e4a83;
+}
+
+.vacancy-qr__content {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaff 100%);
+}
+
+@media (max-width: 760px) {
+  .vacancy-qr__header {
+    padding: 22px 18px;
+  }
+
+  .vacancy-qr__header-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .vacancy-qr__header-actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* Consistent heading colour across clinic, candidate, and vacancies pages. */
+.sh__content h1,
+.sh__content h2,
+.sh__content h3,
+.ops__content h1,
+.ops__content h2,
+.ops__content h3,
+.vacancy-panel h2,
+.vacancy-panel h3,
+.job-hub__title,
+.psh-clinic__title,
+.psh-card__title,
+.psh-placeholder h2 {
+  color: #3e185b;
+}
+
+.psh-welcome__title,
+.job-hub__title,
+.vacancy-panel__head h2,
+.psh-clinic__title {
+  background: linear-gradient(105deg, #3e185b 0%, #6d3fc1 58%, #426fbd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sh__content .grad-text {
+  background: linear-gradient(105deg, #6d3fc1 0%, #7a5af8 55%, #5b9bef 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.vacancy-form__section-head h4,
+.vacancy-form__section-head p,
+.vacancy-editor__title {
+  color: #5b3a8f;
+}
+
+/* Clinic menu overrides keep the higher-specificity clinic rules on-brand. */
+.sh--clinic .sh__sidebar {
+  background: #132d3b;
+  border-right-color: #244454;
+}
+
+.sh--clinic .sh__nav-label {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.sh--clinic .sh__nav-link {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.sh--clinic .sh__nav-link svg {
+  color: #8ca5af;
+}
+
+.sh--clinic .sh__nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.sh--clinic .sh__nav-link:hover svg {
+  color: #ffffff;
+}
+
+.sh--clinic .sh__nav-link.is-active {
+  background: #eaf8f5;
+  color: #127d83;
+  box-shadow: inset 3px 0 0 #16a085;
+}
+
+.sh--clinic .sh__nav-link.is-active svg {
+  color: #16a085;
+}
+
+.sh--clinic .sh__foot-dot {
+  background: #16a085;
+  box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.18);
+}
+
+.sh--clinic .sh__topbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: #dce7ed;
+}
+
+.sh--clinic .sh__menu-btn {
+  border-color: #dce7ed;
+  color: #127d83;
+}
+
+.sh--clinic .sh__topbar-user-trigger:hover,
+.sh--clinic .sh__topbar-user-trigger[aria-expanded="true"] {
+  background: #f7faf9;
+  border-color: #e1eeeb;
+}
+
+.sh--clinic .sh__topbar-av {
+  background: #16a085 !important;
+}
+
+.sh--clinic .sh__user-menu {
+  border-color: #e3d9ee;
+  box-shadow: 0 18px 45px rgba(61, 38, 88, 0.16);
+}
+
+.sh--clinic .sh__user-menu .sh__user-menu-link {
+  border-color: #e2d9f2;
+  background: #f7f4ff;
+  color: #5e3a9b;
+}
+
+.sh--clinic .sh__user-menu .sh__user-menu-link:hover {
+  border-color: #cbbcf0;
+  background: #eee8ff;
+  color: #452078;
+}
+
+.sh--clinic .sh__user-menu button:not(.sh__user-menu-link) {
+  border-color: #7a5af8;
+  background: var(--brand);
+}
+
+.sh--clinic .sh__user-menu button:not(.sh__user-menu-link):hover {
+  border-color: #6d3fc1;
+  background: linear-gradient(110deg, #5e32a8, #6d3fc1);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.field__control:focus-within {
+  border-color: rgba(122, 90, 248, 0.62) !important;
+  box-shadow: 0 0 0 3px rgba(122, 90, 248, 0.13) !important;
+}
+
+/* Common white pages/cards inherit the same rounded branded surface. */
+.vacancy-panel,
+.app-panel,
+.enhanced-panel,
+.ops2-card,
+.clinic-details,
+.auth-modal__card {
+  border-color: #e3d9ee;
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.vacancy-panel__head h2,
+.app-toolbar__heading h2,
+.ops2-card__header h2,
+.enhanced-title {
+  color: #3e185b;
+}
+
+.eyebrow,
+.app-toolbar__heading .eyebrow {
+  color: #6d3fc1;
+}
+
+.eyebrow .dot,
+.app-toolbar__heading .dot {
+  background: #7a5af8;
+  box-shadow: 0 0 0 4px rgba(122, 90, 248, 0.14);
+}
+
+@media (max-width: 760px) {
+  .vacancy-panel,
+  .app-panel,
+  .enhanced-panel,
+  .ops2-card,
+  .auth-modal__card {
+    border-radius: 16px;
+  }
+}
+
+/* Restore the original palette everywhere except the candidate job-view page. */
+body:not(:has(.job-hub)) {
+  --paper: #fdf9f4;
+  --paper-2: #f7f0e6;
+  --paper-3: #efe5d6;
+  --card: #ffffff;
+  --ink: #1a1208;
+  --ink-2: #42352a;
+  --ink-3: #7a6a5a;
+  --line: rgba(53, 39, 28, 0.12);
+  --line-strong: rgba(53, 39, 28, 0.22);
+  --brand: linear-gradient(100deg, #f9b000 0%, #e8872a 55%, #d45b55 100%);
+  --brand-soft: linear-gradient(140deg, rgba(249, 176, 0, 0.16), rgba(212, 91, 85, 0.1));
+  --shadow-sm: 0 4px 18px rgba(72, 43, 23, 0.08);
+  --shadow-md: 0 18px 45px rgba(72, 43, 23, 0.12);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body:not(:has(.job-hub)) .sh__body,
+body:not(:has(.job-hub)) .ops__body,
+body:not(:has(.job-hub)) .ops {
+  background: var(--paper);
+}
+
+body:not(:has(.job-hub)) .sh__sidebar,
+body:not(:has(.job-hub)) .ops__sidebar {
+  background: #0d1117;
+  border-color: rgba(255, 255, 255, 0.055);
+}
+
+body:not(:has(.job-hub)) .sh__brand {
+  padding: 22px 20px 18px;
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+body:not(:has(.job-hub)) .sh__nav {
+  padding: 18px 14px;
+}
+
+body:not(:has(.job-hub)) .sh__nav-group {
+  margin-bottom: 20px;
+}
+
+body:not(:has(.job-hub)) .sh__nav-label {
+  margin: 0 6px 8px;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+body:not(:has(.job-hub)) .sh__nav-link {
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+body:not(:has(.job-hub)) .sh__nav-link svg {
+  color: #98a2b3;
+}
+
+body:not(:has(.job-hub)) .sh__nav-link.is-active,
+body:not(:has(.job-hub)) .ops__link.is-active {
+  background: rgba(240, 169, 59, 0.16);
+  color: #f0a93b;
+  box-shadow: inset 3px 0 0 #f0a93b;
+}
+
+body:not(:has(.job-hub)) .sh__nav-link.is-active svg,
+body:not(:has(.job-hub)) .ops__link.is-active svg {
+  color: #f0a93b;
+}
+
+body:not(:has(.job-hub)) .sh__nav-link:hover,
+body:not(:has(.job-hub)) .ops__link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+body:not(:has(.job-hub)) .sh__nav-link:hover svg {
+  color: #ffffff;
+}
+
+body:not(:has(.job-hub)) .sh__topbar,
+body:not(:has(.job-hub)) .sh__topnav {
+  border-color: #dce7ed;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+body:not(:has(.job-hub)) .sh__foot {
+  padding: 14px 16px;
+  border-top-color: rgba(255, 255, 255, 0.055);
+}
+
+body:not(:has(.job-hub)) .sh__foot-dot {
+  background: #35c9a7;
+  box-shadow: 0 0 0 3px rgba(53, 201, 167, 0.2);
+}
+
+body:not(:has(.job-hub)) .btn--brand,
+body:not(:has(.job-hub)) .auth__submit,
+body:not(:has(.job-hub)) .ops2-brief__btn--accent {
+  border-color: transparent;
+  background: var(--brand);
+  box-shadow: 0 8px 22px rgba(232, 135, 42, 0.22);
+}
+
+body:not(:has(.job-hub)) .auth__brand {
+  position: relative;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(circle at 18% 10%, rgba(249, 176, 0, 0.26), transparent 32%),
+    linear-gradient(135deg, #3b210c 0%, #21130e 45%, #100d0d 100%);
+  background-size: 46px 46px, 46px 46px, auto, auto;
+}
+
+body:not(:has(.job-hub)) .auth__aurora {
+  background:
+    radial-gradient(closest-side at 20% 28%, rgba(249, 176, 0, 0.45), transparent 72%),
+    radial-gradient(closest-side at 66% 34%, rgba(232, 135, 42, 0.28), transparent 74%),
+    radial-gradient(closest-side at 86% 64%, rgba(212, 91, 85, 0.25), transparent 72%);
+  opacity: 0.78;
+}
+
+body:not(:has(.job-hub)) .auth {
+  grid-template-columns: minmax(480px, 1.05fr) minmax(440px, 0.95fr);
+  background: #ffffff;
+}
+
+body:not(:has(.job-hub)) .auth__brand-body h1 {
+  color: #fff;
+}
+
+body:not(:has(.job-hub)) .auth__brand-body .eyebrow {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+body:not(:has(.job-hub)) .auth__brand-body .eyebrow .dot {
+  background: #2a9d8f;
+}
+
+body:not(:has(.job-hub)) .auth__panel {
+  background: #ffffff;
+}
+
+body:not(:has(.job-hub)) .auth__back {
+  color: #7a6a5a;
+}
+
+body:not(:has(.job-hub)) .auth__back:hover {
+  color: #1a1208;
+}
+
+body:not(:has(.job-hub)) .auth__form {
+  max-width: 410px;
+}
+
+body:not(:has(.job-hub)) .auth__kicker {
+  color: #7a6a5a;
+}
+
+body:not(:has(.job-hub)) .auth__form h2 {
+  color: #100d0d;
+  font-size: clamp(2rem, 3vw, 2.45rem);
+}
+
+body:not(:has(.job-hub)) .auth__sub {
+  color: #7a6a5a;
+}
+
+body:not(:has(.job-hub)) .tabs {
+  border-color: #eadfd3;
+  background: #f7f0e6;
+}
+
+body:not(:has(.job-hub)) .tabs__btn.is-active {
+  color: #1a1208;
+  box-shadow: 0 3px 12px rgba(72, 43, 23, 0.1);
+}
+
+body:not(:has(.job-hub)) .oauth__btn,
+body:not(:has(.job-hub)) .field__control {
+  border-color: #eadfd3;
+  background: #fffdfa;
+}
+
+body:not(:has(.job-hub)) .oauth__btn:hover,
+body:not(:has(.job-hub)) .field__control:focus-within {
+  border-color: #e8872a;
+}
+
+body:not(:has(.job-hub)) .btn.btn--brand.auth__submit {
+  background: linear-gradient(100deg, #f9b000 0%, #e8872a 56%, #d95d4d 100%) !important;
+  box-shadow: 0 12px 25px rgba(232, 135, 42, 0.24);
+}
+
+@media (max-width: 900px) {
+  body:not(:has(.job-hub)) .auth {
+    grid-template-columns: 1fr;
+  }
+}
+}
+
+body:not(:has(.job-hub)) .auth__panel,
+body:not(:has(.job-hub)) .auth-modal__card {
+  background: #fffdfa;
+  border-color: #eadfd3;
+}
+
+body:not(:has(.job-hub)) .auth__kicker,
+body:not(:has(.job-hub)) .auth__form h2,
+body:not(:has(.job-hub)) .auth-modal__card h2 {
+  color: #d27820;
+}
+
+body:not(:has(.job-hub)) .sh--topnav .sh__content {
+  background: var(--paper);
+}
+
+body:not(:has(.job-hub)) .sh--topnav .profile-build.cp {
+  border-color: #e6ddd4;
+  background: #fffdfa;
+  box-shadow: 0 14px 35px rgba(80, 49, 28, 0.08);
+}
+
+body:not(:has(.job-hub)) .sh--topnav .cp-step.is-active {
+  border-color: rgba(232, 135, 42, 0.4);
+  background: rgba(232, 135, 42, 0.09);
+  color: #d27820;
+}
+
+body:not(:has(.job-hub)) .sh--topnav .cp-step.is-active .cp-step__n,
+body:not(:has(.job-hub)) .sh--topnav .cp-step.is-done .cp-step__n {
+  background: #e8872a;
+}
+
+body:not(:has(.job-hub)) .sh--topnav .cp-card,
+body:not(:has(.job-hub)) .sh--topnav .cp-block {
+  border-color: #eadfd3;
+  background: #fffdfa;
+}
+
+body:not(:has(.job-hub)) .sh--clinic .vacancy-qr-card {
+  border-color: #f1c98d;
+}
+
+body:not(:has(.job-hub)) .sh--clinic .vacancy-qr__header {
+  border-bottom-color: #f5dfbf;
+  background: linear-gradient(90deg, #fff3e2 0%, #fff8e1 100%);
+}
+
+body:not(:has(.job-hub)) .sh--clinic .vacancy-qr__info .eyebrow {
+  color: #e8872a;
+}
+
+body:not(:has(.job-hub)) .sh--clinic .vacancy-qr__info .eyebrow .dot {
+  background: #e8872a;
+}
+
+body:not(:has(.job-hub)) .sh--clinic .vacancy-qr__info h3 {
+  color: #1a1208;
+}
+
+body:not(:has(.job-hub)) .sh--clinic .vacancy-qr__header-actions {
+  border-color: rgba(232, 135, 42, 0.18);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+body:not(:has(.job-hub)) .sh--clinic .vacancy-qr__header-actions .btn--ghost {
+  border-color: #f1c98d;
+  color: #d27820;
+  background: #fffaf3;
+}
+
+/* Public QR application page uses the candidate job-view visual language. */
+.public-apply {
+  min-height: 100vh;
+  color: #211531;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(219, 201, 255, 0.72), transparent 34%),
+    radial-gradient(circle at 0% 100%, rgba(205, 224, 255, 0.48), transparent 32%),
+    #f8f7ff;
+}
+
+.public-apply__header {
+  border-bottom-color: rgba(122, 90, 248, 0.12);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+.public-apply__tag {
+  border-color: rgba(122, 90, 248, 0.18);
+  background: rgba(122, 90, 248, 0.1);
+  color: #6d3fc1;
+}
+
+.public-apply__main {
+  width: min(1200px, calc(100% - 40px));
+  padding-top: 28px;
+}
+
+.public-apply__job-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 174px;
+  margin-bottom: 22px;
+  padding: 30px 34px;
+  border: 1px solid #dfd0fa;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #eee6ff 0%, #f7efff 54%, #fff0e3 100%);
+}
+
+.public-apply__job-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #d27820;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.public-apply__job-eyebrow span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e8872a;
+}
+
+.public-apply__job-hero h1 {
+  margin: 0;
+  color: #3e185b;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+}
+
+.public-apply__job-hero p:last-child {
+  margin: 8px 0 0;
+  color: #6d5a86;
+  font-size: 0.95rem;
+}
+
+.public-apply__job-hero-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #6d3fc1, #7a5af8);
+  box-shadow: 0 12px 24px rgba(122, 90, 248, 0.24);
+}
+
+.public-apply__clinic,
+.public-apply__vacancies,
+.public-apply__form-card {
+  border-color: #e3d9ee;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 45px rgba(61, 38, 88, 0.1);
+}
+
+.public-apply__clinic {
+  background: linear-gradient(120deg, #f3edff 0%, #faf8ff 62%, #eef6ff 100%);
+}
+
+.public-apply__clinic-avatar,
+.public-apply__vacancy-icon {
+  color: #fff;
+  background: linear-gradient(135deg, #6d3fc1, #7a5af8 58%, #5b9bef);
+  box-shadow: 0 10px 24px rgba(122, 90, 248, 0.22);
+}
+
+.public-apply__clinic-info h1,
+.public-apply__vacancies-header h2,
+.public-apply__vacancy-card h3,
+.public-apply__form-header h2 {
+  color: #211531;
+}
+
+.public-apply__vacancies-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom-color: #ebe5f5;
+}
+
+.public-apply__vacancies-header h2 {
+  letter-spacing: -0.035em;
+}
+
+.public-apply__job-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #e5dced;
+  border-radius: 999px;
+  background: #f8f4ff;
+}
+
+.public-apply__job-tabs span {
+  padding: 9px 13px;
+  border-radius: 999px;
+  color: #75698a;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.public-apply__job-tabs .is-active {
+  color: #fff;
+  background: linear-gradient(135deg, #6d3fc1, #7a5af8);
+}
+
+.public-apply__filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+
+.public-apply__filters > label:not(.public-apply__specialty) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #e5dced;
+  border-radius: 12px;
+  background: #fff;
+  color: #7a6a8d;
+}
+
+.public-apply__filters input,
+.public-apply__filters select {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #493960;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.public-apply__specialty {
+  display: grid;
+  gap: 7px;
+  grid-column: 1 / -1;
+  max-width: 310px;
+  padding: 12px 14px;
+  border: 1px solid #e5dced;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.public-apply__specialty span {
+  color: #75698a;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.public-apply__vacancies-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 24px;
+}
+
+.public-apply__vacancy-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto auto;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 0;
+  padding: 18px 20px;
+  border-color: #e5dced;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(61, 38, 88, 0.06);
+}
+
+.public-apply__vacancy-icon {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+}
+
+.public-apply__vacancy-card h3 {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+
+.public-apply__vacancy-meta {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.public-apply__vacancy-exp,
+.public-apply__vacancy-salary {
+  grid-column: 2;
+}
+
+.public-apply__vacancy-exp { grid-row: 3; }
+.public-apply__vacancy-salary { grid-row: 4; }
+
+.public-apply__vacancy-desc {
+  grid-column: 2;
+  grid-row: 5;
+  margin-bottom: 0;
+}
+
+.public-apply__apply-btn {
+  grid-column: 3;
+  grid-row: 1 / span 5;
+  min-width: 150px;
+}
+
+.public-apply__vacancy-card:hover {
+  border-color: #8b5ad8;
+  box-shadow: 0 12px 28px rgba(122, 90, 248, 0.14);
+  transform: translateY(-3px);
+}
+
+.public-apply__vacancy-meta,
+.public-apply__vacancy-exp,
+.public-apply__vacancy-salary,
+.public-apply__vacancy-desc {
+  color: #75698a;
+}
+
+.public-apply__vacancy-salary {
+  color: #5e3a9b;
+  background: #f1eaff;
+  border-color: #dfd0fa;
+}
+
+.public-apply__apply-btn,
+.public-apply__upload-btn {
+  min-height: 44px;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #f9b000 0%, #e8872a 56%, #d95d4d 100%);
+  box-shadow: 0 8px 18px rgba(232, 135, 42, 0.22);
+}
+
+.public-apply__form-section {
+  background: transparent;
+}
+
+.public-apply__form-header {
+  border-bottom-color: #ebe5f5;
+}
+
+.public-apply__back {
+  color: #6d3fc1;
+}
+
+.public-apply__steps {
+  border-bottom-color: #ebe5f5;
+}
+
+.public-apply__step.is-active {
+  color: #6d3fc1;
+}
+
+.public-apply__step.is-active span,
+.public-apply__step.is-done span {
+  border-color: #7a5af8;
+  background: #7a5af8;
+}
+
+.public-apply__cv-screen,
+.public-apply__confirm-card {
+  border-color: #e5dced;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f8f4ff, #ffffff);
+}
+
+.public-apply__cv-icon,
+.public-apply__confirm-icon {
+  color: #6d3fc1;
+  background: #eee7ff;
+}
+
+.public-apply__cv-summary {
+  border: 1px solid #e5dced;
+  background: #f8f4ff;
+  color: #5e4a83;
+}
+
+.public-apply__footer {
+  border-top-color: #e3d9ee;
+  color: #75698a;
+}
+
+@media (max-width: 760px) {
+  .public-apply__main {
+    width: min(100% - 24px, 620px);
+    padding-top: 16px;
+  }
+
+  .public-apply__clinic,
+  .public-apply__vacancies,
+  .public-apply__form-card {
+    border-radius: 18px;
+  }
+
+  .public-apply__job-hero {
+    min-height: 150px;
+    padding: 24px 20px;
+  }
+
+  .public-apply__job-hero-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .public-apply__vacancies-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .public-apply__filters {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .public-apply__specialty {
+    max-width: none;
+  }
+
+  .public-apply__vacancies-grid {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .public-apply__vacancy-card {
+    min-height: 0;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto auto;
+    padding: 16px;
+  }
+
+  .public-apply__vacancy-icon { grid-row: 1 / span 4; }
+  .public-apply__apply-btn { grid-column: 2; grid-row: 6; min-width: 0; margin-top: 8px; }
+}
