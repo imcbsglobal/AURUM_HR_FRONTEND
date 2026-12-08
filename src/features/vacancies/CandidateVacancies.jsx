@@ -293,7 +293,7 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
               </div>
 
               <div className="job-detail__actions">
-                <ApplyButton vacancyId={selected.id} />
+                <ApplyButton vacancyId={selected.id} vacancyTitle={selected.title} />
                 <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSelected(null)}>
                   Back to jobs
                 </button>

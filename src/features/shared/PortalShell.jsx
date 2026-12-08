@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import Icon from '../../components/ui/Icon'
 import Logo from '../../components/ui/Logo'
-import { authApi, profileApi } from '../../api'
+import { applicationsApi, authApi, profileApi } from '../../api'
 import { clearSession, readSession, readUiState, saveUiState } from '../../lib/session'
 
 export default function PortalShell({
@@ -17,6 +17,9 @@ export default function PortalShell({
 
   const [user, setUser]                       = useState(session?.user || null)
   const [candidateProfile, setCandidateProfile] = useState(null)
+  const clinicReadApplicationsKey = `clinic:${session?.user?.username || session?.user?.id || 'guest'}:read-applications`
+  const [clinicReadApplicationIds, setClinicReadApplicationIds] = useState(() => readUiState()[clinicReadApplicationsKey] || [])
+  const [clinicApplications, setClinicApplications] = useState([])
 
   const sectionKey = `${role}:${session?.user?.username || session?.user?.id || 'guest'}:section`
   const [activeSection, setActiveSection] = useState(() => {
@@ -95,6 +98,33 @@ export default function PortalShell({
     return () => { active = false }
   }, [role, session?.token])
 
+  /* Load shared clinic applications so the Applicants menu can show unread work. */
+  useEffect(() => {
+    if (role !== 'clinic' || !session?.token) return undefined
+    let active = true
+    const loadApplications = async () => {
+      try {
+        const rows = await applicationsApi.listClinic(session.token)
+        if (active) setClinicApplications(rows)
+      } catch {
+        if (active) setClinicApplications([])
+      }
+    }
+    loadApplications()
+    const timer = window.setInterval(loadApplications, 30000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [role, session?.token])
+
+  useEffect(() => {
+    if (role !== 'clinic' || activeSection !== 'Applicants' || !clinicApplications.length) return
+    const readIds = clinicApplications.map((application) => application.id)
+    setClinicReadApplicationIds(readIds)
+    saveUiState({ [clinicReadApplicationsKey]: readIds })
+  }, [role, activeSection, clinicApplications, clinicReadApplicationsKey])
+
   useEffect(() => {
     const documentsReady = role !== 'clinic' || Number(user?.profile?.documents_count || 0) > 0
     if (role === 'clinic' && user?.profile && !documentsReady && activeSection !== defaultSection && activeSection !== 'clinic') {
@@ -116,6 +146,9 @@ export default function PortalShell({
   const roleTag      = role === 'clinic' ? 'Clinic' : 'Candidate'
   const clinicProfile = user?.profile || {}
   const clinicDocumentsReady = role !== 'clinic' || Number(clinicProfile.documents_count || 0) > 0
+  const clinicUnreadApplicationCount = role === 'clinic'
+    ? clinicApplications.filter((application) => !clinicReadApplicationIds.includes(application.id)).length
+    : 0
   const initials     = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()
 
   const displayName = role === 'clinic'
@@ -167,6 +200,7 @@ export default function PortalShell({
   }
 
   const isCandidate = role === 'candidate'
+  const profileSection = isCandidate ? 'profile' : defaultSection
 
   return (
     <div className={`sh sh--${role}${isCandidate ? ' sh--topnav' : ''}`}>
@@ -213,6 +247,14 @@ export default function PortalShell({
               >
                 <Icon name={item.icon} size={15} />
                 <span>{item.title}{role === 'clinic' && !clinicDocumentsReady ? ' · document required' : ''}</span>
+                {role === 'clinic' && item.title === 'Applicants' && clinicUnreadApplicationCount > 0 && (
+                  <span className="sh__nav-notification" aria-label={`${clinicUnreadApplicationCount} unread applications`}>
+                    <Icon name="message-square" size={13} />
+                    <span className="sh__nav-badge">
+                      {clinicUnreadApplicationCount > 99 ? '99+' : clinicUnreadApplicationCount}
+                    </span>
+                  </span>
+                )}
               </button>
             ))}
 
@@ -258,8 +300,8 @@ export default function PortalShell({
               <nav className="sh__topnav-links" aria-label={`${roleTag} navigation`}>
                 <button
                   type="button"
-                  className={`sh__topnav-link${activeSection === defaultSection ? ' is-active' : ''}`}
-                  onClick={() => setActiveSection(defaultSection)}
+                  className={`sh__topnav-link${activeSection === profileSection ? ' is-active' : ''}`}
+                  onClick={() => setActiveSection(profileSection)}
                 >
                   <Icon name="badge" size={15} />
                   <span>Profile setup</span>
@@ -301,12 +343,14 @@ export default function PortalShell({
                         <strong>{name}</strong>
                         <small>{email}</small>
                       </div>
-                      <button className="sh__user-menu-link" type="button" role="menuitem" onClick={() => { setActiveSection(defaultSection); setUserMenuOpen(false) }}>
+                      <button className="sh__user-menu-link" type="button" role="menuitem" onClick={() => { setActiveSection(profileSection); setUserMenuOpen(false) }}>
                         <Icon name="badge" size={15} /> Profile setup
                       </button>
-                      <button className="sh__user-menu-link" type="button" role="menuitem" onClick={() => { setActiveSection('Saved jobs'); setUserMenuOpen(false) }}>
-                        <Icon name="bookmark" size={15} /> Saved jobs
-                      </button>
+                      {isCandidate && (
+                        <button className="sh__user-menu-link" type="button" role="menuitem" onClick={() => { setActiveSection('Job openings'); setUserMenuOpen(false) }}>
+                          <Icon name="briefcase" size={15} /> Job openings
+                        </button>
+                      )}
                       <button type="button" role="menuitem" onClick={requestSignOut}>Sign out</button>
                     </div>
                   )}

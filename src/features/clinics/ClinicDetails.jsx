@@ -6,6 +6,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
   const isVerified = verified ?? Boolean(clinicProfile?.is_verified)
   const status = verificationStatus || clinicProfile?.verification_status || (isVerified ? 'Verified' : 'Pending')
   const statusTone = String(status).toLowerCase() === 'verified' ? 'verified' : String(status).toLowerCase() === 'rejected' ? 'rejected' : 'pending'
+  const documentsLocked = isVerified || statusTone === 'verified'
   const [editing, setEditing] = useState(onboarding)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -78,13 +79,14 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
   const updateField = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
 
   const addFiles = (event) => {
+    if (documentsLocked) return
     const selected = Array.from(event.target.files || [])
     setPendingFiles((current) => [...current, ...selected])
     event.target.value = ''
   }
 
   async function uploadPendingFiles() {
-    if (!pendingFiles.length) return
+    if (documentsLocked || !pendingFiles.length) return
     setDocumentsBusy(true)
     setError('')
     try {
@@ -103,6 +105,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
   }
 
   async function removeDocument(documentId) {
+    if (documentsLocked) return
     setDocumentsBusy(true)
     try {
       await profileApi.deleteClinicDocument(session.token, documentId)
@@ -173,18 +176,19 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
             <div className="psh-clinic__documents-head">
               <div><strong>Verification documents <em>(minimum 1 required)</em></strong><small>Add your clinic certificate or licence so AURUM can verify your profile.</small></div>
             </div>
-            <label className="psh-clinic__upload-zone">
+            {documentsLocked && <div className="psh-clinic__documents-locked"><Icon name="lock" size={17} /><span><strong>Documents locked after verification</strong><small>These documents are protected because AURUM has verified your clinic.</small></span></div>}
+            {!documentsLocked && <label className="psh-clinic__upload-zone">
               <span className="psh-clinic__upload-icon"><Icon name="file" size={19} /></span>
               <span className="psh-clinic__upload-copy"><strong>Choose verification files</strong><small>PDF, JPG or PNG · up to 10 MB per file</small></span>
               <span className="psh-clinic__upload-action">Browse files</span>
               <input type="file" accept="application/pdf,image/*" multiple onChange={addFiles} />
-            </label>
-            {pendingFiles.length > 0 && <div className="psh-clinic__pending-files">{pendingFiles.map((file, index) => <span key={`${file.name}-${index}`}><Icon name="file" size={13} /> {file.name}</span>)}</div>}
-            <button type="button" className="btn btn--ghost btn--sm" onClick={uploadPendingFiles} disabled={!pendingFiles.length || documentsBusy}>{documentsBusy ? 'Uploading…' : 'Upload selected files'}</button>
+            </label>}
+            {!documentsLocked && pendingFiles.length > 0 && <div className="psh-clinic__pending-files">{pendingFiles.map((file, index) => <span key={`${file.name}-${index}`}><Icon name="file" size={13} /> {file.name}</span>)}</div>}
+            {!documentsLocked && <button type="button" className="btn btn--ghost btn--sm" onClick={uploadPendingFiles} disabled={!pendingFiles.length || documentsBusy}>{documentsBusy ? 'Uploading…' : 'Upload selected files'}</button>}
           </div>
-          <button type="button" className="btn btn--brand btn--sm psh-clinic__upload-submit" onClick={uploadPendingFiles} disabled={!pendingFiles.length || documentsBusy}>
+          {!documentsLocked && <button type="button" className="btn btn--brand btn--sm psh-clinic__upload-submit" onClick={uploadPendingFiles} disabled={!pendingFiles.length || documentsBusy}>
             {documentsBusy ? 'Uploading...' : pendingFiles.length ? `Upload ${pendingFiles.length} selected file${pendingFiles.length === 1 ? '' : 's'}` : 'Select a file to upload'}
-          </button>
+          </button>}
         </form>
       ) : (
         <dl className="psh-clinic__grid">
@@ -200,7 +204,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
       <div className="psh-clinic__documents psh-clinic__documents--view">
         <div className="psh-clinic__documents-head">
           <div><strong>Verification documents</strong><small>Documents shared with AURUM for clinic verification.</small></div>
-          {!editing && <button type="button" className="psh-clinic__add-file" onClick={startEditing}><Icon name="file" size={14} /> Upload documents</button>}
+          {!editing && (documentsLocked ? <span className="psh-clinic__documents-badge"><Icon name="lock" size={13} /> Locked after verification</span> : <button type="button" className="psh-clinic__add-file" onClick={startEditing}><Icon name="file" size={14} /> Upload documents</button>)}
         </div>
         {documents.length ? (
           <div className="psh-clinic__document-list">
@@ -208,7 +212,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
               <div className="psh-clinic__document" key={document.id}>
                 <Icon name="file" size={17} />
                 <a href={document.url}>{document.name}</a>
-                <button type="button" onClick={() => removeDocument(document.id)} disabled={documentsBusy} aria-label={`Remove ${document.name}`}><Icon name="close" size={13} /></button>
+                {documentsLocked ? <span className="psh-clinic__document-lock" aria-label="Document locked after verification"><Icon name="lock" size={13} /></span> : <button type="button" onClick={() => removeDocument(document.id)} disabled={documentsBusy} aria-label={`Remove ${document.name}`}><Icon name="close" size={13} /></button>}
               </div>
             ))}
           </div>
@@ -217,7 +221,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
 
       <div className="psh-clinic__hint">
         <Icon name="shieldCheck" size={15} />
-        AURUM reviews these details before your vacancies go live.
+        {documentsLocked ? 'Your verification documents are locked because your clinic is verified.' : 'AURUM reviews these details before your vacancies go live.'}
       </div>
     </section>
   )

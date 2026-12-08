@@ -16,7 +16,6 @@
   --shadow-sm: 0 4px 18px rgba(61, 38, 88, 0.08);
   --shadow-md: 0 18px 45px rgba(61, 38, 88, 0.12);
 }
-
 body {
   background: #f7f8ff;
   color: var(--ink);
@@ -298,6 +297,153 @@ body {
 
 .sh--clinic .sh__nav-link.is-active svg {
   color: #16a085;
+}
+
+.sh--clinic .sh__nav-notification {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: #8fd6c8;
+}
+
+.sh--clinic .sh__nav-notification svg {
+  color: currentColor;
+}
+
+.sh--clinic .sh__nav-badge {
+  display: inline-flex;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e86b5b;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 3px 9px rgba(232, 107, 91, 0.3);
+}
+
+.sh--operations .sh__nav-notification {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: #8fd6c8;
+}
+
+.sh--operations .sh__nav-notification svg {
+  color: currentColor;
+}
+
+.sh--operations .sh__nav-badge {
+  display: inline-flex;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e86b5b;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 3px 9px rgba(232, 107, 91, 0.3);
+}
+
+/* Standard notification chip used by clinic and superuser navigation. */
+.sh--clinic .sh__nav-notification,
+.sh--operations .sh__nav-notification {
+  min-width: 34px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 7px;
+  gap: 5px;
+  border: 1px solid rgba(53, 201, 167, 0.24);
+  border-radius: 8px;
+  background: rgba(53, 201, 167, 0.13);
+  color: #79d8c1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.sh--clinic .sh__nav-notification svg,
+.sh--operations .sh__nav-notification svg {
+  width: 12px;
+  height: 12px;
+  color: currentColor;
+}
+
+.sh--clinic .sh__nav-notification .sh__nav-badge,
+.sh--operations .sh__nav-notification .sh__nav-badge {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d9fff5;
+  font-size: 10px;
+  font-weight: 850;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.sh--clinic .sh__nav-link.is-active .sh__nav-notification,
+.sh--operations .sh__nav-link.is-active .sh__nav-notification {
+  border-color: rgba(18, 125, 131, 0.2);
+  background: rgba(18, 125, 131, 0.1);
+  color: #127d83;
+}
+
+.sh--clinic .sh__nav-link.is-active .sh__nav-notification .sh__nav-badge,
+.sh--operations .sh__nav-link.is-active .sh__nav-notification .sh__nav-badge {
+  color: #127d83;
+}
+
+/* Unread notification state. */
+.sh--clinic .sh__nav-notification,
+.sh--operations .sh__nav-notification {
+  border-color: rgba(220, 38, 38, 0.28);
+  background: rgba(220, 38, 38, 0.14);
+  color: #ff9b9b;
+}
+
+.sh--clinic .sh__nav-notification .sh__nav-badge,
+.sh--operations .sh__nav-notification .sh__nav-badge {
+  color: #ffe4e4;
+}
+
+.sh--clinic .sh__nav-link.is-active .sh__nav-notification,
+.sh--operations .sh__nav-link.is-active .sh__nav-notification {
+  border-color: rgba(185, 28, 28, 0.3);
+  background: rgba(185, 28, 28, 0.12);
+  color: #b91c1c;
+}
+
+.sh--clinic .sh__nav-link.is-active .sh__nav-notification .sh__nav-badge,
+.sh--operations .sh__nav-link.is-active .sh__nav-notification .sh__nav-badge {
+  color: #991b1b;
+}
+
+/* Dark-red unread notification state. */
+.sh--clinic .sh__nav-notification,
+.sh--operations .sh__nav-notification,
+.sh--clinic .sh__nav-link.is-active .sh__nav-notification,
+.sh--operations .sh__nav-link.is-active .sh__nav-notification {
+  border-color: #8f1515;
+  background: linear-gradient(145deg, #d62828 0%, #991b1b 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(127, 17, 17, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.sh--clinic .sh__nav-notification .sh__nav-badge,
+.sh--operations .sh__nav-notification .sh__nav-badge,
+.sh--clinic .sh__nav-link.is-active .sh__nav-notification .sh__nav-badge,
+.sh--operations .sh__nav-link.is-active .sh__nav-notification .sh__nav-badge {
+  color: #ffffff;
 }
 
 .sh--clinic .sh__foot-dot {
@@ -602,7 +748,6 @@ body:not(:has(.job-hub)) .btn.btn--brand.auth__submit {
   body:not(:has(.job-hub)) .auth {
     grid-template-columns: 1fr;
   }
-}
 }
 
 body:not(:has(.job-hub)) .auth__panel,
@@ -1054,3 +1199,1152 @@ body:not(:has(.job-hub)) .sh--clinic .vacancy-qr__header-actions .btn--ghost {
   .public-apply__vacancy-icon { grid-row: 1 / span 4; }
   .public-apply__apply-btn { grid-column: 2; grid-row: 6; min-width: 0; margin-top: 8px; }
 }
+
+/* ============================================================
+   CLINIC VACANCIES — attractive minimal UI
+   Scoped to the clinic vacancies page only. Logo colour theme
+   (gold/amber: #f9b000, #e8872a, #d45b55), clean whitespace,
+   subtle borders and restrained motion.
+   ============================================================ */
+.sh--clinic .vacancy-panel {
+  --vac-brand: linear-gradient(100deg, #f9b000 0%, #e8872a 55%, #d45b55 100%);
+  --vac-brand-soft: rgba(249, 176, 0, 0.10);
+  --vac-brand-line: rgba(249, 176, 0, 0.16);
+  --vac-ink: #1a1208;
+  --vac-muted: #7a6a5a;
+  --vac-faint: #b9a98c;
+  margin-top: 0;
+  padding: 26px 28px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(16, 24, 39, 0.04);
+}
+
+.sh--clinic .vacancy-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1px;
+  background: var(--vac-brand);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.sh--clinic .vacancy-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+
+.sh--clinic .vacancy-toolbar__title h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--vac-ink);
+  background: var(--vac-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sh--clinic .vacancy-toolbar__title p {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--vac-muted);
+}
+
+.sh--clinic .vacancy-toolbar__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: #b26b1f;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.sh--clinic .vacancy-toolbar .btn--brand {
+  background: var(--vac-brand) !important;
+  box-shadow: 0 8px 20px rgba(249, 176, 0, 0.22);
+}
+
+.sh--clinic .vacancy-toolbar .btn--brand:hover:not(:disabled) {
+  box-shadow: 0 10px 24px rgba(232, 135, 42, 0.3);
+}
+
+.sh--clinic .vacancy-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(110px, 1fr)) 1.4fr;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.sh--clinic .vacancy-summary__item {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sh--clinic .vacancy-summary__item strong {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--vac-ink);
+}
+
+.sh--clinic .vacancy-summary__item span {
+  color: var(--vac-muted);
+  font-size: 0.78rem;
+}
+
+.sh--clinic .vacancy-summary__item--hint {
+  border-color: rgba(232, 135, 42, 0.3);
+  background: rgba(249, 176, 0, 0.06);
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-summary__item--hint span {
+  color: #b26b1f;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.sh--clinic .vacancy-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sh--clinic .vacancy-filter-bar .ops-search {
+  height: 38px;
+}
+
+.sh--clinic .vacancy-filter-bar .job-filters {
+  gap: 7px;
+}
+
+.sh--clinic .vacancy-filter-bar .job-filters button {
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.sh--clinic .vacancy-filter-bar .job-filters button.is-active {
+  background: var(--vac-brand);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(249, 176, 0, 0.25);
+}
+
+.sh--clinic .vacancy-table-wrap {
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.sh--clinic .vacancy-table th {
+  padding: 11px 14px;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  color: var(--vac-muted);
+  border-bottom: 1px solid var(--vac-brand-line);
+  background: rgba(249, 176, 0, 0.04);
+}
+
+.sh--clinic .vacancy-table td {
+  padding: 12px 14px;
+  font-size: 0.84rem;
+  color: var(--vac-ink);
+  border-bottom: 1px solid rgba(53, 39, 28, 0.06);
+}
+
+.sh--clinic .vacancy-table tbody tr:hover {
+  background: rgba(249, 176, 0, 0.05);
+}
+
+.sh--clinic .vacancy-table__role {
+  gap: 10px;
+}
+
+.sh--clinic .vacancy-table__role .vacancy-item__icon {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--vac-brand-soft);
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-table__role strong {
+  font-size: 0.9rem;
+  color: var(--vac-ink);
+}
+
+.sh--clinic .vacancy-table__role small {
+  font-size: 0.74rem;
+  color: var(--vac-muted);
+}
+
+.sh--clinic .vacancy-table__chip {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--vac-brand-soft);
+  color: #b26b1f;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sh--clinic .vacancy-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sh--clinic .vacancy-badge--published {
+  background: rgba(249, 176, 0, 0.12);
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-badge--draft {
+  background: rgba(120, 120, 120, 0.12);
+  color: #6b7280;
+}
+
+.sh--clinic .vacancy-badge--closed {
+  background: rgba(212, 91, 85, 0.12);
+  color: #c24136;
+}
+
+.sh--clinic .vacancy-item__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sh--clinic .link-arrow {
+  color: var(--vac-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sh--clinic .link-arrow:hover {
+  color: #b26b1f;
+}
+
+.sh--clinic .link-arrow--danger {
+  color: #c24136;
+}
+
+.sh--clinic .link-arrow--danger:hover {
+  color: #a33227;
+}
+
+.sh--clinic .link-arrow--match {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b26b1f;
+  font-weight: 800;
+}
+
+.sh--clinic .link-arrow--match:hover {
+  color: #8f4f14;
+}
+
+.sh--clinic .vacancy-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(26, 18, 8, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.sh--clinic .vacancy-confirm-dialog {
+  width: min(420px, 100%);
+  padding: 24px;
+  border: 1px solid rgba(232, 135, 42, 0.24);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(26, 18, 8, 0.2);
+}
+
+.sh--clinic .vacancy-confirm-dialog__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: rgba(212, 91, 85, 0.1);
+  color: #c24136;
+}
+
+.sh--clinic .vacancy-confirm-dialog h3 {
+  margin: 0;
+  color: var(--vac-ink);
+  font-size: 1.15rem;
+}
+
+.sh--clinic .vacancy-confirm-dialog p {
+  margin: 8px 0 20px;
+  color: var(--vac-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.sh--clinic .vacancy-confirm-dialog p strong {
+  color: var(--vac-ink);
+}
+
+.sh--clinic .vacancy-confirm-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sh--clinic .vacancy-confirm-dialog__actions .btn--danger {
+  border-color: #c24136;
+  background: #c24136;
+  color: #fff;
+}
+
+.sh--clinic .vacancy-confirm-dialog__actions .btn--danger:hover:not(:disabled) {
+  border-color: #a33227;
+  background: #a33227;
+}
+
+.sh--clinic .vacancy-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 20px;
+  color: var(--vac-muted);
+  text-align: center;
+  border: 1px dashed var(--vac-brand-line);
+  border-radius: 14px;
+  background: rgba(249, 176, 0, 0.04);
+}
+
+.sh--clinic .vacancy-empty strong {
+  color: var(--vac-ink);
+  font-size: 1.05rem;
+}
+
+.sh--clinic .vacancy-empty Icon {
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-qr-section {
+  margin-bottom: 18px;
+}
+
+.sh--clinic .vacancy-drawer__head h3 {
+  color: var(--vac-ink);
+}
+
+.sh--clinic .vacancy-drawer__head .eyebrow {
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-drawer__head .dot {
+  background: #e8872a;
+}
+
+@media (max-width: 760px) {
+  .sh--clinic .vacancy-panel { padding: 18px; }
+  .sh--clinic .vacancy-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh--clinic .vacancy-summary__item--hint { grid-column: 1 / -1; }
+}
+
+/* Keep the direct-apply QR useful without making the vacancies page grow
+   into a second dashboard when the preview is opened. */
+.sh--clinic .vacancy-qr-section {
+  margin: 8px 0 14px;
+}
+
+.sh--clinic .vacancy-qr-card {
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.sh--clinic .vacancy-qr__bar {
+  min-height: 44px;
+  margin: 0;
+  gap: 8px 14px;
+}
+
+.sh--clinic .vacancy-qr__lead-text strong {
+  color: var(--vac-ink);
+  font-size: 0.82rem;
+}
+
+.sh--clinic .vacancy-qr__lead-text small {
+  font-size: 0.68rem;
+}
+
+.sh--clinic .vacancy-qr__bar-actions {
+  gap: 6px;
+}
+
+.sh--clinic .vacancy-qr__bar-actions .btn,
+.sh--clinic .qr-toggle {
+  min-height: 30px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-qr__body {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--vac-brand-line);
+}
+
+.sh--clinic .vacancy-qr__code-wrap {
+  gap: 5px;
+  padding: 0;
+}
+
+.sh--clinic .vacancy-qr__code-inner {
+  padding: 6px;
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.sh--clinic .vacancy-qr__code-inner svg {
+  width: 112px;
+  height: 112px;
+}
+
+.sh--clinic .vacancy-qr__scan {
+  font-size: 0.66rem;
+}
+
+.sh--clinic .vacancy-qr__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(190px, 0.85fr);
+  align-items: start;
+  gap: 8px 14px;
+  padding: 0;
+  border: 0;
+}
+
+.sh--clinic .vacancy-qr__url {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.sh--clinic .vacancy-qr__url-row {
+  gap: 6px;
+}
+
+.sh--clinic .vacancy-qr__url code {
+  max-width: none;
+  flex: 1;
+  min-width: 0;
+  padding: 5px 7px;
+  font-size: 0.68rem;
+}
+
+.sh--clinic .vacancy-qr__steps {
+  gap: 4px;
+  margin: 0;
+}
+
+.sh--clinic .vacancy-qr__steps li {
+  font-size: 0.68rem;
+}
+
+.sh--clinic .vacancy-qr__step-num {
+  flex-basis: 15px;
+  width: 15px;
+  height: 15px;
+  font-size: 0.6rem;
+}
+
+.sh--clinic .vacancy-qr__tip {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 0.66rem;
+}
+
+.sh--clinic .vacancy-qr__actions {
+  grid-column: 1 / -1;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.sh--clinic .vacancy-qr__actions .btn {
+  padding: 5px 9px;
+  font-size: 0.68rem;
+}
+
+@media (max-width: 640px) {
+  .sh--clinic .vacancy-qr__body {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .sh--clinic .vacancy-qr__code-wrap {
+    justify-self: center;
+  }
+
+  .sh--clinic .vacancy-qr__details {
+    grid-template-columns: 1fr;
+  }
+
+  .sh--clinic .vacancy-qr__url,
+  .sh--clinic .vacancy-qr__actions {
+    grid-column: auto;
+  }
+}
+
+/* Vacancy row candidate matching panel. */
+.sh--clinic .vacancy-table__clickable-row {
+  cursor: pointer;
+}
+
+.sh--clinic .vacancy-table__clickable-row:focus-within,
+.sh--clinic .vacancy-table__clickable-row:hover {
+  box-shadow: inset 3px 0 0 #e8872a;
+}
+
+.sh--clinic .vacancy-drawer--match {
+  width: min(640px, 100vw);
+  background: linear-gradient(165deg, #fff 0%, #fffaf2 100%);
+}
+
+.sh--clinic .vacancy-drawer--match .vacancy-drawer__head h3 {
+  color: var(--vac-ink);
+}
+
+.sh--clinic .vacancy-drawer--match .vacancy-drawer__head p {
+  margin: 8px 0 0;
+  color: var(--vac-muted);
+  font-size: 0.8rem;
+}
+
+.sh--clinic .vacancy-match-settings {
+  margin-bottom: 18px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 12px;
+  background: rgba(249, 176, 0, 0.05);
+}
+
+.sh--clinic .vacancy-match-settings__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--vac-ink);
+  font-size: 0.82rem;
+}
+
+.sh--clinic .vacancy-match-settings__label output {
+  min-width: 42px;
+  padding: 4px 8px;
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 8px;
+  background: #fff;
+  color: #b26b1f;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.sh--clinic .vacancy-match-range {
+  width: 100%;
+  height: 4px;
+  margin: 14px 0 5px;
+  accent-color: #e8872a;
+  cursor: pointer;
+}
+
+.sh--clinic .vacancy-match-range__scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--vac-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.sh--clinic .vacancy-match-settings p {
+  margin: 9px 0 0;
+  color: var(--vac-muted);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.sh--clinic .vacancy-match-list {
+  display: grid;
+  gap: 10px;
+}
+
+.sh--clinic .vacancy-match-list__summary {
+  color: var(--vac-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sh--clinic .vacancy-match-card {
+  padding: 13px;
+  border: 1px solid var(--vac-brand-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sh--clinic .vacancy-match-card__head,
+.sh--clinic .vacancy-match-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sh--clinic .vacancy-match-card__head strong,
+.sh--clinic .vacancy-match-card__head small {
+  display: block;
+}
+
+.sh--clinic .vacancy-match-card__head strong {
+  color: var(--vac-ink);
+  font-size: 0.88rem;
+}
+
+.sh--clinic .vacancy-match-card__head small {
+  margin-top: 3px;
+  color: var(--vac-muted);
+  font-size: 0.7rem;
+}
+
+.sh--clinic .vacancy-match-score {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(11, 107, 83, 0.09);
+  color: #0b6b53;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.sh--clinic .vacancy-match-card__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 11px 0 9px;
+}
+
+.sh--clinic .vacancy-match-card__checks span,
+.sh--clinic .vacancy-match-keywords span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #f7f2ea;
+  color: var(--vac-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.sh--clinic .vacancy-match-card__checks span.is-matched,
+.sh--clinic .vacancy-match-keywords span.is-matched {
+  background: rgba(11, 107, 83, 0.08);
+  color: #0b6b53;
+}
+
+.sh--clinic .vacancy-match-keywords__label {
+  display: block !important;
+  margin-bottom: 5px;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--vac-muted) !important;
+  font-size: 0.66rem !important;
+}
+
+.sh--clinic .vacancy-match-keywords > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sh--clinic .vacancy-match-card__actions {
+  justify-content: flex-end;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(53, 39, 28, 0.06);
+}
+
+.sh--clinic .vacancy-match-no-cv {
+  color: var(--vac-muted);
+  font-size: 0.68rem;
+}
+
+.sh--clinic .vacancy-match-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 34px 18px;
+  border: 1px dashed var(--vac-brand-line);
+  border-radius: 12px;
+  color: var(--vac-muted);
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.sh--clinic .vacancy-match-empty strong {
+  color: var(--vac-ink);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .sh--clinic .vacancy-drawer--match {
+    padding: 22px 18px;
+  }
+}
+
+/* One-time account credentials modal — polished Aurum welcome state. */
+.credentials-modal {
+  z-index: 140;
+  padding: 18px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(249, 176, 0, 0.18), transparent 28%),
+    rgba(22, 15, 10, 0.68);
+  backdrop-filter: blur(10px);
+}
+
+.credentials-modal__card {
+  position: relative;
+  width: min(100%, 520px);
+  overflow: hidden;
+  padding: 36px;
+  border: 1px solid rgba(232, 135, 42, 0.16);
+  border-radius: 26px;
+  background: linear-gradient(145deg, #fff 0%, #fffdfa 72%, #fff6e9 100%);
+  box-shadow: 0 32px 90px rgba(17, 11, 7, 0.34), 0 0 0 1px rgba(255,255,255,0.32) inset;
+}
+
+.credentials-modal__card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, #f9b000, #e8872a, #d45b55);
+}
+
+.credentials-modal__icon {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 26px;
+  border: 1px solid rgba(14, 159, 138, 0.12);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #e8faf5, #d9f3ec);
+  color: #087d6b;
+  box-shadow: 0 10px 24px rgba(14, 159, 138, 0.12);
+}
+
+.credentials-modal__card .auth__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  color: #c26b18;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.credentials-modal__card .auth__kicker::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 99px;
+  background: #e8872a;
+}
+
+.credentials-modal__card h2 {
+  max-width: 390px;
+  margin: 0 0 11px;
+  color: #c96b17;
+  font-size: clamp(2rem, 5vw, 2.85rem);
+  line-height: 1.03;
+  letter-spacing: -0.055em;
+}
+
+.credentials-modal__card > p:not(.credentials-modal__notice):not(.credentials-modal__copied) {
+  max-width: 430px;
+  color: #796b60;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.credentials-modal__details {
+  gap: 12px;
+  margin: 25px 0 14px;
+}
+
+.credentials-modal__row {
+  position: relative;
+  min-width: 0;
+  padding: 15px 16px 12px;
+  border: 1px solid #e5d9cb;
+  border-radius: 15px;
+  background: rgba(248, 241, 231, 0.82);
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.credentials-modal__row:focus-within,
+.credentials-modal__row:hover {
+  border-color: rgba(232, 135, 42, 0.4);
+  box-shadow: 0 8px 22px rgba(116, 73, 30, 0.08);
+  transform: translateY(-1px);
+}
+
+.credentials-modal__row span {
+  color: #806f60;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+}
+
+.credentials-modal__row code {
+  min-width: 0;
+  color: #2b211b;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.credentials-modal__row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  color: #d9564b;
+  font-size: 0.76rem;
+  transition: color 0.18s, transform 0.18s;
+}
+
+.credentials-modal__row button:hover {
+  color: #b93c35;
+  transform: translateX(2px);
+}
+
+.credentials-modal__notice {
+  margin: 13px 0 0 !important;
+  padding: 10px 12px;
+  border-left: 3px solid #e8872a;
+  border-radius: 0 9px 9px 0;
+  background: rgba(249, 176, 0, 0.08);
+  color: #8b4d12 !important;
+  font-size: 0.77rem !important;
+  line-height: 1.5 !important;
+}
+
+.credentials-modal__copied {
+  width: fit-content;
+  margin: 9px 0 0 !important;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(14, 159, 138, 0.09);
+  color: #087d6b !important;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+}
+
+.credentials-modal__card .auth__submit {
+  min-height: 54px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(100deg, #f9b000 0%, #e8872a 55%, #d9564b 100%);
+  box-shadow: 0 14px 26px -12px rgba(217, 86, 75, 0.72);
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+}
+
+.credentials-modal__card .auth__submit:hover:not(:disabled) {
+  box-shadow: 0 18px 32px -12px rgba(217, 86, 75, 0.78);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+  .credentials-modal__card {
+    padding: 30px 22px 22px;
+    border-radius: 22px;
+  }
+
+  .credentials-modal__card h2 {
+    font-size: 2.1rem;
+  }
+}
+
+/* Verified clinics keep their submitted verification documents immutable. */
+.psh-clinic__documents-badge,
+.psh-clinic__document-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #087d6b;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.psh-clinic__documents-badge {
+  padding: 6px 9px;
+  border: 1px solid rgba(14, 159, 138, 0.18);
+  border-radius: 999px;
+  background: rgba(14, 159, 138, 0.08);
+}
+
+.psh-clinic__document-lock {
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(14, 159, 138, 0.08);
+}
+
+.psh-clinic__documents-locked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(14, 159, 138, 0.16);
+  border-radius: 11px;
+  background: linear-gradient(110deg, rgba(14, 159, 138, 0.08), rgba(255,255,255,0.72));
+  color: #087d6b;
+}
+
+.psh-clinic__documents-locked span {
+  display: grid;
+  gap: 2px;
+}
+
+.psh-clinic__documents-locked strong {
+  color: #176b5f;
+  font-size: 0.76rem;
+}
+
+.psh-clinic__documents-locked small {
+  color: #6d827d;
+  font-size: 0.68rem;
+}
+
+/* Keep the apply confirmation centered on every viewport. */
+.sh__confirm-backdrop {
+  align-items: center;
+  justify-items: center;
+  padding: 18px;
+}
+
+.sh__confirm--apply {
+  width: min(440px, calc(100vw - 36px));
+  max-height: min(640px, calc(100dvh - 36px));
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .sh__confirm-backdrop {
+    align-items: center;
+    padding: 18px;
+  }
+
+  .sh__confirm--apply {
+    width: min(100%, 420px);
+    max-height: calc(100dvh - 36px);
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+
+  .sh__confirm--apply .sh__confirm-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .sh__confirm--apply .sh__confirm-actions button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+/* Candidate apply confirmation — clear, reassuring and action-focused. */
+.sh__confirm-backdrop {
+  z-index: 140;
+  padding: 20px;
+  background: rgba(22, 15, 10, 0.58);
+  backdrop-filter: blur(7px);
+}
+
+.sh__confirm--apply {
+  width: min(440px, 100%);
+  padding: 26px;
+  border: 1px solid rgba(42, 157, 143, 0.16);
+  border-radius: 20px;
+  background: linear-gradient(150deg, #fff 0%, #fbfffd 72%, #effaf6 100%);
+  box-shadow: 0 28px 80px rgba(13, 45, 38, 0.28);
+}
+
+.sh__confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 15px;
+  border-radius: 14px;
+  background: rgba(42, 157, 143, 0.11);
+  color: #168d7d;
+}
+
+.sh__confirm-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #168d7d;
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sh__confirm--apply h3 {
+  margin: 0 0 8px;
+  color: #17312d;
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+.sh__confirm--apply p {
+  margin: 0 0 14px;
+  color: #60736e;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.sh__confirm-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 10px 11px;
+  border: 1px solid #d7eee7;
+  border-radius: 10px;
+  background: rgba(239, 250, 246, 0.8);
+  color: #237b6d;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.sh__confirm-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.sh__confirm--apply .sh__confirm-actions {
+  gap: 9px;
+}
+
+.sh__confirm--apply .sh__confirm-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+}
+
+.sh__confirm--apply .sh__confirm-cancel {
+  border-color: #d9e7e2;
+  background: #fff;
+  color: #60736e;
+}
+
+.sh__confirm--apply .sh__confirm-cancel:hover {
+  border-color: #a9cbc1;
+  background: #f6fbf9;
+}
+
+.sh__confirm--apply .sh__confirm-primary {
+  border-color: transparent;
+  background: linear-gradient(100deg, #168d7d, #2a9d8f);
+  color: #fff;
+  box-shadow: 0 9px 18px -10px rgba(22, 141, 125, 0.9);
+}
+
+.sh__confirm--apply .sh__confirm-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px -10px rgba(22, 141, 125, 0.95);
+}
+
+@media (max-width: 640px) {
+  .sh__confirm-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .sh__confirm--apply {
+    width: 100%;
+    padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .sh__confirm--apply .sh__confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  .sh__confirm--apply .sh__confirm-actions button {
+    width: 100%;
+  }
+}
+
+/* Final viewport override: keep apply confirmation centered on mobile. */
+@media (max-width: 640px) {
+  .sh__confirm-backdrop {
+    align-items: center;
+    padding: 18px;
+  }
+
+  .sh__confirm--apply {
+    width: min(100%, 420px);
+    max-height: calc(100dvh - 36px);
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+}
+

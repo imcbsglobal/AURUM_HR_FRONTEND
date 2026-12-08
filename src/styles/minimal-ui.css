@@ -1,0 +1,1644 @@
+/* ==========================================================================
+   Minimal UI — final compact theme layer
+   Loaded last. Scoped to clinic (.sh--clinic) and operations (.sh--operations).
+   Only overrides visual props (spacing, radius, borders, shadows, typography,
+   surfaces). Never touches display / grid / flex layout.
+   ========================================================================== */
+
+.sh--clinic,
+.sh--operations {
+  --min-surface: #ffffff;
+  --min-line: #e6e9ef;
+  --min-line-soft: #eef1f5;
+  --min-ink: #1f2733;
+  --min-ink-2: #4b5563;
+  --min-muted: #6b7280;
+  --min-faint: #9aa4b2;
+  --min-radius-panel: 14px;
+  --min-radius-card: 12px;
+  --min-radius-small: 9px;
+  --min-shadow: 0 1px 2px rgba(16, 24, 39, 0.04);
+}
+
+/* ── Content shells ── */
+.sh--clinic .sh__content,
+.sh--operations .sh__content {
+  padding: 22px 24px 48px;
+}
+
+/* ── Shared compact buttons ── */
+.sh--clinic .btn--sm,
+.sh--operations .btn--sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 0.8rem;
+  border-radius: 9px;
+}
+.sh--clinic .btn,
+.sh--operations .btn {
+  box-shadow: none;
+}
+.sh--clinic .btn:hover,
+.sh--operations .btn:hover {
+  transform: none;
+  box-shadow: var(--min-shadow);
+}
+
+/* ==========================================================================
+   OPERATIONS — dashboard (.ops2-*)
+   ========================================================================== */
+
+.sh--operations .ops2-page-head {
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 14px;
+}
+
+.sh--operations .ops2-overview .ops2-page-head--hero,
+.sh--operations .app-page--artifact .ops2-page-head--hero,
+.sh--operations .ops2-page-head--hero {
+  min-height: 0;
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-panel);
+  background: var(--min-surface);
+  box-shadow: var(--min-shadow);
+}
+
+.sh--operations .ops2-overview .ops2-page-head--hero::before,
+.sh--operations .ops2-overview .ops2-page-head--hero::after,
+.sh--operations .ops2-page-head--hero::before,
+.sh--operations .ops2-page-head--hero::after {
+  content: none;
+  display: none;
+}
+
+.sh--operations .ops2-overview .ops2-page-head h1,
+.sh--operations .ops2-page-head h1,
+.sh--operations .app-page--artifact .ops2-page-head--hero h1 {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--min-ink);
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.sh--operations .ops2-page-head p,
+.sh--operations .app-page--artifact .ops2-page-head--hero p {
+  color: var(--min-muted);
+  font-size: 0.84rem;
+  margin-top: 4px;
+}
+
+.sh--operations .ops2-eyebrow {
+  color: var(--min-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+}
+.sh--operations .ops2-eyebrow::before {
+  width: 14px;
+  background: #cbd2dc;
+}
+
+.sh--operations .ops2-page-head__right {
+  gap: 10px;
+}
+.sh--operations .ops2-page-head__status {
+  font-size: 0.68rem;
+  gap: 8px;
+  color: var(--min-faint);
+}
+.sh--operations .ops2-page-head__live {
+  box-shadow: none;
+}
+
+/* Stats */
+.sh--operations .ops2-stats {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sh--operations .ops2-stat {
+  padding: 14px 16px;
+  border-radius: var(--min-radius-card);
+  border: 1px solid var(--min-line);
+  background: var(--min-surface);
+  box-shadow: none;
+  transition: border-color 0.18s;
+}
+.sh--operations .ops2-stat:hover {
+  transform: none;
+  border-color: #d6dbe4;
+  box-shadow: none;
+}
+.sh--operations .ops2-stat__accent {
+  display: none;
+}
+.sh--operations .ops2-stat__icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  margin-bottom: 10px;
+}
+.sh--operations .ops2-stat__label {
+  font-size: 0.7rem;
+  margin-bottom: 3px;
+  color: var(--min-muted);
+}
+.sh--operations .ops2-stat__value {
+  font-size: 1.5rem;
+  margin-bottom: 3px;
+  color: var(--min-ink);
+}
+.sh--operations .ops2-stat__note {
+  font-size: 0.68rem;
+  color: var(--min-faint);
+}
+
+/* Cards */
+.sh--operations .ops2-card {
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface);
+  box-shadow: none;
+}
+.sh--operations .ops2-card__header {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--min-line-soft);
+  background: var(--min-surface);
+}
+.sh--operations .ops2-overview .ops2-card__header {
+  background: var(--min-surface);
+}
+.sh--operations .ops2-card__header h2 {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: var(--min-ink);
+}
+.sh--operations .ops2-overview .ops2-card__header h2::before {
+  content: none;
+  display: none;
+}
+.sh--operations .ops2-card__header p {
+  font-size: 0.74rem;
+  color: var(--min-muted);
+}
+.sh--operations .ops2-card__body {
+  padding: 13px 16px;
+}
+.sh--operations .ops2-queue li,
+.sh--operations .ops2-activity li {
+  padding: 9px 16px;
+}
+.sh--operations .dash-veri-block {
+  padding: 12px 14px;
+  border-radius: var(--min-radius-small);
+  background: var(--min-surface);
+  border: 1px solid var(--min-line);
+}
+
+/* ==========================================================================
+   OPERATIONS — directory & planner (.dir-*)
+   ========================================================================== */
+
+.sh--operations .dir-page--artifact .dir-head {
+  min-height: 0;
+  margin-bottom: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-panel);
+  background: var(--min-surface);
+  box-shadow: var(--min-shadow);
+}
+.sh--operations .dir-page--artifact .dir-head::after {
+  content: none;
+  display: none;
+}
+.sh--operations .dir-page--artifact .dir-head__title {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--min-ink);
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+.sh--operations .dir-page--artifact .dir-head__sub {
+  color: var(--min-muted);
+  font-size: 0.84rem;
+}
+.sh--operations .dir-page--artifact .dir-head__btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  box-shadow: none;
+}
+
+.sh--operations .dir-summary {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sh--operations .dir-summary__card {
+  min-height: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface) !important;
+  box-shadow: none;
+}
+.sh--operations .dir-summary__card::before,
+.sh--operations .dir-summary__card::after {
+  content: none;
+  display: none;
+}
+.sh--operations .dir-summary__label {
+  font-size: 0.68rem;
+  color: var(--min-muted);
+}
+.sh--operations .dir-summary__card strong {
+  font-size: 1.5rem;
+  margin-top: 3px;
+  color: var(--min-ink);
+}
+.sh--operations .dir-summary__card small {
+  font-size: 0.66rem;
+  margin-top: 5px;
+  color: var(--min-faint);
+}
+
+.sh--operations .dir-page--artifact .dir-card {
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface);
+  box-shadow: none;
+}
+.sh--operations .dir-page--artifact .dir-toolbar {
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--min-surface);
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--operations .dir-page--artifact .dir-search {
+  height: 34px;
+  max-width: 320px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-small);
+  background: #fafbfc;
+}
+.sh--operations .dir-page--artifact .dir-filters {
+  background: #f4f5f7;
+  border: 1px solid var(--min-line-soft);
+}
+.sh--operations .dir-page--artifact .dir-filter {
+  padding: 5px 12px;
+  font-size: 0.74rem;
+  color: var(--min-muted);
+}
+.sh--operations .dir-page--artifact .dir-filter.is-active {
+  background: var(--min-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.sh--operations .dir-page--artifact .dir-count {
+  padding: 4px 10px;
+  font-size: 0.68rem;
+}
+
+.sh--operations .dir-page--artifact .dir-table th {
+  padding: 9px 12px;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--min-faint);
+  background: #fafbfc;
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--operations .dir-page--artifact .dir-table td {
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: var(--min-ink-2);
+  border-top: 1px solid var(--min-line-soft);
+}
+.sh--operations .dir-page--artifact .dir-table tr:hover td {
+  background: #f7f9fb;
+}
+.sh--operations .dir-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 0.68rem;
+}
+.sh--operations .dir-row-name__copy strong {
+  font-size: 0.84rem;
+}
+.sh--operations .dir-row-name__copy small,
+.sh--operations .dir-contact small {
+  font-size: 0.68rem;
+  color: var(--min-faint);
+}
+.sh--operations .dir-status {
+  padding: 4px 10px;
+  font-size: 0.68rem;
+}
+.sh--operations .dir-page--artifact .dir-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.73rem;
+  border-color: var(--min-line);
+}
+
+/* ==========================================================================
+   OPERATIONS — applications (.app-* & shared .ops2 table pieces)
+   ========================================================================== */
+
+.sh--operations .app-summary {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sh--operations .app-summary__card {
+  min-height: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface) !important;
+  box-shadow: none;
+}
+.sh--operations .app-summary__card::before,
+.sh--operations .app-summary__card::after {
+  content: none;
+  display: none;
+}
+.sh--operations .app-summary__card span {
+  font-size: 0.68rem;
+  color: var(--min-muted);
+}
+.sh--operations .app-summary__card strong {
+  font-size: 1.5rem;
+  margin-top: 3px;
+  color: var(--min-ink);
+}
+.sh--operations .app-summary__card small {
+  font-size: 0.66rem;
+  margin-top: 5px;
+  color: var(--min-faint);
+}
+
+.sh--operations .app-page--artifact .app-page__card {
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface);
+  box-shadow: none;
+}
+.sh--operations .app-page--artifact .app-page__card .ops2-toolbar {
+  padding: 12px 14px;
+  background: var(--min-surface);
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--operations .app-page--artifact .app-page__card .ops2-search {
+  height: 34px;
+  max-width: 320px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-small);
+  background: #fafbfc;
+}
+.sh--operations .app-page--artifact .ops2-filters {
+  border: 1px solid var(--min-line-soft);
+  background: #f4f5f7;
+}
+.sh--operations .app-page--artifact .ops2-filter {
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  color: var(--min-muted);
+}
+.sh--operations .app-page--artifact .ops2-filter.is-active {
+  background: var(--min-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.sh--operations .app-page--artifact .ops2-table th {
+  padding: 9px 12px;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--min-faint);
+  background: #fafbfc;
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--operations .app-page--artifact .ops2-table td {
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: var(--min-ink-2);
+  border-top: 1px solid var(--min-line-soft);
+}
+.sh--operations .app-page--artifact .ops2-table tr:hover td {
+  background: #f7f9fb;
+}
+.sh--operations .ops2-cell-name__icon {
+  border-radius: 9px;
+}
+.sh--operations .ops2-cell-name__copy strong {
+  font-size: 0.84rem;
+}
+.sh--operations .app-page--artifact .ops2-btn {
+  border-radius: 8px;
+  border-color: var(--min-line);
+}
+.sh--operations .app-page--artifact .ops2-table-foot {
+  padding: 12px 14px;
+  background: var(--min-surface);
+  border-top: 1px solid var(--min-line-soft);
+}
+
+/* Compact ops2 card used by applications page */
+.sh--operations .ops2-toolbar {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--operations .ops2-search {
+  height: 34px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-small);
+}
+.sh--operations .ops2-btn--sm {
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   CLINIC — welcome + overview cards
+   ========================================================================== */
+
+.sh--clinic .psh-welcome {
+  margin-bottom: 16px;
+}
+.sh--clinic .psh-welcome__eyebrow {
+  font-size: 0.68rem;
+  margin-bottom: 6px;
+}
+.sh--clinic .psh-welcome__dot {
+  animation: none;
+}
+.sh--clinic .psh-welcome__title {
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+.sh--clinic .psh-welcome__lede {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.sh--clinic .psh-cards {
+  gap: 10px;
+}
+.sh--clinic .psh-card {
+  padding: 14px;
+  gap: 8px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface);
+  box-shadow: none;
+  transition: border-color 0.18s;
+}
+.sh--clinic .psh-card:hover {
+  transform: none;
+  border-color: #d6dbe4;
+  box-shadow: none;
+}
+.sh--clinic .psh-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.sh--clinic .psh-card__title {
+  font-size: 0.92rem;
+  color: var(--min-ink);
+}
+.sh--clinic .psh-card__note {
+  font-size: 0.78rem;
+  color: var(--min-muted);
+}
+.sh--clinic .psh-card__status {
+  padding: 3px 9px;
+  font-size: 0.64rem;
+}
+
+/* ── Clinic details (.psh-clinic) ── */
+.sh--clinic .psh-clinic {
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface);
+  box-shadow: none;
+}
+.sh--clinic .psh-clinic__head {
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--min-line-soft);
+  background: var(--min-surface);
+}
+.sh--clinic .psh-clinic__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.sh--clinic .psh-clinic__title {
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+}
+.sh--clinic .psh-clinic__sub {
+  font-size: 0.78rem;
+  color: var(--min-muted);
+}
+.sh--clinic .psh-clinic__grid {
+  padding: 0 18px;
+}
+.sh--clinic .psh-clinic__row {
+  padding: 11px 0;
+  font-size: 0.82rem;
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--clinic .psh-clinic__row dt {
+  color: var(--min-muted);
+}
+.sh--clinic .psh-clinic__row dd {
+  color: var(--min-ink);
+}
+.sh--clinic .psh-clinic__hint {
+  padding: 10px 14px;
+  border-radius: var(--min-radius-small);
+}
+
+/* ==========================================================================
+   CLINIC — professional tables (applications / interviews)
+   ========================================================================== */
+
+.sh--clinic .professional-panel {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-card);
+  background: var(--min-surface);
+  box-shadow: none;
+}
+.sh--clinic .professional-header {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--clinic .professional-title {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--min-ink);
+}
+.sh--clinic .professional-subtitle {
+  font-size: 0.8rem;
+  color: var(--min-muted);
+}
+.sh--clinic .professional-controls {
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--min-line-soft);
+  border-radius: var(--min-radius-small);
+  background: var(--min-surface);
+}
+.sh--clinic .professional-search {
+  max-width: 340px;
+}
+.sh--clinic .search-input-professional {
+  height: 34px;
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-small);
+  background: #fafbfc;
+  font-size: 0.82rem;
+}
+.sh--clinic .professional-table-container {
+  border: 1px solid var(--min-line);
+  border-radius: var(--min-radius-small);
+}
+.sh--clinic .professional-table th {
+  padding: 9px 12px;
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--min-faint);
+  border-bottom: 1px solid var(--min-line-soft);
+  background: #fafbfc;
+}
+.sh--clinic .professional-table td {
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  border-bottom: 1px solid var(--min-line-soft);
+}
+.sh--clinic .professional-table tbody tr:hover {
+  background: #f7f9fb;
+}
+.sh--clinic .candidate-avatar-professional {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #eaf8f5;
+  color: #127d83;
+  font-size: 0.7rem;
+}
+.sh--clinic .candidate-name-professional,
+.sh--clinic .position-title-professional,
+.sh--clinic .experience-years-professional {
+  font-size: 0.84rem;
+}
+.sh--clinic .candidate-meta-professional,
+.sh--clinic .position-department-professional,
+.sh--clinic .experience-meta-professional {
+  font-size: 0.7rem;
+}
+.sh--clinic .specialty-badge-professional {
+  padding: 3px 7px;
+  font-size: 0.7rem;
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .sh--clinic .sh__content,
+  .sh--operations .sh__content {
+    padding: 16px 14px 40px;
+  }
+  .sh--operations .ops2-page-head,
+  .sh--operations .ops2-overview .ops2-page-head--hero,
+  .sh--operations .app-page--artifact .ops2-page-head--hero,
+  .sh--operations .dir-page--artifact .dir-head {
+    padding: 14px 16px;
+    border-radius: var(--min-radius-card);
+  }
+  .sh--operations .ops2-stat,
+  .sh--operations .dir-summary__card,
+  .sh--operations .app-summary__card,
+  .sh--clinic .psh-card {
+    padding: 12px 13px;
+  }
+  .sh--operations .ops2-stats {
+    gap: 8px;
+  }
+  .sh--clinic .professional-panel {
+    padding: 12px;
+  }
+}
+
+/* Operations clinic account management */
+.sh--operations .dir-create-dialog,
+.sh--operations .dir-confirm-dialog { max-width: 640px; }
+.sh--operations .dir-create-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.sh--operations .dir-create-field { display: grid; gap: 5px; min-width: 0; }
+.sh--operations .dir-create-field--wide { grid-column: 1 / -1; }
+.sh--operations .dir-create-field span { color: #5e6877; font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+.sh--operations .dir-create-field input { width: 100%; min-height: 38px; border: 1px solid #e2e8f0; border-radius: 9px; padding: 0 11px; color: #1f2937; background: #fff; font: inherit; font-size: .84rem; box-sizing: border-box; }
+.sh--operations .dir-create-field input:focus { outline: 2px solid rgba(93, 64, 180, .18); border-color: #7055c8; }
+.sh--operations .dir-create-field input:disabled { color: #667085; background: #f4f5f7; border-color: #e5e7eb; cursor: not-allowed; opacity: 1; }
+.sh--operations .dir-password-control { position: relative; display: block; }
+.sh--operations .dir-password-control input { padding-right: 38px; }
+.sh--operations .dir-password-toggle { position: absolute; top: 50%; right: 5px; width: 29px; height: 29px; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 7px; color: #64748b; background: transparent; cursor: pointer; }
+.sh--operations .dir-password-toggle:hover { color: #5d40b4; background: #f4f1ff; }
+.sh--operations .dir-password-toggle:focus-visible { outline: 2px solid rgba(93, 64, 180, .3); outline-offset: 1px; }
+.sh--operations .dir-modal__eyebrow--danger { color: #b42318; }
+.sh--operations .dir-modal__actions { display: flex; justify-content: flex-end; margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf0f4; }
+.sh--operations .dir-action-group { display: inline-flex; align-items: center; gap: 6px; }
+.sh--operations .dir-btn--icon-action { width: 32px; min-width: 32px; padding: 0; justify-content: center; }
+@media (max-width: 620px) {
+  .sh--operations .dir-create-grid { grid-template-columns: 1fr; }
+  .sh--operations .dir-create-field--wide { grid-column: auto; }
+}
+
+/* ==========================================================================
+   APPLICANT DRAWER + INTERVIEW SCHEDULER
+   ========================================================================== */
+
+.sh--clinic .vacancy-drawer-backdrop {
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.sh--clinic .vacancy-drawer--applicant {
+  width: min(600px, 100vw);
+  padding: 0;
+  border-left: 1px solid var(--min-line);
+  background: #f6f7f9;
+  box-shadow: -24px 0 70px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--min-line);
+  background: #fff;
+}
+
+.applicant-drawer__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.applicant-drawer__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fdf0dc, #f7d9ac);
+  color: #8a5410;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px rgba(232, 135, 42, 0.25);
+}
+
+.applicant-drawer__copy { min-width: 0; }
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__head h3 {
+  margin: 6px 0 0;
+  color: #1a1208;
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__head p {
+  margin: 4px 0 0;
+  color: var(--min-muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.sh--clinic .vacancy-drawer--applicant .eyebrow {
+  color: #b26b1f;
+  font-size: 0.66rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .eyebrow .dot {
+  background: #e8872a;
+  box-shadow: 0 0 0 3px rgba(232, 135, 42, 0.15);
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__close {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid var(--min-line);
+  background: #f7f8fa;
+  color: var(--min-muted);
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__close:hover {
+  transform: none;
+  border-color: #f0c089;
+  background: #fdf4e8;
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-drawer--applicant .job-detail {
+  gap: 12px;
+  padding: 16px 18px 18px;
+}
+
+/* Sections */
+.sh--clinic .vacancy-drawer--applicant .app-detail { gap: 12px; }
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__band {
+  padding: 10px 12px;
+  border: 1px solid var(--min-line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.72rem;
+  color: var(--min-muted);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__section {
+  padding: 14px 16px;
+  border: 1px solid var(--min-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__section h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--min-muted);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__section h4::before {
+  content: '';
+  width: 4px;
+  height: 13px;
+  border-radius: 99px;
+  background: linear-gradient(#f0a93b, #e8872a);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__grid { gap: 12px 16px; }
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__row span,
+.sh--clinic .vacancy-drawer--applicant .app-detail__text span {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--min-faint);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__row strong {
+  font-size: 0.84rem;
+  color: var(--min-ink);
+  font-weight: 700;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__text p {
+  font-size: 0.82rem;
+  color: var(--min-ink-2);
+  line-height: 1.6;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__muted {
+  font-size: 0.8rem;
+  color: var(--min-muted);
+}
+
+/* CV row */
+.sh--clinic .vacancy-drawer--applicant .app-cv {
+  padding: 12px 14px;
+  border: 1px solid var(--min-line);
+  border-radius: 11px;
+  background: #fbfcfd;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-cv__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #fdf0e2;
+  color: #c2761c;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-cv > div span {
+  font-size: 0.72rem;
+  color: var(--min-faint);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-cv strong { font-size: 0.84rem; }
+
+/* Schedule card */
+.sh--clinic .vacancy-drawer--applicant .app-schedule {
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--min-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 39, 0.04);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__head { gap: 11px; }
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fdf0dc, #f7d9ac);
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__head h4 {
+  font-size: 0.92rem;
+  color: #1a1208;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__head p {
+  font-size: 0.74rem;
+  color: var(--min-muted);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__badge {
+  margin-left: auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e9f7f2;
+  color: #0b7d6c;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__form {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__field {
+  display: grid;
+  gap: 6px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__field--date { grid-column: 1 / -1; }
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__note {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--min-muted);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 7px 10px;
+  border: 1px solid rgba(115, 75, 221, 0.2);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff8ec 0%, #f6f0ff 100%);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time:focus-within {
+  border-color: #8a52e8;
+  box-shadow: 0 8px 22px rgba(117, 76, 225, 0.16);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #ffae00, #e65b58);
+  color: #fff;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #24164d;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time input:focus { outline: none; }
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time input::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  filter: grayscale(1);
+  cursor: pointer;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__note input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--min-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--min-ink);
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__note input:focus {
+  outline: none;
+  border-color: #e8a95a;
+  box-shadow: 0 0 0 3px rgba(232, 135, 42, 0.1);
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__actions {
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__notice {
+  font-size: 0.76rem;
+  color: var(--min-muted);
+}
+
+.sh--clinic .vacancy-drawer--applicant .applicant-drawer__close {
+  justify-self: start;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9px;
+}
+
+@media (max-width: 560px) {
+  .sh--clinic .vacancy-drawer--applicant .vacancy-drawer__head { padding: 16px; }
+  .sh--clinic .vacancy-drawer--applicant .job-detail { padding: 12px 14px 16px; }
+  .sh--clinic .vacancy-drawer--applicant .applicant-drawer__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+  }
+  .sh--clinic .vacancy-drawer--applicant .app-schedule__form { grid-template-columns: 1fr; }
+}
+
+/* Compact applicant drawer for a clean, low-density review flow. */
+.sh--clinic .vacancy-drawer--applicant {
+  width: min(480px, 100vw);
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__head {
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .applicant-drawer__identity {
+  gap: 9px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .applicant-drawer__avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__head h3 {
+  margin-top: 3px;
+  font-size: 1.05rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__head p {
+  margin-top: 2px;
+  font-size: 0.68rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .eyebrow {
+  font-size: 0.58rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .vacancy-drawer__close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .job-detail {
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail,
+.sh--clinic .vacancy-drawer--applicant .app-detail__grid {
+  gap: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__band,
+.sh--clinic .vacancy-drawer--applicant .app-detail__section {
+  padding: 10px 11px;
+  border-radius: 9px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__section h4 {
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.62rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__section h4::before {
+  width: 3px;
+  height: 10px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__row span,
+.sh--clinic .vacancy-drawer--applicant .app-detail__text span {
+  font-size: 0.58rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__row strong {
+  font-size: 0.76rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-detail__text p {
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-cv {
+  padding: 9px 10px;
+  border-radius: 9px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-cv__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-cv strong {
+  font-size: 0.74rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule {
+  gap: 9px;
+  padding: 11px;
+  border-radius: 10px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__head h4 {
+  font-size: 0.8rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__head p,
+.sh--clinic .vacancy-drawer--applicant .app-schedule__notice {
+  font-size: 0.64rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__form {
+  gap: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__field {
+  gap: 4px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__label {
+  font-size: 0.58rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time {
+  min-height: 34px;
+  padding: 5px 7px;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time-icon {
+  flex-basis: 21px;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time input,
+.sh--clinic .vacancy-drawer--applicant .app-schedule__note input {
+  font-size: 0.72rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__note input {
+  min-height: 34px;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__actions {
+  gap: 7px;
+}
+
+/* Interview date picker matches the compact vacancy expiry control. */
+.sh--clinic .vacancy-drawer--applicant .date-picker__trigger {
+  min-height: 32px;
+  height: 32px;
+  padding: 4px 7px;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__icon {
+  flex-basis: 21px;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__trigger > span:nth-child(2) {
+  gap: 1px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__trigger strong {
+  font-size: 0.64rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__trigger small {
+  font-size: 0.52rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__popover {
+  top: calc(100% + 6px);
+  width: min(220px, 82vw);
+  padding: 8px;
+  border-radius: 11px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__header {
+  padding-bottom: 6px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__header span {
+  font-size: 0.52rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__header strong {
+  font-size: 0.74rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__month-actions button {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__weekdays,
+.sh--clinic .vacancy-drawer--applicant .date-picker__days {
+  gap: 2px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__weekdays {
+  padding: 6px 0 3px;
+  font-size: 0.5rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__days button,
+.sh--clinic .vacancy-drawer--applicant .date-picker__empty {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 0.6rem;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  font-size: 0.5rem;
+}
+
+/* Align interview date and time controls as one compact input row. */
+.sh--clinic .vacancy-drawer--applicant .app-schedule__form {
+  align-items: end;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__label {
+  margin-bottom: 4px;
+  color: #687873;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time {
+  min-height: 32px !important;
+  height: 32px;
+  padding: 4px 7px;
+  gap: 6px;
+  border: 1px solid #dce5e2;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time-icon {
+  flex-basis: 21px;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  background: #f3eee7;
+  color: #b26b1f;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time input {
+  height: 22px;
+  font-size: 0.76rem;
+  font-weight: 750;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__trigger {
+  border-color: #dce5e2;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.sh--clinic .vacancy-drawer--applicant .date-picker__trigger:hover,
+.sh--clinic .vacancy-drawer--applicant .date-picker__trigger[aria-expanded='true'],
+.sh--clinic .vacancy-drawer--applicant .app-schedule__time:focus-within {
+  border-color: #d79b58;
+  box-shadow: 0 0 0 2px rgba(215, 155, 88, 0.1);
+  transform: none;
+}
+
+/* Compact vacancy editor drawer: keep the full form usable without oversized panels. */
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) {
+  width: min(500px, 100vw);
+  padding: 18px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-drawer__head {
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-drawer__head h3 {
+  margin-top: 6px;
+  font-size: 1.2rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-drawer__close {
+  flex-basis: 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact {
+  gap: 10px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__section {
+  padding: 12px;
+  border-radius: 11px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__section-head {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__step {
+  flex-basis: 23px;
+  width: 23px;
+  height: 23px;
+  border-radius: 7px;
+  font-size: 0.62rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__section-head h4 {
+  font-size: 0.84rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__grid {
+  gap: 9px 10px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .field__label {
+  margin-bottom: 4px;
+  font-size: 0.68rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .field__control input,
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .field__control select {
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-editor__input {
+  min-height: 88px;
+  padding: 10px;
+  line-height: 1.45;
+  font-size: 0.78rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__actions {
+  bottom: -18px;
+  margin: 4px -18px -18px;
+  padding: 10px 18px;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) {
+    width: 100vw;
+    padding: 14px;
+  }
+
+  .sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__actions {
+    bottom: -14px;
+    margin: 4px -14px -14px;
+    padding: 10px 14px;
+  }
+}
+
+/* Minimal visibility controls inside the compact vacancy editor. */
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-expiry-field {
+  max-width: none;
+  margin-bottom: 8px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-expiry-help {
+  margin-top: 4px;
+  font-size: 0.62rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__trigger {
+  min-height: 42px;
+  padding: 7px 9px;
+  gap: 8px;
+  border-radius: 9px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__icon {
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__trigger strong {
+  font-size: 0.7rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__trigger small {
+  font-size: 0.6rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__trigger {
+  min-height: 32px;
+  height: 32px;
+  padding: 4px 7px;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__icon {
+  flex-basis: 21px;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__trigger > span:nth-child(2) {
+  gap: 1px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__trigger strong {
+  font-size: 0.64rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__trigger small {
+  font-size: 0.52rem;
+}
+
+.sh--clinic .vacancy-table__expiry {
+  color: #344b45;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sh--clinic .vacancy-table__expiry.is-empty {
+  color: #9aa8a3;
+  font-weight: 500;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-status-picker {
+  gap: 6px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-status-picker__option {
+  gap: 4px;
+  padding: 8px;
+  border-radius: 9px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-status-picker__option small {
+  font-size: 0.58rem;
+  line-height: 1.25;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-badge {
+  padding: 4px 7px;
+  font-size: 0.6rem;
+  border-radius: 999px;
+}
+
+/* Extra-tight basic and package fields. */
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__section {
+  padding: 10px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .vacancy-form__section-head {
+  margin-bottom: 8px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .field__control input,
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .field__control select {
+  height: 34px;
+  min-height: 34px;
+  padding: 6px 9px;
+  font-size: 0.74rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .vacancy-form--compact .field__control {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 9px;
+  gap: 6px;
+  border-radius: 9px;
+}
+
+/* Small calendar popover for the compact expiry field. */
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__popover {
+  top: calc(100% + 6px);
+  width: min(220px, 82vw);
+  padding: 8px;
+  border-radius: 11px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__header {
+  padding-bottom: 6px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__header span {
+  font-size: 0.52rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__header strong {
+  font-size: 0.74rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__month-actions {
+  gap: 3px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__month-actions button {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__weekdays,
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__days {
+  gap: 2px;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__weekdays {
+  padding: 6px 0 3px;
+  font-size: 0.5rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__days button,
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__empty {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 0.6rem;
+}
+
+.sh--clinic .vacancy-drawer:not(.vacancy-drawer--match):not(.vacancy-drawer--applicant) .date-picker__footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  font-size: 0.5rem;
+}

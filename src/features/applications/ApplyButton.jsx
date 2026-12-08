@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { applicationsApi } from '../../api'
 import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
 import { useToast } from '../../components/ui/Toast'
 
-export default function ApplyButton({ vacancyId, onApplied }) {
+export default function ApplyButton({ vacancyId, vacancyTitle, onApplied }) {
   const { pushToast } = useToast()
   const [applied, setApplied] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -54,18 +55,21 @@ export default function ApplyButton({ vacancyId, onApplied }) {
         {busy ? 'Submitting…' : 'Apply now'}
       </button>
       {error && <p className="auth__error" role="alert">{error}</p>}
-      {confirmOpen && (
-        <div className="sh__confirm-backdrop" onMouseDown={() => setConfirmOpen(false)}>
-          <div className="sh__confirm" onMouseDown={(event) => event.stopPropagation()}>
-            <h3>Apply for this role?</h3>
-            <p>Your profile will be shared with the clinic for this position.</p>
+      {confirmOpen && createPortal((
+        <div className="sh__confirm-backdrop" role="presentation" onMouseDown={() => setConfirmOpen(false)}>
+          <div className="sh__confirm sh__confirm--apply" role="dialog" aria-modal="true" aria-labelledby="apply-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="sh__confirm-icon"><Icon name="send" size={20} /></div>
+            <span className="sh__confirm-eyebrow">Ready to apply</span>
+            <h3 id="apply-confirm-title">Apply for {vacancyTitle || 'this role'}?</h3>
+            <p>Your current candidate profile will be shared with the clinic for this position.</p>
+            <div className="sh__confirm-note"><Icon name="shieldCheck" size={15} /><span>You can review or update your profile before applying.</span></div>
             <div className="sh__confirm-actions">
-              <button type="button" onClick={() => setConfirmOpen(false)}>Cancel</button>
-              <button type="button" className="sh__confirm-danger" onClick={apply}>Confirm apply</button>
+              <button type="button" className="sh__confirm-cancel" onClick={() => setConfirmOpen(false)}>Not yet</button>
+              <button type="button" className="sh__confirm-primary" onClick={apply}><Icon name="send" size={14} /> Confirm application</button>
             </div>
           </div>
         </div>
-      )}
+      ), document.body)}
     </div>
   )
 }

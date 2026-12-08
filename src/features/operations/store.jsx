@@ -91,6 +91,29 @@ export function OperationsProvider({ children }) {
     return updated
   }, [])
 
+  const createClinic = useCallback(async (clinic) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    const created = await operationsApi.createClinic(session.token, clinic)
+    setClinics((prev) => [...prev, created].sort((a, b) => (a.name || '').localeCompare(b.name || '')))
+    return created
+  }, [])
+
+  const deleteClinic = useCallback(async (userId) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    await operationsApi.deleteClinic(session.token, userId)
+    setClinics((prev) => prev.filter((clinic) => clinic.id !== userId))
+  }, [])
+
+  const updateClinic = useCallback(async (userId, clinic) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    const updated = await operationsApi.updateClinic(session.token, userId, clinic)
+    setClinics((prev) => prev.map((item) => (item.id === userId ? updated : item)))
+    return updated
+  }, [])
+
   const value = useMemo(() => ({
     clinics,
     candidates,
@@ -108,6 +131,9 @@ export function OperationsProvider({ children }) {
     refreshVacancies,
     refreshApplications,
     verifyClinic,
+    createClinic,
+    deleteClinic,
+    updateClinic,
     pendingCount:
       clinics.filter((item) => item.status === 'Pending').length +
       candidates.filter((item) => item.status === 'Pending').length,
@@ -117,7 +143,7 @@ export function OperationsProvider({ children }) {
     candidateLoading, candidateError,
     vacancyLoading, vacancyError, appLoading,
     refreshClinics, refreshCandidates, refreshVacancies, refreshApplications,
-    verifyClinic,
+    verifyClinic, createClinic, deleteClinic, updateClinic,
   ])
 
   return <OperationsContext.Provider value={value}>{children}</OperationsContext.Provider>

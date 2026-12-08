@@ -9,6 +9,18 @@ export const operationsApi = {
     return request('/api/operations/clinics/', { token }).then((data) => data.clinics || [])
   },
 
+  createClinic(token, clinic) {
+    return request('/api/operations/clinics/', { method: 'POST', token, body: clinic })
+  },
+
+  updateClinic(token, userId, clinic) {
+    return request(`/api/operations/clinics/${userId}/`, { method: 'PATCH', token, body: clinic })
+  },
+
+  deleteClinic(token, userId) {
+    return request(`/api/operations/clinics/${userId}/`, { method: 'DELETE', token })
+  },
+
   updateClinicVerification(token, userId, status, rejectionReason = '') {
     return request(`/api/operations/clinics/${userId}/verification/`, {
       method: 'PATCH',

@@ -30,14 +30,6 @@ export default function Planner() {
 
   return (
     <div className="dir-page dir-page--artifact dir-page--vacancies">
-      {/* Header */}
-      <div className="dir-head">
-        <div>
-          <h1 className="dir-head__title">Vacancies</h1>
-          <p className="dir-head__sub">Roles published across the clinic network. Moderate before they go live.</p>
-        </div>
-      </div>
-
       <section className="dir-summary" aria-label="Vacancy summary">
         <article className="dir-summary__card dir-summary__card--orange">
           <span className="dir-summary__label">Total vacancies</span>

@@ -3,8 +3,9 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react
 import Icon from '../../components/ui/Icon'
 import Logo from '../../components/ui/Logo'
 import { authApi } from '../../api'
-import { clearSession, readSession } from '../../lib/session'
+import { clearSession, readSession, readUiState, saveUiState } from '../../lib/session'
 import { MENUS } from './config'
+import { useOperations } from './store'
 
 function titleFor(pathname) {
   for (const group of MENUS) {
@@ -18,9 +19,58 @@ export default function OperationsLayout() {
   const session = readSession()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const {
+    clinics, candidates, vacancies, applications,
+    refreshClinics, refreshCandidates, refreshVacancies, refreshApplications,
+  } = useOperations()
   const [menuOpen, setMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const operationsUserKey = session?.user?.username || session?.user?.id || 'operations'
+  const notificationKey = `operations:${operationsUserKey}:seen-records`
+  const [seenRecords, setSeenRecords] = useState(() => readUiState()[notificationKey] || {})
+
+  const recordSets = { Clinics: clinics, Candidates: candidates, Vacancies: vacancies, Applications: applications }
+  const routeFor = {
+    Clinics: '/operations/clinics',
+    Candidates: '/operations/candidates',
+    Vacancies: '/operations/vacancies',
+    Applications: '/operations/applications',
+  }
+
+  useEffect(() => {
+    const refresh = () => {
+      refreshClinics()
+      refreshCandidates()
+      refreshVacancies()
+      refreshApplications()
+    }
+    const timer = window.setInterval(refresh, 30000)
+    return () => window.clearInterval(timer)
+  }, [refreshClinics, refreshCandidates, refreshVacancies, refreshApplications])
+
+  useEffect(() => {
+    const nextSeen = { ...seenRecords }
+    let changed = false
+    Object.entries(recordSets).forEach(([label, rows]) => {
+      if (!Object.prototype.hasOwnProperty.call(nextSeen, label) && rows.length > 0) {
+        nextSeen[label] = rows.map((row) => row.id)
+        changed = true
+      }
+    })
+    if (changed) {
+      setSeenRecords(nextSeen)
+      saveUiState({ [notificationKey]: nextSeen })
+    }
+  }, [clinics, candidates, vacancies, applications, notificationKey])
+
+  useEffect(() => {
+    const label = Object.entries(routeFor).find(([, route]) => pathname.startsWith(route))?.[0]
+    if (!label || !recordSets[label].length) return
+    const nextSeen = { ...seenRecords, [label]: recordSets[label].map((row) => row.id) }
+    setSeenRecords(nextSeen)
+    saveUiState({ [notificationKey]: nextSeen })
+  }, [pathname, clinics, candidates, vacancies, applications, notificationKey])
 
   useEffect(() => { setMenuOpen(false) }, [pathname])
 
@@ -44,6 +94,10 @@ export default function OperationsLayout() {
   const email = session.user?.email || name
   const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()
   const pageTitle = titleFor(pathname)
+  const counts = Object.fromEntries(Object.entries(recordSets).map(([label, rows]) => [
+    label,
+    rows.filter((row) => !(seenRecords[label] || []).includes(row.id)).length,
+  ]))
 
   const requestSignOut = () => setConfirmOpen(true)
   const confirmSignOut = async () => {
@@ -54,7 +108,7 @@ export default function OperationsLayout() {
   }
 
   return (
-    <div className="sh">
+    <div className="sh sh--operations">
       {/* ── Sidebar ── */}
       <aside className={`sh__sidebar${menuOpen ? ' is-open' : ''}`} aria-label="Operations navigation">
 
@@ -84,6 +138,14 @@ export default function OperationsLayout() {
                 >
                   <Icon name={item.icon} size={15} />
                   <span>{item.label}</span>
+                  {counts[item.label] > 0 && (
+                    <span className="sh__nav-notification" aria-label={`${counts[item.label]} ${item.label.toLowerCase()}`}>
+                      <Icon name="message-square" size={13} />
+                      <span className="sh__nav-badge">
+                        {counts[item.label] > 99 ? '99+' : counts[item.label]}
+                      </span>
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </div>

@@ -325,17 +325,28 @@ export default function ClinicApplicationsProfessional() {
       {selected && (
         <div className="vacancy-drawer-backdrop" onMouseDown={() => setSelected(null)}>
           <aside
-            className="vacancy-drawer vacancy-drawer--job"
+            className="vacancy-drawer vacancy-drawer--job vacancy-drawer--applicant"
             role="dialog"
             aria-modal="true"
             aria-label={`Applicant ${selected.full_name}`}
             onMouseDown={(event) => event.stopPropagation()}
           >
             <header className="vacancy-drawer__head">
-              <div>
-                <span className="eyebrow"><span className="dot" /> Applicant</span>
-                <h3>{selected.full_name}</h3>
-                <p>{selected.vacancy_title} · {selected.specialty || 'Specialty not set'}</p>
+              <div className="applicant-drawer__identity">
+                <span className="applicant-drawer__avatar" aria-hidden="true">
+                  {(selected.full_name || '?')
+                    .split(' ')
+                    .filter(Boolean)
+                    .map((part) => part[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </span>
+                <div className="applicant-drawer__copy">
+                  <span className="eyebrow"><span className="dot" /> Applicant</span>
+                  <h3>{selected.full_name}</h3>
+                  <p>{selected.vacancy_title} · {selected.specialty || 'Specialty not set'}</p>
+                </div>
               </div>
               <button
                 type="button"
@@ -353,7 +364,7 @@ export default function ClinicApplicationsProfessional() {
                 application={selected}
                 onSaved={applyUpdate}
               />
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSelected(null)}>
+              <button type="button" className="btn btn--ghost btn--sm applicant-drawer__close" onClick={() => setSelected(null)}>
                 Close
               </button>
             </div>

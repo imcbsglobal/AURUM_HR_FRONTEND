@@ -41,7 +41,7 @@ function Credential({ label, value, onCopy }) {
     <div className="credentials-modal__row">
       <span>{label}</span>
       <code>{value}</code>
-      <button type="button" onClick={onCopy}>Copy</button>
+      <button type="button" onClick={onCopy} aria-label={`Copy ${label}`}><Icon name="copy" size={13} /> Copy</button>
     </div>
   )
 }

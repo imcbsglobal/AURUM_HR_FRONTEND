@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { applicationsApi } from '../../api'
 import Icon from '../../components/ui/Icon'
+import DatePicker from '../../components/ui/DatePicker'
 import { readSession } from '../../lib/session'
 import { useToast } from '../../components/ui/Toast'
 
@@ -71,22 +72,34 @@ export default function InterviewScheduleForm({ application, onSaved }) {
   return (
     <section className="app-schedule">
       <div className="app-schedule__head">
+        <span className="app-schedule__icon"><Icon name="calendar" size={17} /></span>
         <div>
-          <h4>Schedule interview</h4>
+          <h4>{application.scheduled ? 'Reschedule interview' : 'Schedule interview'}</h4>
           <p>Set a slot for {application.full_name}</p>
         </div>
+        {application.scheduled && <span className="app-schedule__badge">Scheduled</span>}
       </div>
       <form className="app-schedule__form" onSubmit={save}>
-        <label>
-          <span>Date</span>
-          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-        </label>
-        <label>
-          <span>Time</span>
-          <input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
+        <div className="app-schedule__field app-schedule__field--date">
+          <span className="app-schedule__label">Date</span>
+          <DatePicker
+            value={date}
+            onChange={setDate}
+            placeholder="Choose interview date"
+            hint="Pick a day that works for the clinic"
+            eyebrow="INTERVIEW DATE"
+            footerText="The interview will be set for this day"
+          />
+        </div>
+        <label className="app-schedule__field app-schedule__field--time">
+          <span className="app-schedule__label">Time</span>
+          <span className="app-schedule__time">
+            <span className="app-schedule__time-icon"><Icon name="clock" size={16} /></span>
+            <input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
+          </span>
         </label>
         <label className="app-schedule__note">
-          <span>Note</span>
+          <span className="app-schedule__label">Note</span>
           <input
             type="text"
             value={note}

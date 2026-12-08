@@ -20,10 +20,13 @@ function ClinicOnboarding({ clinicProfile, user, session, name, verified, verifi
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (clinicProfile?.clinic_name && (!clinicProfile.address || !clinicProfile.city || !clinicProfile.licence_number || !clinicProfile.documents_count)) {
-      setOpen(true)
-    }
-  }, [clinicProfile?.clinic_name, clinicProfile?.address, clinicProfile?.city, clinicProfile?.licence_number])
+    const needsSetup = Boolean(
+      !verified
+      && clinicProfile?.clinic_name
+      && (!clinicProfile.address || !clinicProfile.city || !clinicProfile.licence_number || !clinicProfile.documents_count),
+    )
+    setOpen(needsSetup)
+  }, [verified, clinicProfile?.clinic_name, clinicProfile?.address, clinicProfile?.city, clinicProfile?.licence_number, clinicProfile?.documents_count])
 
   if (!open) return null
 

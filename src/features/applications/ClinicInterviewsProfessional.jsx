@@ -356,14 +356,6 @@ export default function ClinicInterviewsProfessional() {
                         >
                           <Icon name="eye" size={12} />
                         </button>
-                        <button 
-                          type="button" 
-                          className="btn-action-professional btn-reschedule-professional"
-                          onClick={() => setSelected(item)}
-                          aria-label={`Reschedule ${item.full_name}`}
-                        >
-                          <Icon name="calendar" size={12} />
-                        </button>
                       </div>
                     </td>
                   </tr>

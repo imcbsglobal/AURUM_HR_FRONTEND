@@ -27,6 +27,7 @@ import './styles/toast.css'
 import './styles/landing-chat.css'
 import './styles/clinic-details-polish.css'
 import './styles/brand-theme.css'
+import './styles/minimal-ui.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

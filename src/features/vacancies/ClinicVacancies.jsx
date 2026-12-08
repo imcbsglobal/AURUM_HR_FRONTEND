@@ -1,12 +1,61 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import Icon from '../../components/ui/Icon'
-import { vacanciesApi } from '../../api'
+import { applicationsApi, vacanciesApi } from '../../api'
 import { readSession } from '../../lib/session'
 import VacancyForm from './VacancyForm'
 import { useToast } from '../../components/ui/Toast.jsx'
 import { TablePagination, useTablePagination } from '../../components/ui/TablePagination'
 import { request } from '../../api/client'
+
+const MATCH_STOP_WORDS = new Set([
+  'and', 'the', 'for', 'with', 'from', 'this', 'that', 'your', 'our', 'role', 'job',
+  'years', 'year', 'experience', 'will', 'have', 'has', 'are', 'you', 'clinic',
+])
+
+function matchKeywords(value) {
+  return [...new Set(
+    String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9+#.]+/g, ' ')
+      .split(/\s+/)
+      .filter((word) => word.length > 2 && !MATCH_STOP_WORDS.has(word) && !/^\d+$/.test(word)),
+  )]
+}
+
+function formatExpiryDate(value) {
+  if (!value) return 'No expiry'
+  const [year, month, day] = String(value).split('-').map(Number)
+  const date = year && month && day ? new Date(year, month - 1, day) : new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'No expiry'
+    : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+function scoreApplication(vacancy, application) {
+  const requiredKeywords = matchKeywords(`${vacancy.title} ${vacancy.specialty} ${vacancy.description}`)
+  const candidateText = `${application.specialty} ${application.education} ${application.skills} ${application.summary}`.toLowerCase()
+  const matchedKeywords = requiredKeywords.filter((keyword) => candidateText.includes(keyword))
+  const missingKeywords = requiredKeywords.filter((keyword) => !matchedKeywords.includes(keyword))
+  const keywordScore = requiredKeywords.length ? (matchedKeywords.length / requiredKeywords.length) * 100 : 0
+  const roleScore = application.specialty && vacancy.specialty
+    && (application.specialty.toLowerCase().includes(vacancy.specialty.toLowerCase())
+      || vacancy.specialty.toLowerCase().includes(application.specialty.toLowerCase())) ? 100 : 0
+  const requiredExperience = Number(vacancy.experience_years) || 0
+  const candidateExperience = Number(application.experience_years) || 0
+  const experienceScore = requiredExperience === 0
+    ? 100
+    : Math.min(100, (candidateExperience / requiredExperience) * 100)
+
+  return {
+    ...application,
+    matchedKeywords,
+    missingKeywords,
+    score: Math.round(keywordScore * 0.7 + roleScore * 0.2 + experienceScore * 0.1),
+    roleMatched: roleScore === 100,
+    experienceMatched: candidateExperience >= requiredExperience,
+  }
+}
 
 export default function ClinicVacancies() {
   const { pushToast } = useToast()
@@ -21,6 +70,12 @@ export default function ClinicVacancies() {
   const [qrOpen, setQrOpen] = useState(false)
   const [qrEnabled, setQrEnabled] = useState(true)
   const [qrLoading, setQrLoading] = useState(false)
+  const [matchingVacancy, setMatchingVacancy] = useState(null)
+  const [deletingVacancy, setDeletingVacancy] = useState(null)
+  const [matchApplications, setMatchApplications] = useState([])
+  const [matchLoading, setMatchLoading] = useState(false)
+  const [matchError, setMatchError] = useState('')
+  const [minimumMatch, setMinimumMatch] = useState(50)
 
   // Get clinic profile ID from session (user.profile.id is the clinic profile ID)
   const session = readSession()
@@ -102,6 +157,30 @@ export default function ClinicVacancies() {
     setFormOpen(true)
   }
 
+  const openMatchPanel = async (vacancy) => {
+    const activeSession = readSession()
+    setMatchingVacancy(vacancy)
+    setMatchApplications([])
+    setMatchError('')
+    setMatchLoading(true)
+    try {
+      const applications = await applicationsApi.listClinic(activeSession?.token)
+      setMatchApplications(applications.filter((application) => application.vacancy_id === vacancy.id))
+    } catch (requestError) {
+      setMatchError(requestError.message || 'Could not load candidate CVs.')
+    } finally {
+      setMatchLoading(false)
+    }
+  }
+
+  const scoredApplications = useMemo(() => {
+    if (!matchingVacancy) return []
+    return matchApplications
+      .map((application) => scoreApplication(matchingVacancy, application))
+      .sort((a, b) => b.score - a.score)
+      .filter((application) => application.score >= minimumMatch)
+  }, [matchingVacancy, matchApplications, minimumMatch])
+
   const closeForm = () => {
     setFormOpen(false)
     setEditing(null)
@@ -147,6 +226,7 @@ export default function ClinicVacancies() {
       pushToast(msg, 'error')
     } finally {
       setBusy(false)
+      setDeletingVacancy(null)
     }
   }
 
@@ -204,21 +284,157 @@ export default function ClinicVacancies() {
         </div>
       )}
 
-      {/* QR Code Section - always visible when clinic has profile */}
+      {matchingVacancy && !formOpen && (
+        <div className="vacancy-drawer-backdrop" onMouseDown={() => setMatchingVacancy(null)}>
+          <aside
+            className="vacancy-drawer vacancy-drawer--match"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vacancy-match-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <header className="vacancy-drawer__head">
+              <div>
+                <span className="eyebrow"><span className="dot" /> Candidate matching</span>
+                <h3 id="vacancy-match-title">{matchingVacancy.title}</h3>
+                <p>{matchingVacancy.specialty} · {matchingVacancy.experience_years}+ years experience</p>
+              </div>
+              <button type="button" className="vacancy-drawer__close" onClick={() => setMatchingVacancy(null)} aria-label="Close candidate matching">
+                <Icon name="close" size={18} />
+              </button>
+            </header>
+
+            <section className="vacancy-match-settings" aria-label="Candidate match settings">
+              <div className="vacancy-match-settings__label">
+                <strong>Minimum resume match</strong>
+                <output>{minimumMatch}%</output>
+              </div>
+              <input
+                className="vacancy-match-range"
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value={minimumMatch}
+                onChange={(event) => setMinimumMatch(Number(event.target.value))}
+                aria-label="Minimum resume match percentage"
+              />
+              <div className="vacancy-match-range__scale"><span>0%</span><span>100%</span></div>
+              <p>Matches compare the role, specialty, description keywords, skills, education and experience.</p>
+            </section>
+
+            {matchError && <p className="auth__error" role="alert">{matchError}</p>}
+            {matchLoading ? (
+              <div className="vacancy-match-empty"><Icon name="refresh" size={20} /><span>Checking available CVs…</span></div>
+            ) : scoredApplications.length === 0 ? (
+              <div className="vacancy-match-empty">
+                <Icon name="users" size={24} />
+                <strong>No candidates at {minimumMatch}% or above</strong>
+                <span>Lower the minimum match to see more shared CVs.</span>
+              </div>
+            ) : (
+              <div className="vacancy-match-list">
+                <div className="vacancy-match-list__summary">{scoredApplications.length} candidate{scoredApplications.length === 1 ? '' : 's'} match this role</div>
+                {scoredApplications.map((application) => (
+                  <article className="vacancy-match-card" key={application.id}>
+                    <div className="vacancy-match-card__head">
+                      <div>
+                        <strong>{application.full_name}</strong>
+                        <small>{application.specialty || 'Specialty not specified'} · {application.experience_years || 0} yrs · {application.location || 'Location not specified'}</small>
+                      </div>
+                      <span className="vacancy-match-score">{application.score}%</span>
+                    </div>
+                    <div className="vacancy-match-card__checks">
+                      <span className={application.roleMatched ? 'is-matched' : ''}><Icon name={application.roleMatched ? 'check' : 'alert'} size={12} /> Role</span>
+                      <span className={application.experienceMatched ? 'is-matched' : ''}><Icon name={application.experienceMatched ? 'check' : 'alert'} size={12} /> Experience</span>
+                      <span className={application.cv_url ? 'is-matched' : ''}><Icon name={application.cv_url ? 'check' : 'alert'} size={12} /> CV available</span>
+                    </div>
+                    <div className="vacancy-match-keywords">
+                      <span className="vacancy-match-keywords__label">Keyword comparison</span>
+                      <div>
+                        {application.matchedKeywords.slice(0, 8).map((keyword) => <span className="is-matched" key={`matched-${keyword}`}><Icon name="check" size={11} /> {keyword}</span>)}
+                        {application.missingKeywords.slice(0, 4).map((keyword) => <span key={`missing-${keyword}`}>{keyword}</span>)}
+                      </div>
+                    </div>
+                    <div className="vacancy-match-card__actions">
+                      {application.cv_url ? <a className="btn btn--ghost btn--sm" href={application.cv_url} target="_blank" rel="noreferrer"><Icon name="file" size={13} /> View CV</a> : <span className="vacancy-match-no-cv">No CV uploaded</span>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+
+      {deletingVacancy && (
+        <div className="vacancy-confirm-backdrop" role="presentation" onMouseDown={() => !busy && setDeletingVacancy(null)}>
+          <section
+            className="vacancy-confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-vacancy-title"
+            aria-describedby="delete-vacancy-copy"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="vacancy-confirm-dialog__icon"><Icon name="alert" size={22} /></div>
+            <h3 id="delete-vacancy-title">Delete this vacancy?</h3>
+            <p id="delete-vacancy-copy">
+              <strong>{deletingVacancy.title}</strong> will be permanently removed. This action cannot be undone.
+            </p>
+            <div className="vacancy-confirm-dialog__actions">
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDeletingVacancy(null)} disabled={busy}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn--danger btn--sm" onClick={() => remove(deletingVacancy)} disabled={busy}>
+                {busy ? 'Deleting…' : 'Delete vacancy'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {!formOpen && (
+        <div className="vacancy-toolbar">
+          <div className="vacancy-toolbar__title">
+            <h2>Vacancies</h2>
+            <p>
+              {vacancies.length} {vacancies.length === 1 ? 'role' : 'roles'}
+              {publishedCount ? ` · ${publishedCount} published` : ''}
+            </p>
+            <span className="vacancy-toolbar__hint"><Icon name="target" size={12} /> Select “Match CVs” on any role to find suitable candidates</span>
+          </div>
+          <button type="button" className="btn btn--brand btn--sm" onClick={openCreate}>
+            <Icon name="plus" size={15} />
+            Create vacancy
+          </button>
+        </div>
+      )}
+
+      {/* Direct apply QR — compact card */}
       {clinicProfileId && !formOpen && (
         <section className="vacancy-qr-section">
           <div className="vacancy-qr-card">
-            <div className="vacancy-qr__header">
-              <div className="vacancy-qr__info">
-                <span className="eyebrow"><span className="dot" /> Share with candidates</span>
-                <h3>QR Code for Direct Applications</h3>
-                <p>Candidates scan to apply instantly — no account needed.</p>
+            <div className="vacancy-qr__bar">
+              <div className="vacancy-qr__lead">
+                <span className="vacancy-qr__dot" />
+                <div className="vacancy-qr__lead-text">
+                  <strong>Direct apply QR</strong>
+                  <small>Candidates scan to apply — no account needed.</small>
+                </div>
               </div>
-              <div className="vacancy-qr__header-actions">
-                <button type="button" className="btn btn--brand btn--sm" onClick={openCreate}>
-                  <Icon name="plus" size={16} />
-                  Create job
-                </button>
+              <div className="vacancy-qr__bar-actions">
+                <label className="qr-toggle">
+                  <input
+                    type="checkbox"
+                    checked={qrEnabled}
+                    onChange={toggleQr}
+                    disabled={qrLoading}
+                    aria-label="Enable or disable the direct-apply QR code"
+                  />
+                  <span className="qr-toggle__slider" />
+                  <span className="qr-toggle__label">{qrEnabled ? 'Enabled' : 'Disabled'}</span>
+                </label>
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
@@ -227,142 +443,122 @@ export default function ClinicVacancies() {
                   aria-controls="qr-content"
                   disabled={!qrEnabled}
                 >
-                  {qrOpen ? 'Hide QR' : 'Show QR'} <Icon name={qrOpen ? 'eye-off' : 'eye'} size={14} />
+                  {qrOpen ? 'Hide' : 'Show'} QR
+                  <Icon name={qrOpen ? 'eye-off' : 'eye'} size={14} />
                 </button>
-                <label className="qr-toggle">
-                  <input
-                    type="checkbox"
-                    checked={qrEnabled}
-                    onChange={toggleQr}
-                    disabled={qrLoading}
-                    aria-label="Enable/disable QR code for direct applications"
-                  />
-                  <span className="qr-toggle__slider" />
-                  <span className="qr-toggle__label">{qrEnabled ? 'Enabled' : 'Disabled'}</span>
-                </label>
               </div>
             </div>
 
             {!qrEnabled ? (
               <div className="vacancy-qr__disabled">
-                <Icon name="lock" size={24} />
+                <Icon name="lock" size={18} />
                 <div>
                   <strong>QR code is disabled</strong>
-                  <p>Enable the toggle above to allow candidates to scan and apply directly.</p>
+                  <p>Enable it to let candidates scan and apply directly.</p>
                 </div>
               </div>
             ) : (
-              <>
-                {qrOpen && (
-                  <div id="qr-content" className="vacancy-qr__content">
-                    <div className="vacancy-qr__code-wrap">
-                      <div className="vacancy-qr__code-inner">
-                        <QRCodeSVG
-                          value={applyUrl}
-                          size={200}
-                          level="M"
-                          includeMargin={true}
-                          shape="square"
-                        />
-                      </div>
-                      <div className="vacancy-qr__badge">
-                        <Icon name="phone" size={14} />
-                        <span>Scan to apply</span>
-                      </div>
+              qrOpen && (
+                <div id="qr-content" className="vacancy-qr__body">
+                  <div className="vacancy-qr__code-wrap">
+                    <div className="vacancy-qr__code-inner">
+                      <QRCodeSVG
+                        value={applyUrl}
+                        size={124}
+                        level="M"
+                        includeMargin={true}
+                        shape="square"
+                      />
                     </div>
-                    <div className="vacancy-qr__details">
-                      <div className="vacancy-qr__url">
-                        <label>Direct link:</label>
-                        <div className="vacancy-qr__url-row">
-                          <code>{applyUrl}</code>
-                          <button
-                            type="button"
-                            className="btn btn--ghost btn--sm"
-                            onClick={async () => {
-                              await navigator.clipboard.writeText(applyUrl)
-                              pushToast('Link copied to clipboard!', 'success')
-                            }}
-                            aria-label="Copy link"
-                          >
-                            <Icon name="copy" size={14} /> Copy
-                          </button>
-                        </div>
-                      </div>
-                      <div className="vacancy-qr__steps">
-                        <h4>How it works</h4>
-                        <ol>
-                          <li>
-                            <span className="vacancy-qr__step-num">1</span>
-                            <span>Display this QR code on your notice board, website, or social media</span>
-                          </li>
-                          <li>
-                            <span className="vacancy-qr__step-num">2</span>
-                            <span>Candidates scan with their phone camera — no app needed</span>
-                          </li>
-                          <li>
-                            <span className="vacancy-qr__step-num">3</span>
-                            <span>They see your open vacancies and apply instantly with CV upload</span>
-                          </li>
-                          <li>
-                            <span className="vacancy-qr__step-num">4</span>
-                            <span>You receive applications in your <strong>Applicants</strong> tab</span>
-                          </li>
-                        </ol>
-                      </div>
-                      <div className="vacancy-qr__tip">
-                        <Icon name="info" size={16} />
-                        <span>Only <strong>Published</strong> vacancies from <strong>Verified</strong> clinics appear to candidates.</span>
-                      </div>
-                      <div className="vacancy-qr__actions">
+                    <span className="vacancy-qr__scan">
+                      <Icon name="phone" size={12} /> Scan to apply
+                    </span>
+                  </div>
+                  <div className="vacancy-qr__details">
+                    <div className="vacancy-qr__url">
+                      <span>Direct link</span>
+                      <div className="vacancy-qr__url-row">
+                        <code>{applyUrl}</code>
                         <button
                           type="button"
-                          className="btn btn--brand"
+                          className="btn btn--ghost btn--sm"
                           onClick={async () => {
                             await navigator.clipboard.writeText(applyUrl)
                             pushToast('Link copied to clipboard!', 'success')
                           }}
+                          aria-label="Copy link"
                         >
-                          <Icon name="copy" size={16} /> Copy link to share
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn--ghost"
-                          onClick={() => {
-                            const printWindow = window.open('', '_blank')
-                            printWindow.document.write(`
-                              <html>
-                                <head>
-                                  <title>QR Code - ${session?.user?.profile?.clinic_name || 'Clinic'}</title>
-                                  <style>
-                                    body { font-family: system-ui; display: flex; flex-direction: column; align-items: center; padding: 40px; margin: 0; }
-                                    .qr-print { text-align: center; }
-                                    .qr-print h1 { margin: 0 0 8px; color: #1a1208; font-size: 1.5rem; }
-                                    .qr-print p { color: #888; margin: 0 0 24px; }
-                                    .qr-print svg { border: 1px solid #ebebeb; border-radius: 12px; padding: 20px; background: #fff; }
-                                    .qr-print .tagline { margin-top: 16px; color: #666; font-size: 0.9rem; }
-                                  </style>
-                                </head>
-                                <body>
-                                  <div class="qr-print">
-                                    <h1>${session?.user?.profile?.clinic_name || 'Clinic'}</h1>
-                                    <p>Scan to apply for open positions</p>
-                                    <div>${document.querySelector('#qr-content .vacancy-qr__code-inner')?.innerHTML || ''}</div>
-                                    <p class="tagline">Powered by AURUM HR</p>
-                                  </div>
-                                  <script>window.onload = () => window.print()</script>
-                                </body>
-                              </html>
-                            `)
-                            printWindow.document.close()
-                          }}
-                        >
-                          <Icon name="printer" size={16} /> Print QR
+                          <Icon name="copy" size={13} />
                         </button>
                       </div>
                     </div>
+                    <ul className="vacancy-qr__steps">
+                      <li>
+                        <span className="vacancy-qr__step-num">1</span>
+                        <span>Display the QR on your notice board or website.</span>
+                      </li>
+                      <li>
+                        <span className="vacancy-qr__step-num">2</span>
+                        <span>Candidates scan with their phone — no app needed.</span>
+                      </li>
+                      <li>
+                        <span className="vacancy-qr__step-num">3</span>
+                        <span>Applications arrive in your <strong>Applicants</strong> tab.</span>
+                      </li>
+                    </ul>
+                    <div className="vacancy-qr__tip">
+                      <Icon name="info" size={13} />
+                      <span>Only <strong>Published</strong> roles from <strong>Verified</strong> clinics appear to candidates.</span>
+                    </div>
+                    <div className="vacancy-qr__actions">
+                      <button
+                        type="button"
+                        className="btn btn--brand btn--sm"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(applyUrl)
+                          pushToast('Link copied to clipboard!', 'success')
+                        }}
+                      >
+                        <Icon name="copy" size={13} /> Copy link
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => {
+                          const printWindow = window.open('', '_blank')
+                          printWindow.document.write(`
+                            <html>
+                              <head>
+                                <title>QR Code - ${session?.user?.profile?.clinic_name || 'Clinic'}</title>
+                                <style>
+                                  body { font-family: system-ui; display: flex; flex-direction: column; align-items: center; padding: 40px; margin: 0; }
+                                  .qr-print { text-align: center; }
+                                  .qr-print h1 { margin: 0 0 8px; color: #1a1208; font-size: 1.5rem; }
+                                  .qr-print p { color: #888; margin: 0 0 24px; }
+                                  .qr-print svg { border: 1px solid #ebebeb; border-radius: 12px; padding: 20px; background: #fff; }
+                                  .qr-print .tagline { margin-top: 16px; color: #666; font-size: 0.9rem; }
+                                </style>
+                              </head>
+                              <body>
+                                <div class="qr-print">
+                                  <h1>${session?.user?.profile?.clinic_name || 'Clinic'}</h1>
+                                  <p>Scan to apply for open positions</p>
+                                  <div>${document.querySelector('#qr-content .vacancy-qr__code-inner')?.innerHTML || ''}</div>
+                                  <p class="tagline">Powered by AURUM HR</p>
+                                </div>
+                                <script>window.onload = () => window.print()</script>
+                              </body>
+                            </html>
+                          `)
+                          printWindow.document.close()
+                        }}
+                      >
+                        <Icon name="printer" size={13} /> Print QR
+                      </button>
+                    </div>
                   </div>
-                )}
-              </>
+                </div>
+              )
             )}
           </div>
         </section>
@@ -430,12 +626,13 @@ export default function ClinicVacancies() {
                 <th>Experience</th>
                 <th>Status</th>
                 <th>Posted</th>
+                <th>Expiry date</th>
                 <th aria-label="Actions" />
               </tr>
             </thead>
             <tbody>
               {pagination.pageRows.map((vacancy, index) => (
-                <tr key={vacancy.id}>
+                <tr key={vacancy.id} className="vacancy-table__clickable-row" onClick={() => openMatchPanel(vacancy)}>
                   <td className="table-number">{pagination.start + index + 1}</td>
                   <td>
                     <div className="vacancy-table__role">
@@ -458,18 +655,29 @@ export default function ClinicVacancies() {
                     </span>
                   </td>
                   <td>{vacancy.posted}</td>
+                  <td className={vacancy.expiry_date ? 'vacancy-table__expiry' : 'vacancy-table__expiry is-empty'}>
+                    {formatExpiryDate(vacancy.expiry_date)}
+                  </td>
                   <td>
                     <div className="vacancy-item__actions">
-                      <button type="button" className="link-arrow" onClick={() => openEdit(vacancy)}>
+                      <button type="button" className="link-arrow" onClick={(event) => { event.stopPropagation(); openEdit(vacancy) }}>
                         Edit
                       </button>
                       <button
                         type="button"
                         className="link-arrow link-arrow--danger"
-                        onClick={() => remove(vacancy)}
+                        onClick={(event) => { event.stopPropagation(); setDeletingVacancy(vacancy) }}
                         disabled={busy}
                       >
                         Delete
+                      </button>
+                      <button
+                        type="button"
+                        className="link-arrow link-arrow--match"
+                        onClick={(event) => { event.stopPropagation(); openMatchPanel(vacancy) }}
+                        aria-label={`Match candidate CVs for ${vacancy.title}`}
+                      >
+                        <Icon name="target" size={13} /> Match CVs
                       </button>
                     </div>
                   </td>

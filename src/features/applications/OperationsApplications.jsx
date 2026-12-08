@@ -9,19 +9,6 @@ import { TablePagination, useTablePagination } from '../../components/ui/TablePa
 
 const FILTERS = ['All', 'Pending', 'Shared', 'Declined']
 
-function PageHead({ eyebrow, title, description, actions }) {
-  return (
-    <header className="ops2-page-head ops2-page-head--hero">
-      <div>
-        <span className="ops2-eyebrow">{eyebrow}</span>
-        <h1>{title}</h1>
-        {description && <p>{description}</p>}
-      </div>
-      {actions && <div className="ops2-page-head__actions">{actions}</div>}
-    </header>
-  )
-}
-
 export default function OperationsApplications() {
   const { pushToast } = useToast()
   const [applications, setApplications] = useState([])
@@ -110,12 +97,6 @@ export default function OperationsApplications() {
 
   return (
     <div className="app-page app-page--artifact">
-      <PageHead
-        eyebrow="Hiring desk"
-        title="Applications"
-        description="Review candidate submissions and share consented profiles with clinics."
-      />
-
       <section className="app-summary" aria-label="Application summary">
         <article className="app-summary__card app-summary__card--orange"><span>All applications</span><strong>{counts.All}</strong><small>Total submissions</small></article>
         <article className="app-summary__card app-summary__card--amber"><span>Pending review</span><strong>{counts.Pending}</strong><small>Need your attention</small></article>

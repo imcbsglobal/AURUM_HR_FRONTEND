@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { API_BASE_URL } from '../../api'
 import Icon from '../../components/ui/Icon'
 import { useToast } from '../../components/ui/Toast'
@@ -73,6 +72,7 @@ export default function Directory({ type }) {
     clinicLoading, clinicError, candidateLoading, candidateError,
     refreshClinics, refreshCandidates,
     verifyClinic,
+    createClinic, updateClinic, deleteClinic,
   } = useOperations()
   const { pushToast } = useToast()
 
@@ -87,6 +87,17 @@ export default function Directory({ type }) {
   const [previewDocument, setPreviewDocument] = useState(null)
   const [previewSource, setPreviewSource] = useState('')
   const [previewError, setPreviewError] = useState('')
+  const [createOpen, setCreateOpen] = useState(false)
+  const [createBusy, setCreateBusy] = useState(false)
+  const [createError, setCreateError] = useState('')
+  const [showClinicPassword, setShowClinicPassword] = useState(false)
+  const [editingClinicId, setEditingClinicId] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [clinicForm, setClinicForm] = useState({
+    clinic_name: '', contact_name: '', username: '', email: '', password: '',
+    phone: '', address: '', city: '', licence_number: '',
+  })
 
   useEffect(() => {
     if (!previewDocument) {
@@ -150,6 +161,57 @@ export default function Directory({ type }) {
     }
   }
 
+  function updateClinicField(event) {
+    const { name, value } = event.target
+    setClinicForm((current) => ({ ...current, [name]: value }))
+  }
+
+  async function submitCreateClinic(event) {
+    event.preventDefault()
+    setCreateError('')
+    setCreateBusy(true)
+    try {
+      if (editingClinicId) await updateClinic(editingClinicId, clinicForm)
+      else await createClinic(clinicForm)
+      setCreateOpen(false)
+      setEditingClinicId(null)
+      setClinicForm({ clinic_name: '', contact_name: '', username: '', email: '', password: '', phone: '', address: '', city: '', licence_number: '' })
+      pushToast(editingClinicId ? 'Clinic account updated.' : 'Clinic account created. It can use username/password now and Google sign-in with this email.', 'success')
+    } catch (error) {
+      setCreateError(error.message || 'Could not create the clinic account.')
+    } finally {
+      setCreateBusy(false)
+    }
+  }
+
+  function openEditClinic(item) {
+    setOpenId(null)
+    setCreateError('')
+    setShowClinicPassword(false)
+    setEditingClinicId(item.id)
+    setClinicForm({
+      clinic_name: item.name || '', contact_name: item.contact || '', username: item.username || '',
+      email: item.email || '', password: '', phone: item.phone === 'â€”' ? '' : (item.phone || ''),
+      address: item.address || '', city: item.city === 'â€”' ? '' : (item.city || ''), licence_number: item.licence === 'â€”' ? '' : (item.licence || ''),
+    })
+    setCreateOpen(true)
+  }
+
+  async function confirmDeleteClinic() {
+    if (!deleteTarget) return
+    setDeleteBusy(true)
+    try {
+      await deleteClinic(deleteTarget.id)
+      setDeleteTarget(null)
+      setOpenId(null)
+      pushToast('Clinic account and its clinic data were deleted.', 'success')
+    } catch (error) {
+      pushToast(error.message || 'Could not delete this clinic account.', 'error')
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
+
   function openRejectDialog(item) {
     setOpenId(null)
     setVerifyError('')
@@ -188,8 +250,6 @@ export default function Directory({ type }) {
   const pagination = useTablePagination(visible)
 
   const title   = isClinic ? 'Clinics' : 'Candidates'
-  const oppLink = isClinic ? '/operations/candidates' : '/operations/clinics'
-  const oppLabel = isClinic ? 'View candidates' : 'View clinics'
   const verifiedCount = rows.filter((item) => item.status === 'Verified').length
   const pendingCount = rows.filter((item) => item.status === 'Pending').length
   const rejectedCount = rows.filter((item) => item.status === 'Rejected').length
@@ -199,22 +259,6 @@ export default function Directory({ type }) {
 
   return (
     <div className={`dir-page dir-page--artifact dir-page--${type}`}>
-      {/* ── Page header ── */}
-      <div className="dir-head">
-        <div>
-          <h1 className="dir-head__title">{title}</h1>
-          <p className="dir-head__sub">
-            {isClinic
-              ? 'Every registered clinic, with the contact details on file.'
-              : 'Every registered candidate profile, with the details needed to shortlist them.'}
-          </p>
-        </div>
-        <Link className="dir-head__btn" to={oppLink}>
-          {oppLabel}
-          <Icon name="arrow" size={14} />
-        </Link>
-      </div>
-
       {/* ── Table card ── */}
       <section className="dir-summary" aria-label={`${title} summary`}>
         <article className="dir-summary__card dir-summary__card--orange">
@@ -262,6 +306,11 @@ export default function Directory({ type }) {
             ))}
           </div>
           <span className="dir-count">{visible.length} {visible.length === 1 ? 'record' : 'records'}</span>
+          {isClinic && (
+            <button type="button" className="dir-btn dir-btn--primary" onClick={() => { setCreateError(''); setCreateOpen(true) }}>
+              <Icon name="plus" size={14} /> Add clinic
+            </button>
+          )}
         </div>
 
         {/* Loading */}
@@ -299,7 +348,8 @@ export default function Directory({ type }) {
                     <th>Location</th>
                     <th>{isClinic ? 'Primary contact' : 'Specialty'}</th>
                     <th>Status</th>
-                    <th>Action</th>
+                          <th>Action</th>
+                          {isClinic && <><th>Edit</th><th>Delete</th></>}
                   </tr>
                 </thead>
                 <tbody>
@@ -379,6 +429,7 @@ export default function Directory({ type }) {
                             )}
                           </td>
                           <td>
+                            <div className="dir-action-group">
                             <button
                               type="button"
                               className="dir-btn"
@@ -387,13 +438,18 @@ export default function Directory({ type }) {
                             >
                               {openId === item.id ? 'Hide' : 'Details'}
                             </button>
+                            </div>
                           </td>
+                          {isClinic && <>
+                            <td>{item.operations_managed ? <button type="button" className="dir-btn dir-btn--ghost dir-btn--icon-action" onClick={() => openEditClinic(item)} aria-label={`Edit ${item.name}`} title="Edit clinic"><Icon name="edit" size={14} /></button> : <span className="dir-cell-muted">—</span>}</td>
+                            <td>{item.operations_managed ? <button type="button" className="dir-btn dir-btn--danger dir-btn--icon-action" onClick={() => setDeleteTarget(item)} aria-label={`Delete ${item.name}`} title="Delete clinic"><Icon name="trash" size={14} /></button> : <span className="dir-cell-muted">—</span>}</td>
+                          </>}
                         </tr>
 
                         {/* Detail panel */}
                         {false && openId === item.id && (
                           <tr className="dir-detail-row">
-                            <td colSpan={6}>
+                            <td colSpan={isClinic ? 8 : 6}>
                               <div className="dir-detail">
                                 <div className="dir-detail__head">
                                   <div className="dir-row-name">
@@ -538,6 +594,10 @@ export default function Directory({ type }) {
                     </div>
                   </div>
                 )}
+                {selectedItem.operations_managed && <div className="dir-modal__actions">
+                  <button type="button" className="dir-btn dir-btn--ghost" onClick={() => openEditClinic(selectedItem)}><Icon name="edit" size={14} /> Edit clinic</button>
+                  <button type="button" className="dir-btn dir-btn--danger" onClick={() => setDeleteTarget(selectedItem)}><Icon name="trash" size={14} /> Delete clinic account</button>
+                </div>}
               </>
             ) : (
               <>
@@ -573,6 +633,53 @@ export default function Directory({ type }) {
                 )}
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {createOpen && (
+        <div className="dir-modal" role="presentation">
+          <form className="dir-modal__dialog dir-create-dialog" role="dialog" aria-modal="true" onSubmit={submitCreateClinic} onClick={(event) => event.stopPropagation()}>
+            <div className="dir-detail__head">
+              <div><span className="dir-modal__eyebrow">Operations access</span><h2 className="dir-modal__title">{editingClinicId ? 'Edit clinic account' : 'Add clinic account'}</h2></div>
+              <button type="button" className="dir-btn dir-btn--ghost" onClick={() => { setCreateOpen(false); setEditingClinicId(null) }} disabled={createBusy}>Close</button>
+            </div>
+            <p className="dir-modal__copy">{editingClinicId ? 'Update the clinic details or leave the password blank to keep the current password.' : 'Create one clinic login. The email can later be linked to Google sign-in, while the username and password work immediately.'}</p>
+            <div className="dir-create-grid">
+              {[['clinic_name', 'Clinic name', true], ['contact_name', 'Contact person', false], ['email', 'Google / email address', true], ['password', 'Temporary password', true], ['phone', 'Mobile number', false], ['city', 'City', false], ['licence_number', 'Licence number', false]].map(([name, label, required]) => (
+                <label key={name} className={name === 'address' ? 'dir-create-field dir-create-field--wide' : 'dir-create-field'}>
+                  <span>{label}{required && !(editingClinicId && name === 'password') ? ' *' : ''}</span>
+                  <span className={name === 'password' ? 'dir-password-control' : undefined}>
+                    <input name={name} type={name === 'password' && !showClinicPassword ? 'password' : 'text'} value={clinicForm[name]} onChange={updateClinicField} required={required && !(editingClinicId && name === 'password')} minLength={name === 'password' && clinicForm[name] ? 8 : undefined} autoComplete={name === 'password' ? 'new-password' : 'off'} disabled={editingClinicId && name === 'email'} aria-disabled={editingClinicId && name === 'email'} title={editingClinicId && name === 'email' ? 'Google/email address cannot be changed after creation.' : undefined} />
+                    {name === 'password' && (
+                      <button
+                        type="button"
+                        className="dir-password-toggle"
+                        onClick={() => setShowClinicPassword((visible) => !visible)}
+                        aria-label={showClinicPassword ? 'Hide temporary password' : 'Show temporary password'}
+                        title={showClinicPassword ? 'Hide password' : 'Show password'}
+                      >
+                        <Icon name={showClinicPassword ? 'eye-off' : 'eye'} size={16} />
+                      </button>
+                    )}
+                  </span>
+                </label>
+              ))}
+              <label className="dir-create-field dir-create-field--wide"><span>Company address</span><input name="address" value={clinicForm.address} onChange={updateClinicField} /></label>
+            </div>
+            {createError && <p className="dir-reject-error" role="alert">{createError}</p>}
+            <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => { setCreateOpen(false); setEditingClinicId(null) }} disabled={createBusy}>Cancel</button><button type="submit" className="dir-btn dir-btn--primary" disabled={createBusy}>{createBusy ? 'Saving…' : editingClinicId ? 'Save changes' : 'Create clinic'}</button></div>
+          </form>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="dir-modal" role="presentation" onClick={() => !deleteBusy && setDeleteTarget(null)}>
+          <div className="dir-modal__dialog dir-confirm-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+            <span className="dir-modal__eyebrow dir-modal__eyebrow--danger">Permanent action</span>
+            <h2 className="dir-modal__title">Delete {deleteTarget.name}?</h2>
+            <p className="dir-modal__copy">This removes the clinic login, profile, vacancies, documents, and applications. AURUM superuser accounts are protected and are not affected.</p>
+            <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => setDeleteTarget(null)} disabled={deleteBusy}>Keep clinic</button><button type="button" className="dir-btn dir-btn--danger" onClick={confirmDeleteClinic} disabled={deleteBusy}>{deleteBusy ? 'Deleting…' : 'Delete permanently'}</button></div>
           </div>
         </div>
       )}
