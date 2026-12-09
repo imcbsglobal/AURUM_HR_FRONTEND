@@ -279,7 +279,7 @@ export default function AuthPanel({ role, mode, onRoleChange, onModeChange, onCo
                   value={values[field.name] || ''}
                   onChange={update(field)}
                   error={fieldErrors[field.name]}
-                  locked={Boolean(googleCredential && role === 'candidate' && mode === 'register' && ['name', 'email'].includes(field.name))}
+                  locked={Boolean(googleFirst && step === 'details' && role === 'candidate' && ['name', 'email'].includes(field.name))}
                   showPass={showPass}
                   onTogglePass={() => setShowPass((v) => !v)}
                 />
