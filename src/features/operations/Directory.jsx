@@ -94,6 +94,7 @@ export default function Directory({ type }) {
   const [createError, setCreateError] = useState('')
   const [candidateCreateError, setCandidateCreateError] = useState('')
   const [showClinicPassword, setShowClinicPassword] = useState(false)
+  const [showCandidatePassword, setShowCandidatePassword] = useState(false)
   const [editingClinicId, setEditingClinicId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
@@ -339,7 +340,7 @@ export default function Directory({ type }) {
             </button>
           )}
           {!isClinic && (
-            <button type="button" className="dir-btn dir-btn--primary" onClick={() => { setCandidateCreateError(''); setCandidateCreateOpen(true) }}>
+            <button type="button" className="dir-btn dir-btn--primary" onClick={() => { setCandidateCreateError(''); setShowCandidatePassword(false); setCandidateCreateOpen(true) }}>
               <Icon name="plus" size={14} /> Add candidate
             </button>
           )}
@@ -724,7 +725,20 @@ export default function Directory({ type }) {
               ].map(([name, label, type, required]) => (
                 <label key={name} className="dir-create-field">
                   <span>{label}{required ? ' *' : ''}</span>
-                  <input name={name} type={type} value={candidateForm[name]} onChange={updateCandidateField} required={required} minLength={name === 'password' ? 8 : undefined} autoComplete={name === 'password' ? 'new-password' : name === 'email' ? 'email' : 'off'} />
+                  <span className={name === 'password' ? 'dir-password-control' : undefined}>
+                    <input name={name} type={name === 'password' && !showCandidatePassword ? 'password' : type} value={candidateForm[name]} onChange={updateCandidateField} required={required} minLength={name === 'password' ? 8 : undefined} autoComplete={name === 'password' ? 'new-password' : name === 'email' ? 'email' : 'off'} />
+                    {name === 'password' && (
+                      <button
+                        type="button"
+                        className="dir-password-toggle"
+                        onClick={() => setShowCandidatePassword((visible) => !visible)}
+                        aria-label={showCandidatePassword ? 'Hide temporary password' : 'Show temporary password'}
+                        title={showCandidatePassword ? 'Hide password' : 'Show password'}
+                      >
+                        <Icon name={showCandidatePassword ? 'eye-off' : 'eye'} size={16} />
+                      </button>
+                    )}
+                  </span>
                 </label>
               ))}
             </div>

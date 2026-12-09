@@ -5,12 +5,13 @@ import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
 import { useToast } from '../../components/ui/Toast'
 
-export default function ApplyButton({ vacancyId, vacancyTitle, onApplied }) {
+export default function ApplyButton({ vacancyId, vacancyTitle, onApplied, profileReady = true, onOpenProfile }) {
   const { pushToast } = useToast()
   const [applied, setApplied] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [profileGateOpen, setProfileGateOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -44,13 +45,21 @@ export default function ApplyButton({ vacancyId, vacancyTitle, onApplied }) {
     }
   }
 
+  const openApplication = () => {
+    if (!profileReady) {
+      setProfileGateOpen(true)
+      return
+    }
+    setConfirmOpen(true)
+  }
+
   if (applied) {
     return <span className="app-applied"><Icon name="check" size={15} /> Application submitted</span>
   }
 
   return (
     <div className="app-apply">
-      <button type="button" className="btn btn--brand btn--sm" onClick={() => setConfirmOpen(true)} disabled={busy}>
+      <button type="button" className="btn btn--brand btn--sm" onClick={openApplication} disabled={busy}>
         <Icon name="send" size={15} />
         {busy ? 'Submitting…' : 'Apply now'}
       </button>
@@ -66,6 +75,20 @@ export default function ApplyButton({ vacancyId, vacancyTitle, onApplied }) {
             <div className="sh__confirm-actions">
               <button type="button" className="sh__confirm-cancel" onClick={() => setConfirmOpen(false)}>Not yet</button>
               <button type="button" className="sh__confirm-primary" onClick={apply}><Icon name="send" size={14} /> Confirm application</button>
+            </div>
+          </div>
+        </div>
+      ), document.body)}
+      {profileGateOpen && createPortal((
+        <div className="sh__confirm-backdrop" role="presentation" onMouseDown={() => setProfileGateOpen(false)}>
+          <div className="sh__confirm sh__confirm--apply" role="dialog" aria-modal="true" aria-labelledby="profile-required-title" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="sh__confirm-icon"><Icon name="user" size={20} /></div>
+            <span className="sh__confirm-eyebrow">Profile required</span>
+            <h3 id="profile-required-title">Finish your profile before applying</h3>
+            <p>Upload your CV, save your candidate details, and confirm that they are correct before sharing your profile with a clinic.</p>
+            <div className="sh__confirm-actions">
+              <button type="button" className="sh__confirm-cancel" onClick={() => setProfileGateOpen(false)}>Not yet</button>
+              <button type="button" className="sh__confirm-primary" onClick={() => { setProfileGateOpen(false); onOpenProfile?.() }}><Icon name="arrow" size={14} /> Open Profile setup</button>
             </div>
           </div>
         </div>

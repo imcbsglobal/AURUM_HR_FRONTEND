@@ -4,7 +4,7 @@ import { profileApi, vacanciesApi } from '../../api'
 import { readSession } from '../../lib/session'
 import ApplyButton from '../applications/ApplyButton'
 
-export default function CandidateVacancies({ profile, embedded = false, savedOnly = false }) {
+export default function CandidateVacancies({ profile, embedded = false, savedOnly = false, onOpenProfile }) {
   const [vacancies, setVacancies] = useState([])
   const [titleQuery, setTitleQuery] = useState('')
   const [placeQuery, setPlaceQuery] = useState('')
@@ -92,6 +92,10 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
   })
 
   const filtersActive = Boolean(titleQuery || placeQuery || specialtyFilter)
+  const profileReady = Boolean(
+    (profile?.resume_name || profile?.resume_url || profile?.resume_uploaded_at)
+      && profile?.is_complete,
+  )
 
   const toggleSaved = async (id) => {
     const session = readSession()
@@ -293,7 +297,12 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
               </div>
 
               <div className="job-detail__actions">
-                <ApplyButton vacancyId={selected.id} vacancyTitle={selected.title} />
+                <ApplyButton
+                  vacancyId={selected.id}
+                  vacancyTitle={selected.title}
+                  profileReady={profileReady}
+                  onOpenProfile={onOpenProfile}
+                />
                 <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSelected(null)}>
                   Back to jobs
                 </button>

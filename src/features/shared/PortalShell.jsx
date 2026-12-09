@@ -194,7 +194,7 @@ export default function PortalShell({
     : { background: 'linear-gradient(135deg,#2a9d8f,#5B9BEF)' }
 
   const context = {
-    user, setUser, session, candidateProfile, setCandidateProfile, activeSection,
+    user, setUser, session, candidateProfile, setCandidateProfile, activeSection, setActiveSection,
     name, email, roleTag, clinicProfile, initials, signOut,
     label: user?.label || session.user?.label || 'Access verified',
   }

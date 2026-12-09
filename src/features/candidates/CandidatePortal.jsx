@@ -14,7 +14,7 @@ const WORKSPACE = {
   ],
 }
 
-function JobOpeningsHub({ profile }) {
+function JobOpeningsHub({ profile, onOpenProfile }) {
   const [tab, setTab] = useState('jobs')
 
   return (
@@ -91,7 +91,7 @@ function JobOpeningsHub({ profile }) {
           aria-labelledby="job-hub-tab-jobs"
           hidden={tab !== 'jobs'}
         >
-          {tab === 'jobs' && <CandidateVacancies profile={profile} embedded />}
+          {tab === 'jobs' && <CandidateVacancies profile={profile} embedded onOpenProfile={onOpenProfile} />}
         </div>
         <div
           id="job-hub-panel-saved"
@@ -142,12 +142,12 @@ export default function CandidatePortal() {
           </div>
         </>
       )}
-      renderMain={({ session, name, activeSection, candidateProfile, setCandidateProfile }) => (
+      renderMain={({ session, name, activeSection, candidateProfile, setCandidateProfile, setActiveSection }) => (
         <>
           {activeSection === 'profile' && (
             <CandidateProfile token={session.token} name={name} onProfileChange={setCandidateProfile} />
           )}
-          {activeSection === 'Job openings' && <JobOpeningsHub profile={candidateProfile} />}
+          {activeSection === 'Job openings' && <JobOpeningsHub profile={candidateProfile} onOpenProfile={() => setActiveSection('profile')} />}
           {WORKSPACE.cards.some((c) => c.title === activeSection && c.title !== 'Job openings') && (
             <div className="psh-placeholder">
               <span className="psh-placeholder__icon">
