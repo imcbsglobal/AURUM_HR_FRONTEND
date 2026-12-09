@@ -1,6 +1,6 @@
 import Logo from '../../components/ui/Logo'
 
-export default function LicenseBlocked({ status, onRetry }) {
+export default function LicenseBlocked({ status, onRetry, checking = false }) {
   const unavailable = status?.reason === 'service_unavailable'
   const errorCode = unavailable ? 'LIC-503-UPSTREAM' : status?.reason === 'customer_not_found' ? 'LIC-404-CUSTOMER' : 'LIC-403-INACTIVE'
   const title = unavailable ? 'License check interrupted' : 'Aurum HR access is paused'
@@ -36,8 +36,9 @@ export default function LicenseBlocked({ status, onRetry }) {
           <div><span>EXPIRY</span><strong>{status?.expiry_date || '—'}</strong></div>
         </div>
         <div className="license-blocked__actions">
-          <button className="btn btn--dark" type="button" onClick={onRetry}>
-            <span className="license-blocked__refresh" aria-hidden="true">↻</span> Check license again
+          <button className="btn btn--dark" type="button" onClick={() => onRetry()} disabled={checking} aria-busy={checking}>
+            <span className={`license-blocked__refresh${checking ? ' is-checking' : ''}`} aria-hidden="true">↻</span>
+            {checking ? 'Checking license…' : 'Check license again'}
           </button>
           <a href="https://imcbs.com/" target="_blank" rel="noreferrer noopener">
             Contact your administrator <strong>info@imcbs.com</strong>

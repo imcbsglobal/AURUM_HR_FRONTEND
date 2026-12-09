@@ -98,7 +98,9 @@
 .license-blocked__card .btn { margin: 0; min-width: 220px; background: #f3eee6; color: #211b16; box-shadow: 0 8px 22px rgba(0,0,0,.2); }
 .license-blocked__card .btn:hover { background: #fffaf2; transform: translateY(-2px); }
 .license-blocked__refresh { display: inline-block; margin-right: 7px; font-size: 1.15em; transition: transform .4s ease; }
+.license-blocked__refresh.is-checking { animation: license-spin .8s linear infinite; }
 .license-blocked__card .btn:hover .license-blocked__refresh { transform: rotate(180deg); }
+.license-blocked__card .btn:disabled { cursor: wait; opacity: .72; transform: none; }
 .license-blocked__actions a { color: #9d8f83; font-size: .8rem; text-decoration: none; }
 .license-blocked__actions a:hover { color: #ed9a6c; }
 .license-blocked__actions a strong { color: #e7d8c7; }
