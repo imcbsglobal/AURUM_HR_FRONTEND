@@ -2064,6 +2064,11 @@
   box-shadow: 0 4px 16px rgba(0,0,0,0.05);
 }
 
+.public-apply__vacancy-card:focus-visible {
+  outline: 3px solid rgba(232,135,42,.35);
+  outline-offset: 3px;
+}
+
 .public-apply__vacancy-icon {
   display: grid;
   place-items: center;
@@ -2116,6 +2121,30 @@
   width: 100%;
   justify-content: center;
 }
+
+/* QR clinic portal job details */
+.public-apply__detail-section {
+  background: #fff;
+  border: 1px solid #ebebeb;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.public-apply__detail-card { padding: 28px 32px 32px; }
+.public-apply__detail-hero { display: flex; align-items: center; gap: 18px; margin: 30px 0 26px; }
+.public-apply__detail-icon { display: grid; width: 72px; height: 72px; flex: 0 0 auto; place-items: center; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #F9B000, #D45B55); box-shadow: 0 12px 25px rgba(212,91,85,.2); }
+.public-apply__detail-hero h2 { margin: 4px 0 6px; color: #1a1208; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.035em; }
+.public-apply__detail-hero p { margin: 0; color: #877c71; font-size: .9rem; }
+.public-apply__detail-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; padding: 17px; border: 1px solid #f0e8de; border-radius: 14px; background: #fffaf5; }
+.public-apply__detail-stats div { display: grid; gap: 6px; min-width: 0; }
+.public-apply__detail-stats span { color: #9b9187; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.public-apply__detail-stats strong { overflow: hidden; color: #2d241c; font-size: .85rem; text-overflow: ellipsis; white-space: nowrap; }
+.public-apply__detail-copy { max-width: 720px; }
+.public-apply__detail-copy h3 { margin: 0 0 10px; color: #1a1208; font-size: 1.05rem; }
+.public-apply__detail-copy p { margin: 0 0 12px; color: #6e6256; line-height: 1.7; }
+.public-apply__detail-actions { display: flex; align-items: center; gap: 16px; margin-top: 30px; padding-top: 24px; border-top: 1px solid #f0ece6; }
+.public-apply__detail-actions .btn { display: inline-flex; align-items: center; gap: 9px; }
+.public-apply__detail-actions small { color: #9b9187; font-size: .75rem; }
 
 .public-apply__empty {
   display: flex;

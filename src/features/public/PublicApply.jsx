@@ -18,6 +18,7 @@ export default function PublicApply() {
   const [specialtyFilter, setSpecialtyFilter] = useState('')
 
   const [selectedVacancy, setSelectedVacancy] = useState(null)
+  const [showApplication, setShowApplication] = useState(false)
   const [applying, setApplying] = useState(false)
   const [parsingCv, setParsingCv] = useState(false)
   const [cvFile, setCvFile] = useState(null)
@@ -81,10 +82,21 @@ export default function PublicApply() {
   const openApply = (vacancy) => {
     resetForm()
     setSelectedVacancy(vacancy)
+    setShowApplication(true)
+  }
+
+  const openDetails = (vacancy) => {
+    setSelectedVacancy(vacancy)
+    setShowApplication(false)
+  }
+
+  const backToDetails = () => {
+    setShowApplication(false)
   }
 
   const closeApply = () => {
     setSelectedVacancy(null)
+    setShowApplication(false)
     resetForm()
   }
 
@@ -231,12 +243,12 @@ export default function PublicApply() {
         </header>
 
         {/* Vacancies list or Application form */}
-        {selectedVacancy ? (
+        {selectedVacancy && showApplication ? (
           /* Application Form - Simple direct apply */
           <section className="public-apply__form-section">
             <div className="public-apply__form-card">
               <header className="public-apply__form-header">
-                <button type="button" className="public-apply__back" onClick={closeApply}>
+                <button type="button" className="public-apply__back" onClick={backToDetails}>
                   <Icon name="arrow" size={16} style={{ transform: 'rotate(180deg)' }} />
                   Back to vacancies
                 </button>
@@ -403,6 +415,44 @@ export default function PublicApply() {
               )}
             </div>
           </section>
+        ) : selectedVacancy ? (
+          <section className="public-apply__detail-section">
+            <div className="public-apply__detail-card">
+              <button type="button" className="public-apply__back" onClick={closeApply}>
+                <Icon name="arrow" size={16} style={{ transform: 'rotate(180deg)' }} />
+                Back to vacancies
+              </button>
+
+              <div className="public-apply__detail-hero">
+                <div className="public-apply__detail-icon"><Icon name="briefcase" size={30} /></div>
+                <div>
+                  <span className="eyebrow">Open position</span>
+                  <h2>{selectedVacancy.title}</h2>
+                  <p>{selectedVacancy.specialty} · {selectedVacancy.city} · {selectedVacancy.employment_type}</p>
+                </div>
+              </div>
+
+              <div className="public-apply__detail-stats">
+                <div><span>Experience</span><strong>{selectedVacancy.experience_years ? `${selectedVacancy.experience_years}+ years` : 'Entry level'}</strong></div>
+                <div><span>Location</span><strong>{selectedVacancy.city}</strong></div>
+                <div><span>Employment</span><strong>{selectedVacancy.employment_type}</strong></div>
+                <div><span>Applications</span><strong>Open now</strong></div>
+              </div>
+
+              <div className="public-apply__detail-copy">
+                <h3>About this role</h3>
+                <p>{selectedVacancy.description || `Join ${clinic?.name || 'this clinic'} and contribute to a patient-focused dental team.`}</p>
+                {selectedVacancy.salary && <p><strong>Compensation:</strong> {selectedVacancy.salary}</p>}
+              </div>
+
+              <div className="public-apply__detail-actions">
+                <button type="button" className="btn btn--brand" onClick={() => openApply(selectedVacancy)}>
+                  Apply for this role <Icon name="arrow" size={15} />
+                </button>
+                <small>Upload your resume/CV to start your application.</small>
+              </div>
+            </div>
+          </section>
         ) : (
           /* Vacancies List */
           <section className="public-apply__vacancies">
@@ -432,7 +482,16 @@ export default function PublicApply() {
             ) : (
               <div className="public-apply__vacancies-grid">
                 {visibleVacancies.map((vacancy) => (
-                  <article key={vacancy.id} className="public-apply__vacancy-card">
+                  <article
+                    key={vacancy.id}
+                    className="public-apply__vacancy-card"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openDetails(vacancy)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') openDetails(vacancy)
+                    }}
+                  >
                     <div className="public-apply__vacancy-icon">
                       <Icon name="briefcase" size={20} />
                     </div>
@@ -462,9 +521,12 @@ export default function PublicApply() {
                     <button
                       type="button"
                       className="btn btn--brand btn--sm public-apply__apply-btn"
-                      onClick={() => openApply(vacancy)}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        openDetails(vacancy)
+                      }}
                     >
-                      Apply now
+                      View details
                       <Icon name="arrow" size={14} />
                     </button>
                   </article>
