@@ -298,15 +298,6 @@ export default function PortalShell({
               </span>
 
               <nav className="sh__topnav-links" aria-label={`${roleTag} navigation`}>
-                <button
-                  type="button"
-                  className={`sh__topnav-link${activeSection === profileSection ? ' is-active' : ''}`}
-                  onClick={() => setActiveSection(profileSection)}
-                >
-                  <Icon name="badge" size={15} />
-                  <span>Profile setup</span>
-                </button>
-
                 {workspace.cards.map((item) => (
                   <button
                     key={item.title}
@@ -331,10 +322,12 @@ export default function PortalShell({
                   >
                     <Icon name="user" size={18} />
                     <span className="sh__topbar-av" style={avStyle}>{initials}</span>
-                    <span className="sh__topbar-meta">
-                      <strong>{displayName}</strong>
-                      <small>{displaySub}</small>
-                    </span>
+                    {!isCandidate && (
+                      <span className="sh__topbar-meta">
+                        <strong>{displayName}</strong>
+                        <small>{displaySub}</small>
+                      </span>
+                    )}
                     <span className="sh__topbar-chevron" aria-hidden="true">⌄</span>
                   </button>
                   {userMenuOpen && (
@@ -400,7 +393,7 @@ export default function PortalShell({
 
         {/* Main content */}
         <main className="sh__content">
-          {activeSection === defaultSection && (
+          {activeSection === defaultSection && role !== 'candidate' && (
             <div className="psh-welcome">
               <div className="psh-welcome__eyebrow">
                 <span className="psh-welcome__dot" />
