@@ -1,6 +1,6 @@
 import Icon from '../../../components/ui/Icon'
 
-export default function Field({ field, value, onChange, showPass, onTogglePass, error }) {
+export default function Field({ field, value, onChange, showPass, onTogglePass, error, locked = false }) {
   const id = `f-${field.name}`
 
   return (
@@ -8,7 +8,7 @@ export default function Field({ field, value, onChange, showPass, onTogglePass, 
       <label className="field__label" htmlFor={id}>
         {field.label}
       </label>
-      <div className={`field__control${error ? ' is-invalid' : ''}`}>
+      <div className={`field__control${error ? ' is-invalid' : ''}${locked ? ' is-locked' : ''}`} title={locked ? 'This value was provided by Google and cannot be changed.' : undefined}>
         {field.icon && <Icon name={field.icon} size={17} />}
 
         {field.select ? (
@@ -40,6 +40,8 @@ export default function Field({ field, value, onChange, showPass, onTogglePass, 
             onChange={onChange}
             placeholder={field.placeholder}
             autoComplete={field.autoComplete}
+            disabled={locked}
+            aria-disabled={locked}
           />
         )}
 
