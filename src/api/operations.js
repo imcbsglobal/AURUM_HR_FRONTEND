@@ -5,6 +5,10 @@ export const operationsApi = {
     return request('/api/operations/candidates/', { token }).then((data) => data.candidates || [])
   },
 
+  createCandidate(token, candidate) {
+    return request('/api/operations/candidates/', { method: 'POST', token, body: candidate })
+  },
+
   listClinics(token) {
     return request('/api/operations/clinics/', { token }).then((data) => data.clinics || [])
   },

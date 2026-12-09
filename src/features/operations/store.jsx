@@ -99,6 +99,14 @@ export function OperationsProvider({ children }) {
     return created
   }, [])
 
+  const createCandidate = useCallback(async (candidate) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    const created = await operationsApi.createCandidate(session.token, candidate)
+    setCandidates((prev) => [...prev, created].sort((a, b) => (a.name || '').localeCompare(b.name || '')))
+    return created
+  }, [])
+
   const deleteClinic = useCallback(async (userId) => {
     const session = readSession()
     if (!session?.token) throw new Error('Not authenticated.')
@@ -132,6 +140,7 @@ export function OperationsProvider({ children }) {
     refreshApplications,
     verifyClinic,
     createClinic,
+    createCandidate,
     deleteClinic,
     updateClinic,
     pendingCount:
@@ -143,7 +152,7 @@ export function OperationsProvider({ children }) {
     candidateLoading, candidateError,
     vacancyLoading, vacancyError, appLoading,
     refreshClinics, refreshCandidates, refreshVacancies, refreshApplications,
-    verifyClinic, createClinic, deleteClinic, updateClinic,
+    verifyClinic, createClinic, createCandidate, deleteClinic, updateClinic,
   ])
 
   return <OperationsContext.Provider value={value}>{children}</OperationsContext.Provider>

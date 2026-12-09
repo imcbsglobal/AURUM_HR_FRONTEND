@@ -72,7 +72,7 @@ export default function Directory({ type }) {
     clinicLoading, clinicError, candidateLoading, candidateError,
     refreshClinics, refreshCandidates,
     verifyClinic,
-    createClinic, updateClinic, deleteClinic,
+    createClinic, createCandidate, updateClinic, deleteClinic,
   } = useOperations()
   const { pushToast } = useToast()
 
@@ -88,8 +88,11 @@ export default function Directory({ type }) {
   const [previewSource, setPreviewSource] = useState('')
   const [previewError, setPreviewError] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
+  const [candidateCreateOpen, setCandidateCreateOpen] = useState(false)
   const [createBusy, setCreateBusy] = useState(false)
+  const [candidateCreateBusy, setCandidateCreateBusy] = useState(false)
   const [createError, setCreateError] = useState('')
+  const [candidateCreateError, setCandidateCreateError] = useState('')
   const [showClinicPassword, setShowClinicPassword] = useState(false)
   const [editingClinicId, setEditingClinicId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -97,6 +100,9 @@ export default function Directory({ type }) {
   const [clinicForm, setClinicForm] = useState({
     clinic_name: '', contact_name: '', username: '', email: '', password: '',
     phone: '', address: '', city: '', licence_number: '',
+  })
+  const [candidateForm, setCandidateForm] = useState({
+    full_name: '', email: '', password: '', phone: '', specialty: '', location: '',
   })
 
   useEffect(() => {
@@ -166,6 +172,11 @@ export default function Directory({ type }) {
     setClinicForm((current) => ({ ...current, [name]: value }))
   }
 
+  function updateCandidateField(event) {
+    const { name, value } = event.target
+    setCandidateForm((current) => ({ ...current, [name]: value }))
+  }
+
   async function submitCreateClinic(event) {
     event.preventDefault()
     setCreateError('')
@@ -181,6 +192,22 @@ export default function Directory({ type }) {
       setCreateError(error.message || 'Could not create the clinic account.')
     } finally {
       setCreateBusy(false)
+    }
+  }
+
+  async function submitCreateCandidate(event) {
+    event.preventDefault()
+    setCandidateCreateError('')
+    setCandidateCreateBusy(true)
+    try {
+      const created = await createCandidate(candidateForm)
+      setCandidateCreateOpen(false)
+      setCandidateForm({ full_name: '', email: '', password: '', phone: '', specialty: '', location: '' })
+      pushToast(`Candidate account created for ${created.email}. They can sign in with this email and password.`, 'success')
+    } catch (error) {
+      setCandidateCreateError(error.message || 'Could not create the candidate account.')
+    } finally {
+      setCandidateCreateBusy(false)
     }
   }
 
@@ -239,7 +266,7 @@ export default function Directory({ type }) {
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase()
     return rows.filter((item) => {
-      if (statusFilter !== 'All' && item.status !== statusFilter) return false
+      if (isClinic && statusFilter !== 'All' && item.status !== statusFilter) return false
       if (!term) return true
       const hay = isClinic
         ? `${item.name} ${item.city} ${item.contact} ${item.email} ${item.licence}`.toLowerCase()
@@ -266,16 +293,16 @@ export default function Directory({ type }) {
           <strong>{rows.length}</strong>
           <small>All registered profiles</small>
         </article>
-        <article className="dir-summary__card dir-summary__card--teal">
+        {isClinic && <article className="dir-summary__card dir-summary__card--teal">
           <span className="dir-summary__label">Verified</span>
           <strong>{verifiedCount}</strong>
           <small>Ready in the network</small>
-        </article>
-        <article className="dir-summary__card dir-summary__card--violet">
+        </article>}
+        {isClinic && <article className="dir-summary__card dir-summary__card--violet">
           <span className="dir-summary__label">Needs review</span>
           <strong>{pendingCount}</strong>
           <small>{rejectedCount} rejected · {pendingCount} pending</small>
-        </article>
+        </article>}
       </section>
 
       <div className="dir-card">
@@ -290,7 +317,7 @@ export default function Directory({ type }) {
               onChange={(e) => { setQuery(e.target.value); setOpenId(null) }}
             />
           </label>
-          <div className="dir-filters" role="group" aria-label="Filter by status">
+          {isClinic && <div className="dir-filters" role="group" aria-label="Filter by status">
             {(isClinic
               ? ['All', 'Verified', 'Pending', 'Rejected']
               : ['All', 'Verified', 'Pending']
@@ -304,11 +331,16 @@ export default function Directory({ type }) {
                 {f}
               </button>
             ))}
-          </div>
+          </div>}
           <span className="dir-count">{visible.length} {visible.length === 1 ? 'record' : 'records'}</span>
           {isClinic && (
             <button type="button" className="dir-btn dir-btn--primary" onClick={() => { setCreateError(''); setCreateOpen(true) }}>
               <Icon name="plus" size={14} /> Add clinic
+            </button>
+          )}
+          {!isClinic && (
+            <button type="button" className="dir-btn dir-btn--primary" onClick={() => { setCandidateCreateError(''); setCandidateCreateOpen(true) }}>
+              <Icon name="plus" size={14} /> Add candidate
             </button>
           )}
         </div>
@@ -347,7 +379,7 @@ export default function Directory({ type }) {
                     <th>{isClinic ? 'Clinic' : 'Candidate'}</th>
                     <th>Location</th>
                     <th>{isClinic ? 'Primary contact' : 'Specialty'}</th>
-                    <th>Status</th>
+                    {isClinic && <th>Status</th>}
                           <th>Action</th>
                           {isClinic && <><th>Edit</th><th>Delete</th></>}
                   </tr>
@@ -387,7 +419,7 @@ export default function Directory({ type }) {
                               {contactEmail && <small>{contactEmail}</small>}
                             </div>
                           </td>
-                          <td style={{ position: 'relative' }}>
+                          {isClinic && <td style={{ position: 'relative' }}>
                             {isClinic ? (
                               <>
                                 <button
@@ -427,7 +459,7 @@ export default function Directory({ type }) {
                             ) : (
                               <StatusPill status={item.status} />
                             )}
-                          </td>
+                          </td>}
                           <td>
                             <div className="dir-action-group">
                             <button
@@ -669,6 +701,35 @@ export default function Directory({ type }) {
             </div>
             {createError && <p className="dir-reject-error" role="alert">{createError}</p>}
             <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => { setCreateOpen(false); setEditingClinicId(null) }} disabled={createBusy}>Cancel</button><button type="submit" className="dir-btn dir-btn--primary" disabled={createBusy}>{createBusy ? 'Saving…' : editingClinicId ? 'Save changes' : 'Create clinic'}</button></div>
+          </form>
+        </div>
+      )}
+
+      {candidateCreateOpen && (
+        <div className="dir-modal" role="presentation">
+          <form className="dir-modal__dialog dir-create-dialog" role="dialog" aria-modal="true" onSubmit={submitCreateCandidate} onClick={(event) => event.stopPropagation()}>
+            <div className="dir-detail__head">
+              <div><span className="dir-modal__eyebrow">Operations access</span><h2 className="dir-modal__title">Add candidate account</h2></div>
+              <button type="button" className="dir-btn dir-btn--ghost" onClick={() => setCandidateCreateOpen(false)} disabled={candidateCreateBusy}>Close</button>
+            </div>
+            <p className="dir-modal__copy">Create a candidate login manually. They can sign in immediately with their email address and this password.</p>
+            <div className="dir-create-grid">
+              {[
+                ['full_name', 'Full name', 'text', true],
+                ['email', 'Email address', 'email', true],
+                ['password', 'Temporary password', 'password', true],
+                ['phone', 'Mobile number', 'tel', false],
+                ['specialty', 'Specialty', 'text', false],
+                ['location', 'City / location', 'text', false],
+              ].map(([name, label, type, required]) => (
+                <label key={name} className="dir-create-field">
+                  <span>{label}{required ? ' *' : ''}</span>
+                  <input name={name} type={type} value={candidateForm[name]} onChange={updateCandidateField} required={required} minLength={name === 'password' ? 8 : undefined} autoComplete={name === 'password' ? 'new-password' : name === 'email' ? 'email' : 'off'} />
+                </label>
+              ))}
+            </div>
+            {candidateCreateError && <p className="dir-reject-error" role="alert">{candidateCreateError}</p>}
+            <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => setCandidateCreateOpen(false)} disabled={candidateCreateBusy}>Cancel</button><button type="submit" className="dir-btn dir-btn--primary" disabled={candidateCreateBusy}>{candidateCreateBusy ? 'Creating…' : 'Create candidate'}</button></div>
           </form>
         </div>
       )}
