@@ -426,9 +426,13 @@ export default function PublicApply() {
               <div className="public-apply__detail-hero">
                 <div className="public-apply__detail-icon"><Icon name="briefcase" size={30} /></div>
                 <div>
-                  <span className="eyebrow">Open position</span>
+                  <span className="public-apply__detail-kicker"><i /> OPEN POSITION</span>
                   <h2>{selectedVacancy.title}</h2>
-                  <p>{selectedVacancy.specialty} · {selectedVacancy.city} · {selectedVacancy.employment_type}</p>
+                  <div className="public-apply__detail-meta">
+                    <span>{selectedVacancy.specialty}</span>
+                    <span>{selectedVacancy.city}</span>
+                    <span>{selectedVacancy.employment_type}</span>
+                  </div>
                 </div>
               </div>
 
