@@ -702,6 +702,13 @@
 .sh--operations .dir-password-toggle { position: absolute; top: 50%; right: 5px; width: 29px; height: 29px; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 7px; color: #64748b; background: transparent; cursor: pointer; }
 .sh--operations .dir-password-toggle:hover { color: #5d40b4; background: #f4f1ff; }
 .sh--operations .dir-password-toggle:focus-visible { outline: 2px solid rgba(93, 64, 180, .3); outline-offset: 1px; }
+.sh--operations .dir-credentials { display: grid; gap: 10px; margin: 16px 0; padding: 14px; border: 1px solid #e7e2f8; border-radius: 12px; background: #faf9ff; }
+.sh--operations .dir-credentials > div { display: grid; gap: 4px; min-width: 0; }
+.sh--operations .dir-credentials span { color: #667085; font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+.sh--operations .dir-credentials strong,
+.sh--operations .dir-credentials code { color: #1f2937; font: inherit; font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
+.sh--operations .dir-credentials code { color: #5d40b4; letter-spacing: .04em; }
+.sh--operations .dir-modal__copy--muted { color: #7b8492; font-size: .76rem; }
 .sh--operations .dir-modal__eyebrow--danger { color: #b42318; }
 .sh--operations .dir-modal__actions { display: flex; justify-content: flex-end; margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf0f4; }
 .sh--operations .dir-action-group { display: inline-flex; align-items: center; gap: 6px; }

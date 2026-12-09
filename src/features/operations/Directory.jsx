@@ -93,6 +93,8 @@ export default function Directory({ type }) {
   const [candidateCreateBusy, setCandidateCreateBusy] = useState(false)
   const [createError, setCreateError] = useState('')
   const [candidateCreateError, setCandidateCreateError] = useState('')
+  const [candidateCreated, setCandidateCreated] = useState(null)
+  const [candidatePasswordCopied, setCandidatePasswordCopied] = useState(false)
   const [showClinicPassword, setShowClinicPassword] = useState(false)
   const [showCandidatePassword, setShowCandidatePassword] = useState(false)
   const [editingClinicId, setEditingClinicId] = useState(null)
@@ -201,10 +203,13 @@ export default function Directory({ type }) {
     setCandidateCreateError('')
     setCandidateCreateBusy(true)
     try {
+      const enteredPassword = candidateForm.password
       const created = await createCandidate(candidateForm)
       setCandidateCreateOpen(false)
       setCandidateForm({ full_name: '', email: '', password: '', phone: '', specialty: '', location: '' })
-      pushToast(`Candidate account created for ${created.email}. They can sign in with this email and password.`, 'success')
+      setCandidatePasswordCopied(false)
+      setCandidateCreated({ name: created.name, email: created.email, password: enteredPassword })
+      pushToast(`Candidate account created for ${created.email}.`, 'success')
     } catch (error) {
       setCandidateCreateError(error.message || 'Could not create the candidate account.')
     } finally {
@@ -745,6 +750,38 @@ export default function Directory({ type }) {
             {candidateCreateError && <p className="dir-reject-error" role="alert">{candidateCreateError}</p>}
             <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => setCandidateCreateOpen(false)} disabled={candidateCreateBusy}>Cancel</button><button type="submit" className="dir-btn dir-btn--primary" disabled={candidateCreateBusy}>{candidateCreateBusy ? 'Creating…' : 'Create candidate'}</button></div>
           </form>
+        </div>
+      )}
+
+      {candidateCreated && (
+        <div className="dir-modal" role="presentation">
+          <div className="dir-modal__dialog dir-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="candidate-created-title" onClick={(event) => event.stopPropagation()}>
+            <span className="dir-modal__eyebrow">Account created</span>
+            <h2 id="candidate-created-title" className="dir-modal__title">Candidate login details</h2>
+            <p className="dir-modal__copy">Share these exact credentials with {candidateCreated.name || 'the candidate'}. The password shown is the one entered during creation.</p>
+            <div className="dir-credentials">
+              <div><span>Email address</span><strong>{candidateCreated.email}</strong></div>
+              <div><span>Password</span><code>{candidateCreated.password}</code></div>
+            </div>
+            <p className="dir-modal__copy dir-modal__copy--muted">For security, this password will not be shown again after closing this message.</p>
+            <div className="dir-reject-actions">
+              <button
+                type="button"
+                className="dir-btn dir-btn--ghost"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(`Email: ${candidateCreated.email}\nPassword: ${candidateCreated.password}`)
+                    setCandidatePasswordCopied(true)
+                  } catch {
+                    setCandidatePasswordCopied(false)
+                  }
+                }}
+              >
+                <Icon name="copy" size={14} /> {candidatePasswordCopied ? 'Copied' : 'Copy credentials'}
+              </button>
+              <button type="button" className="dir-btn dir-btn--primary" onClick={() => { setCandidateCreated(null); setCandidatePasswordCopied(false) }}>Done</button>
+            </div>
+          </div>
         </div>
       )}
 
