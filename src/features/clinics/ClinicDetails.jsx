@@ -37,7 +37,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
     profileApi.listClinicDocuments(session.token)
       .then((loaded) => {
         setDocuments(loaded)
-        onProfileUpdated?.({ ...clinicProfile, documents_count: loaded.length })
+        onProfileUpdated?.({ documents_count: loaded.length })
       })
       .catch(() => setDocuments([]))
   }, [session.token])
@@ -93,7 +93,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
       const added = await profileApi.uploadClinicDocuments(session.token, pendingFiles)
       setDocuments((current) => {
         const next = [...added, ...current]
-        onProfileUpdated?.({ ...clinicProfile, documents_count: next.length })
+        onProfileUpdated?.({ documents_count: next.length })
         return next
       })
       setPendingFiles([])
@@ -111,7 +111,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
       await profileApi.deleteClinicDocument(session.token, documentId)
       setDocuments((current) => {
         const next = current.filter((document) => document.id !== documentId)
-        onProfileUpdated?.({ ...clinicProfile, documents_count: next.length })
+        onProfileUpdated?.({ documents_count: next.length })
         return next
       })
     } catch (removeError) {
