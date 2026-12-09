@@ -18,6 +18,16 @@ const WORKSPACE = {
 
 function ClinicOnboarding({ clinicProfile, user, session, name, verified, verificationStatus, onProfileUpdated }) {
   const [open, setOpen] = useState(false)
+  const dismissedKey = `aurum-clinic-onboarding-dismissed:${user?.id || user?.email || session?.token || 'account'}`
+
+  const dismiss = () => {
+    try {
+      window.sessionStorage.setItem(dismissedKey, '1')
+    } catch {
+      // Session storage may be unavailable in private or restricted browsers.
+    }
+    setOpen(false)
+  }
 
   useEffect(() => {
     const needsSetup = Boolean(
@@ -25,15 +35,25 @@ function ClinicOnboarding({ clinicProfile, user, session, name, verified, verifi
       && clinicProfile?.clinic_name
       && (!clinicProfile.address || !clinicProfile.city || !clinicProfile.licence_number || !clinicProfile.documents_count),
     )
-    setOpen(needsSetup)
-  }, [verified, clinicProfile?.clinic_name, clinicProfile?.address, clinicProfile?.city, clinicProfile?.licence_number, clinicProfile?.documents_count])
+    if (!needsSetup) {
+      setOpen(false)
+      return
+    }
+    let dismissed = false
+    try {
+      dismissed = window.sessionStorage.getItem(dismissedKey) === '1'
+    } catch {
+      dismissed = false
+    }
+    setOpen(!dismissed)
+  }, [dismissedKey, verified, clinicProfile?.clinic_name, clinicProfile?.address, clinicProfile?.city, clinicProfile?.licence_number, clinicProfile?.documents_count])
 
   if (!open) return null
 
   return (
     <div className="clinic-onboarding-backdrop" role="presentation">
       <section className="clinic-onboarding-dialog" role="dialog" aria-modal="true" aria-labelledby="clinic-onboarding-title">
-        <button type="button" className="clinic-onboarding-close" onClick={() => setOpen(false)} aria-label="Close clinic setup">
+        <button type="button" className="clinic-onboarding-close" onClick={dismiss} aria-label="Close clinic setup">
           <Icon name="close" size={18} />
         </button>
         <div className="clinic-onboarding-intro">
@@ -53,7 +73,7 @@ function ClinicOnboarding({ clinicProfile, user, session, name, verified, verifi
           verificationStatus={verificationStatus}
           onboarding
           onProfileUpdated={onProfileUpdated}
-          onOnboardingComplete={() => setOpen(false)}
+          onOnboardingComplete={dismiss}
         />
       </section>
     </div>
