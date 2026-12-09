@@ -13,6 +13,7 @@ import Planner from '../features/operations/Planner'
 import OperationsApplications from '../features/applications/OperationsApplications'
 import PublicApply from '../features/public/PublicApply'
 import { OperationsProvider } from '../features/operations/store'
+import LicenseGate from '../features/licensing/LicenseGate'
 
 function OperationsArea() {
   return (
@@ -24,7 +25,7 @@ function OperationsArea() {
 
 export default function App() {
   return (
-    <>
+    <LicenseGate>
       <RouteEffects />
 
       <Routes>
@@ -58,6 +59,6 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </>
+    </LicenseGate>
   )
 }
