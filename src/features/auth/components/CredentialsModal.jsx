@@ -22,7 +22,7 @@ export default function CredentialsModal({ credentials, onContinue }) {
         <p>Use Google anytime, or save these details to sign in with your email and password.</p>
 
         <div className="credentials-modal__details">
-          <Credential label="Username" value={credentials.username} onCopy={() => copy(credentials.username, 'Username')} />
+          <Credential label="Email address" value={credentials.email || credentials.username} onCopy={() => copy(credentials.email || credentials.username, 'Email address')} />
           <Credential label="Password" value={credentials.password} onCopy={() => copy(credentials.password, 'Password')} />
         </div>
 
