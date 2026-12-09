@@ -19,11 +19,11 @@ export default function CredentialsModal({ credentials, onContinue }) {
         <span className="credentials-modal__icon"><Icon name="shieldCheck" size={23} /></span>
         <span className="auth__kicker">Account created</span>
         <h2 id="account-ready-title">Save your sign-in details</h2>
-        <p>Use Google anytime, or save these details to sign in with your username and password.</p>
+        <p>Use Google anytime, or save these details to sign in with your email and password.</p>
 
         <div className="credentials-modal__details">
           <Credential label="Username" value={credentials.username} onCopy={() => copy(credentials.username, 'Username')} />
-          <Credential label="Temporary password" value={credentials.password} onCopy={() => copy(credentials.password, 'Password')} />
+          <Credential label="Password" value={credentials.password} onCopy={() => copy(credentials.password, 'Password')} />
         </div>
 
         <p className="credentials-modal__notice">This password is shown only now. Store it securely before continuing.</p>
