@@ -41,6 +41,7 @@ export default function Field({ field, value, onChange, showPass, onTogglePass, 
             placeholder={field.placeholder}
             autoComplete={field.autoComplete}
             disabled={locked}
+            readOnly={locked}
             aria-disabled={locked}
           />
         )}
