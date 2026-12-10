@@ -409,10 +409,6 @@ export default function PortalShell({
           {renderMain(context)}
 
           <div className="psh-foot">
-            <Link className="psh-foot__link" to="/">
-              <Icon name="arrow" size={13} style={{ transform: 'rotate(180deg)' }} />
-              Back to public site
-            </Link>
             <span className="psh-foot__meta">{workspace.heading}</span>
           </div>
         </main>

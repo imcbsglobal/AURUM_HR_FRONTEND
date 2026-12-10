@@ -91,6 +91,14 @@ export function OperationsProvider({ children }) {
     return updated
   }, [])
 
+  const verifyCandidate = useCallback(async (userId, status) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    const updated = await operationsApi.updateCandidateVerification(session.token, userId, status)
+    setCandidates((prev) => prev.map((candidate) => (candidate.id === userId ? updated : candidate)))
+    return updated
+  }, [])
+
   const createClinic = useCallback(async (clinic) => {
     const session = readSession()
     if (!session?.token) throw new Error('Not authenticated.')
@@ -105,6 +113,21 @@ export function OperationsProvider({ children }) {
     const created = await operationsApi.createCandidate(session.token, candidate)
     setCandidates((prev) => [...prev, created].sort((a, b) => (a.name || '').localeCompare(b.name || '')))
     return created
+  }, [])
+
+  const updateCandidate = useCallback(async (userId, candidate) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    const updated = await operationsApi.updateCandidate(session.token, userId, candidate)
+    setCandidates((prev) => prev.map((item) => (item.id === userId ? updated : item)))
+    return updated
+  }, [])
+
+  const deleteCandidate = useCallback(async (userId) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    await operationsApi.deleteCandidate(session.token, userId)
+    setCandidates((prev) => prev.filter((candidate) => candidate.id !== userId))
   }, [])
 
   const deleteClinic = useCallback(async (userId) => {
@@ -139,8 +162,11 @@ export function OperationsProvider({ children }) {
     refreshVacancies,
     refreshApplications,
     verifyClinic,
+    verifyCandidate,
     createClinic,
     createCandidate,
+    updateCandidate,
+    deleteCandidate,
     deleteClinic,
     updateClinic,
     pendingCount:
@@ -152,7 +178,7 @@ export function OperationsProvider({ children }) {
     candidateLoading, candidateError,
     vacancyLoading, vacancyError, appLoading,
     refreshClinics, refreshCandidates, refreshVacancies, refreshApplications,
-    verifyClinic, createClinic, createCandidate, deleteClinic, updateClinic,
+    verifyClinic, verifyCandidate, createClinic, createCandidate, updateCandidate, deleteCandidate, deleteClinic, updateClinic,
   ])
 
   return <OperationsContext.Provider value={value}>{children}</OperationsContext.Provider>

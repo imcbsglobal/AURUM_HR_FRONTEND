@@ -213,37 +213,9 @@ export default function Dashboard() {
     { label: 'Closed', count: closedVacancies, color: 'var(--coral)' },
   ]
   const maxVCount = Math.max(...vacancyBreakdown.map((v) => v.count), 1)
-  const today = new Intl.DateTimeFormat(undefined, {
-    weekday: 'long', month: 'short', day: 'numeric', year: 'numeric',
-  }).format(new Date())
-
   return (
     <div className="ops2-overview">
       {/* ── Page header ── */}
-      <header className="ops2-page-head ops2-page-head--hero">
-        <div>
-          <span className="ops2-eyebrow">Operations overview</span>
-          <h1>Network overview</h1>
-          <p>Live data from clinics, candidates, vacancies and applications.</p>
-        </div>
-        <div className="ops2-page-head__right">
-          <div className="ops2-page-head__status">
-            <span className="ops2-page-head__live"><i /> Network live</span>
-            <span>{today}</span>
-          </div>
-          <div className="ops2-page-head__actions">
-            <Link className="btn btn--ghost btn--sm" to="/operations/applications">
-              <Icon name="file" size={14} />
-              Applications
-            </Link>
-            <Link className="btn btn--brand btn--sm" to="/operations/clinics">
-              Manage clinics
-              <Icon name="arrow" size={14} />
-            </Link>
-          </div>
-        </div>
-      </header>
-
       {/* ── 4 primary stat cards ── */}
       <section className="ops2-brief" aria-label="Overview briefing">
         <div className="ops2-brief__message">

@@ -63,7 +63,7 @@ export default function Hero() {
                 <span className="avatar">AR</span>
                 <div className="hv__who">
                   <strong>Dr. Aiswarya R.</strong>
-                  <span>BDS &middot; 4 yrs &middot; Kochi</span>
+                  <span>BDS &middot; 4 yrs</span>
                 </div>
                 <span className="tag tag--teal">
                   <Icon name="shieldCheck" size={13} />
@@ -85,7 +85,7 @@ export default function Hero() {
                 Live vacancy &middot; 30 days
               </div>
               <strong className="hv__title">Associate Dentist</strong>
-              <p className="hv__sub">Smilecraft Dental &middot; Kakkanad, Kochi</p>
+              <p className="hv__sub">Smilecraft Dental</p>
               <div className="hv__meter">
                 <span style={{ width: '94%' }} />
               </div>

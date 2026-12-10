@@ -48,7 +48,6 @@ export default function Footer() {
             <div className="footer__badges">
               <span className="chip chip--dark">
                 <Icon name="pin" size={13} />
-                Kochi &middot; Kerala
               </span>
               <span className="chip chip--dark">
                 <Icon name="tooth" size={13} />

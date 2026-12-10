@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { API_BASE_URL } from '../../api'
 import Icon from '../../components/ui/Icon'
 import { useToast } from '../../components/ui/Toast'
@@ -72,13 +73,16 @@ export default function Directory({ type }) {
     clinicLoading, clinicError, candidateLoading, candidateError,
     refreshClinics, refreshCandidates,
     verifyClinic,
-    createClinic, createCandidate, updateClinic, deleteClinic,
+    verifyCandidate,
+    createClinic, createCandidate, updateCandidate, deleteCandidate, updateClinic, deleteClinic,
   } = useOperations()
   const { pushToast } = useToast()
 
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [openId, setOpenId] = useState(null)
+  const [candidateStatusMenu, setCandidateStatusMenu] = useState(null)
+  const [clinicStatusMenu, setClinicStatusMenu] = useState(null)
   const [verifyBusyId, setVerifyBusyId] = useState(null)
   const [verifyError, setVerifyError] = useState('')
   const [rejectingClinic, setRejectingClinic] = useState(null)
@@ -89,6 +93,7 @@ export default function Directory({ type }) {
   const [previewError, setPreviewError] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
   const [candidateCreateOpen, setCandidateCreateOpen] = useState(false)
+  const [editingCandidateId, setEditingCandidateId] = useState(null)
   const [createBusy, setCreateBusy] = useState(false)
   const [candidateCreateBusy, setCandidateCreateBusy] = useState(false)
   const [createError, setCreateError] = useState('')
@@ -107,6 +112,36 @@ export default function Directory({ type }) {
   const [candidateForm, setCandidateForm] = useState({
     full_name: '', email: '', password: '', phone: '', specialty: '', location: '',
   })
+
+  useEffect(() => {
+    setOpenId(null)
+    setCandidateStatusMenu(null)
+    setClinicStatusMenu(null)
+  }, [type])
+
+  useEffect(() => {
+    if (!candidateStatusMenu && !clinicStatusMenu) return undefined
+    const closeMenu = (event) => {
+      if (!event.target.closest('[data-candidate-status-menu]')) {
+        setOpenId((current) => (current?.startsWith('status-') ? null : current))
+        setCandidateStatusMenu(null)
+        setClinicStatusMenu(null)
+      }
+    }
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setOpenId((current) => (current?.startsWith('status-') ? null : current))
+        setCandidateStatusMenu(null)
+        setClinicStatusMenu(null)
+      }
+    }
+    document.addEventListener('pointerdown', closeMenu)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeMenu)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [candidateStatusMenu, clinicStatusMenu])
 
   useEffect(() => {
     if (!previewDocument) {
@@ -170,6 +205,22 @@ export default function Directory({ type }) {
     }
   }
 
+  async function handleCandidateVerify(userId, nextStatus) {
+    setVerifyError('')
+    setVerifyBusyId(userId)
+    try {
+      await verifyCandidate(userId, nextStatus)
+      setOpenId(null)
+      pushToast(`Candidate status updated to ${nextStatus}.`, nextStatus === 'Verified' ? 'success' : 'info')
+    } catch (e) {
+      const msg = e.message || 'Could not update candidate status.'
+      setVerifyError(msg)
+      pushToast(msg, 'error')
+    } finally {
+      setVerifyBusyId(null)
+    }
+  }
+
   function updateClinicField(event) {
     const { name, value } = event.target
     setClinicForm((current) => ({ ...current, [name]: value }))
@@ -204,16 +255,50 @@ export default function Directory({ type }) {
     setCandidateCreateBusy(true)
     try {
       const enteredPassword = candidateForm.password
-      const created = await createCandidate(candidateForm)
+      const created = editingCandidateId
+        ? await updateCandidate(editingCandidateId, { ...candidateForm, password: undefined })
+        : await createCandidate(candidateForm)
       setCandidateCreateOpen(false)
+      setEditingCandidateId(null)
       setCandidateForm({ full_name: '', email: '', password: '', phone: '', specialty: '', location: '' })
       setCandidatePasswordCopied(false)
-      setCandidateCreated({ name: created.name, email: created.email, password: enteredPassword })
-      pushToast(`Candidate account created for ${created.email}.`, 'success')
+      if (editingCandidateId) {
+        pushToast(`Candidate account updated for ${created.email}.`, 'success')
+      } else {
+        setCandidateCreated({ name: created.name, email: created.email, password: enteredPassword })
+        pushToast(`Candidate account created for ${created.email}.`, 'success')
+      }
     } catch (error) {
       setCandidateCreateError(error.message || 'Could not create the candidate account.')
     } finally {
       setCandidateCreateBusy(false)
+    }
+  }
+
+  function openEditCandidate(item) {
+    setOpenId(null)
+    setCandidateCreateError('')
+    setShowCandidatePassword(false)
+    setEditingCandidateId(item.id)
+    setCandidateForm({
+      full_name: item.name || '', email: item.email || '', password: '', phone: item.phone === '—' ? '' : (item.phone || ''),
+      specialty: item.specialty === '—' ? '' : (item.specialty || ''), location: item.location === '—' ? '' : (item.location || ''),
+    })
+    setCandidateCreateOpen(true)
+  }
+
+  async function confirmDeleteCandidate() {
+    if (!deleteTarget) return
+    setDeleteBusy(true)
+    try {
+      await deleteCandidate(deleteTarget.id)
+      setDeleteTarget(null)
+      setOpenId(null)
+      pushToast('Candidate account was deleted.', 'success')
+    } catch (error) {
+      pushToast(error.message || 'Could not delete this candidate account.', 'error')
+    } finally {
+      setDeleteBusy(false)
     }
   }
 
@@ -385,9 +470,9 @@ export default function Directory({ type }) {
                     <th>{isClinic ? 'Clinic' : 'Candidate'}</th>
                     <th>Location</th>
                     <th>{isClinic ? 'Primary contact' : 'Specialty'}</th>
-                    {isClinic && <th>Status</th>}
+                    <th>Status</th>
                           <th>Action</th>
-                          {isClinic && <><th>Edit</th><th>Delete</th></>}
+                          <><th>Edit</th><th>Delete</th></>
                   </tr>
                 </thead>
                 <tbody>
@@ -425,47 +510,65 @@ export default function Directory({ type }) {
                               {contactEmail && <small>{contactEmail}</small>}
                             </div>
                           </td>
-                          {isClinic && <td style={{ position: 'relative' }}>
+                          <td style={{ position: 'relative' }}>
                             {isClinic ? (
                               <>
                                 <button
                                   type="button"
+                                  data-candidate-status-menu
                                   className="dir-btn dir-btn--ghost"
                                   style={{ height: 32, display: 'inline-flex', alignItems: 'center', gap: 8 }}
                                   disabled={verifyBusyId === item.id}
-                                  onClick={() => setOpenId(openId === `status-${item.id}` ? null : `status-${item.id}`)}
+                                  onClick={(event) => {
+                                    if (openId === `status-${item.id}`) {
+                                      setOpenId(null)
+                                      setClinicStatusMenu(null)
+                                      return
+                                    }
+                                    const rect = event.currentTarget.getBoundingClientRect()
+                                    const menuHeight = 112
+                                    const top = rect.bottom + 6 + menuHeight > window.innerHeight
+                                      ? Math.max(8, rect.top - menuHeight - 6)
+                                      : rect.bottom + 6
+                                    setClinicStatusMenu({ top, left: rect.left })
+                                    setOpenId(`status-${item.id}`)
+                                  }}
                                   aria-expanded={openId === `status-${item.id}`}
                                 >
                                   <StatusPill status={item.status} />
                                   <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{verifyBusyId === item.id ? 'Saving…' : '▾'}</span>
                                 </button>
-                                {openId === `status-${item.id}` && (
-                                  <div
-                                    style={{
-                                      position: 'absolute',
-                                      top: 'calc(100% + 6px)',
-                                      left: 0,
-                                      zIndex: 20,
-                                      minWidth: 180,
-                                      background: '#fff',
-                                      border: '1px solid #e2e8f0',
-                                      borderRadius: 10,
-                                      boxShadow: '0 8px 24px rgba(15,23,42,0.12)',
-                                      padding: 6,
-                                      display: 'grid',
-                                      gap: 4,
-                                    }}
-                                  >
-                                    <button type="button" className="dir-btn" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Verified'); setOpenId(null) }}>Verify</button>
-                                    <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => openRejectDialog(item)}>Reject</button>
-                                    <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => { handleVerify(item.id, 'Pending'); setOpenId(null) }}>Set pending</button>
-                                  </div>
-                                )}
                               </>
                             ) : (
-                              <StatusPill status={item.status} />
+                              <>
+                                <button
+                                  type="button"
+                                  data-candidate-status-menu
+                                  className="dir-btn dir-btn--ghost"
+                                  style={{ height: 32, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                                  disabled={verifyBusyId === item.id}
+                                  onClick={(event) => {
+                                    if (openId === `status-${item.id}`) {
+                                      setOpenId(null)
+                                      setCandidateStatusMenu(null)
+                                      return
+                                    }
+                                    const rect = event.currentTarget.getBoundingClientRect()
+                                    const menuHeight = 112
+                                    const top = rect.bottom + 6 + menuHeight > window.innerHeight
+                                      ? Math.max(8, rect.top - menuHeight - 6)
+                                      : rect.bottom + 6
+                                    setCandidateStatusMenu({ top, left: rect.left })
+                                    setOpenId(`status-${item.id}`)
+                                  }}
+                                  aria-expanded={openId === `status-${item.id}`}
+                                >
+                                  <StatusPill status={item.status} />
+                                  <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{verifyBusyId === item.id ? 'Saving…' : '⌄'}</span>
+                                </button>
+                              </>
                             )}
-                          </td>}
+                          </td>
                           <td>
                             <div className="dir-action-group">
                             <button
@@ -478,16 +581,16 @@ export default function Directory({ type }) {
                             </button>
                             </div>
                           </td>
-                          {isClinic && <>
-                            <td>{item.operations_managed ? <button type="button" className="dir-btn dir-btn--ghost dir-btn--icon-action" onClick={() => openEditClinic(item)} aria-label={`Edit ${item.name}`} title="Edit clinic"><Icon name="edit" size={14} /></button> : <span className="dir-cell-muted">—</span>}</td>
-                            <td>{item.operations_managed ? <button type="button" className="dir-btn dir-btn--danger dir-btn--icon-action" onClick={() => setDeleteTarget(item)} aria-label={`Delete ${item.name}`} title="Delete clinic"><Icon name="trash" size={14} /></button> : <span className="dir-cell-muted">—</span>}</td>
-                          </>}
+                          <>
+                            <td><button type="button" className="dir-btn dir-btn--ghost dir-btn--icon-action" onClick={() => isClinic ? openEditClinic(item) : openEditCandidate(item)} aria-label={`Edit ${item.name}`} title={`Edit ${isClinic ? 'clinic' : 'candidate'}`}><Icon name="edit" size={14} /></button></td>
+                            <td><button type="button" className="dir-btn dir-btn--danger dir-btn--icon-action" onClick={() => setDeleteTarget({ ...item, entityType: isClinic ? 'clinic' : 'candidate' })} aria-label={`Delete ${item.name}`} title={`Delete ${isClinic ? 'clinic' : 'candidate'}`}><Icon name="trash" size={14} /></button></td>
+                          </>
                         </tr>
 
                         {/* Detail panel */}
                         {false && openId === item.id && (
                           <tr className="dir-detail-row">
-                            <td colSpan={isClinic ? 8 : 6}>
+                            <td colSpan={8}>
                               <div className="dir-detail">
                                 <div className="dir-detail__head">
                                   <div className="dir-row-name">
@@ -558,6 +661,20 @@ export default function Directory({ type }) {
                 </tbody>
               </table>
             </div>
+            {candidateStatusMenu && openId?.startsWith('status-') && createPortal((
+              <div data-candidate-status-menu style={{ position: 'fixed', top: candidateStatusMenu.top, left: candidateStatusMenu.left, zIndex: 1000, minWidth: 180, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, boxShadow: '0 8px 24px rgba(15,23,42,0.16)', padding: 6, display: 'grid', gap: 4 }}>
+                <button type="button" className="dir-btn" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => handleCandidateVerify(Number(openId.replace('status-', '')), 'Verified')}>Verify candidate</button>
+                <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => handleCandidateVerify(Number(openId.replace('status-', '')), 'Rejected')}>Reject candidate</button>
+                <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => handleCandidateVerify(Number(openId.replace('status-', '')), 'Pending')}>Set pending</button>
+              </div>
+            ), document.body)}
+            {clinicStatusMenu && openId?.startsWith('status-') && createPortal((
+              <div data-candidate-status-menu style={{ position: 'fixed', top: clinicStatusMenu.top, left: clinicStatusMenu.left, zIndex: 1000, minWidth: 180, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, boxShadow: '0 8px 24px rgba(15,23,42,0.16)', padding: 6, display: 'grid', gap: 4 }}>
+                <button type="button" className="dir-btn" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => handleVerify(Number(openId.replace('status-', '')), 'Verified')}>Verify</button>
+                <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => openRejectDialog(rows.find((row) => row.id === Number(openId.replace('status-', ''))))}>Reject</button>
+                <button type="button" className="dir-btn dir-btn--ghost" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => handleVerify(Number(openId.replace('status-', '')), 'Pending')}>Set pending</button>
+              </div>
+            ), document.body)}
 
             {visible.length === 0 && (
               <div className="dir-empty">
@@ -715,23 +832,23 @@ export default function Directory({ type }) {
         <div className="dir-modal" role="presentation">
           <form className="dir-modal__dialog dir-create-dialog" role="dialog" aria-modal="true" onSubmit={submitCreateCandidate} onClick={(event) => event.stopPropagation()}>
             <div className="dir-detail__head">
-              <div><span className="dir-modal__eyebrow">Operations access</span><h2 className="dir-modal__title">Add candidate account</h2></div>
+              <div><span className="dir-modal__eyebrow">Operations access</span><h2 className="dir-modal__title">{editingCandidateId ? 'Edit candidate account' : 'Add candidate account'}</h2></div>
               <button type="button" className="dir-btn dir-btn--ghost" onClick={() => setCandidateCreateOpen(false)} disabled={candidateCreateBusy}>Close</button>
             </div>
-            <p className="dir-modal__copy">Create a candidate login manually. They can sign in immediately with their email address and this password.</p>
+            <p className="dir-modal__copy">{editingCandidateId ? 'Update the candidate profile details.' : 'Create a candidate login manually. They can sign in with this email and password, or choose Continue with Google using this exact email address.'}</p>
             <div className="dir-create-grid">
               {[
                 ['full_name', 'Full name', 'text', true],
                 ['email', 'Email address', 'email', true],
-                ['password', 'Temporary password', 'password', true],
+                ['password', editingCandidateId ? 'New password (optional)' : 'Temporary password', 'password', !editingCandidateId],
                 ['phone', 'Mobile number', 'tel', false],
                 ['specialty', 'Specialty', 'text', false],
                 ['location', 'City / location', 'text', false],
               ].map(([name, label, type, required]) => (
-                <label key={name} className="dir-create-field">
+                <label key={name} className={`dir-create-field${editingCandidateId && name === 'email' ? ' dir-create-field--readonly' : ''}`}>
                   <span>{label}{required ? ' *' : ''}</span>
                   <span className={name === 'password' ? 'dir-password-control' : undefined}>
-                    <input name={name} type={name === 'password' && !showCandidatePassword ? 'password' : type} value={candidateForm[name]} onChange={updateCandidateField} required={required} minLength={name === 'password' ? 8 : undefined} autoComplete={name === 'password' ? 'new-password' : name === 'email' ? 'email' : 'off'} />
+                    <input name={name} type={name === 'password' && !showCandidatePassword ? 'password' : type} value={candidateForm[name]} onChange={updateCandidateField} required={required} readOnly={Boolean(editingCandidateId && name === 'email')} minLength={name === 'password' ? 8 : undefined} autoComplete={name === 'password' ? 'new-password' : name === 'email' ? 'email' : 'off'} />
                     {name === 'password' && (
                       <button
                         type="button"
@@ -748,7 +865,7 @@ export default function Directory({ type }) {
               ))}
             </div>
             {candidateCreateError && <p className="dir-reject-error" role="alert">{candidateCreateError}</p>}
-            <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => setCandidateCreateOpen(false)} disabled={candidateCreateBusy}>Cancel</button><button type="submit" className="dir-btn dir-btn--primary" disabled={candidateCreateBusy}>{candidateCreateBusy ? 'Creating…' : 'Create candidate'}</button></div>
+            <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => { setCandidateCreateOpen(false); setEditingCandidateId(null) }} disabled={candidateCreateBusy}>Cancel</button><button type="submit" className="dir-btn dir-btn--primary" disabled={candidateCreateBusy}>{candidateCreateBusy ? 'Saving…' : editingCandidateId ? 'Save changes' : 'Create candidate'}</button></div>
           </form>
         </div>
       )}
@@ -758,7 +875,7 @@ export default function Directory({ type }) {
           <div className="dir-modal__dialog dir-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="candidate-created-title" onClick={(event) => event.stopPropagation()}>
             <span className="dir-modal__eyebrow">Account created</span>
             <h2 id="candidate-created-title" className="dir-modal__title">Candidate login details</h2>
-            <p className="dir-modal__copy">Share these exact credentials with {candidateCreated.name || 'the candidate'}. The password shown is the one entered during creation.</p>
+            <p className="dir-modal__copy">Share these exact credentials with {candidateCreated.name || 'the candidate'}. They can also choose Continue with Google using the same email address shown below.</p>
             <div className="dir-credentials">
               <div><span>Email address</span><strong>{candidateCreated.email}</strong></div>
               <div><span>Password</span><code>{candidateCreated.password}</code></div>
@@ -790,8 +907,8 @@ export default function Directory({ type }) {
           <div className="dir-modal__dialog dir-confirm-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
             <span className="dir-modal__eyebrow dir-modal__eyebrow--danger">Permanent action</span>
             <h2 className="dir-modal__title">Delete {deleteTarget.name}?</h2>
-            <p className="dir-modal__copy">This removes the clinic login, profile, vacancies, documents, and applications. AURUM superuser accounts are protected and are not affected.</p>
-            <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => setDeleteTarget(null)} disabled={deleteBusy}>Keep clinic</button><button type="button" className="dir-btn dir-btn--danger" onClick={confirmDeleteClinic} disabled={deleteBusy}>{deleteBusy ? 'Deleting…' : 'Delete permanently'}</button></div>
+            <p className="dir-modal__copy">This removes the {deleteTarget.entityType || 'clinic'} login, profile, and related data. AURUM superuser accounts are protected and are not affected.</p>
+            <div className="dir-reject-actions"><button type="button" className="dir-btn dir-btn--ghost" onClick={() => setDeleteTarget(null)} disabled={deleteBusy}>Keep {deleteTarget.entityType || 'clinic'}</button><button type="button" className="dir-btn dir-btn--danger" onClick={deleteTarget.entityType === 'candidate' ? confirmDeleteCandidate : confirmDeleteClinic} disabled={deleteBusy}>{deleteBusy ? 'Deleting…' : 'Delete permanently'}</button></div>
           </div>
         </div>
       )}

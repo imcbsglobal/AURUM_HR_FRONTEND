@@ -86,7 +86,7 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
 
   const visible = ranked.filter((item) => {
     if (titleTerm && !`${item.title} ${item.specialty}`.toLowerCase().includes(titleTerm)) return false
-    if (placeTerm && !`${item.city} ${item.clinic}`.toLowerCase().includes(placeTerm)) return false
+    if (placeTerm && !`${item.city}`.toLowerCase().includes(placeTerm)) return false
     if (specialtyFilter && item.specialty !== specialtyFilter) return false
     return true
   })
@@ -165,7 +165,7 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
               <input
                 type="search"
                 value={placeQuery}
-                placeholder="Place or clinic"
+                placeholder="Place"
                 onChange={(event) => setPlaceQuery(event.target.value)}
               />
             </label>
@@ -188,7 +188,7 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
             <input
               type="search"
               value={placeQuery}
-              placeholder="Place or clinic"
+              placeholder="Place"
               onChange={(event) => setPlaceQuery(event.target.value)}
             />
           </label>
@@ -226,7 +226,6 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
               <span className="job-card__body">
                 <span className="job-card__apply">Easily apply</span>
                 <strong>{item.title}</strong>
-                <span className="job-card__company">{item.clinic}</span>
                 <span className="job-card__location">{item.city}</span>
                 <span className="job-card__meta">
                   {item.salary && <span className="job-card__chip job-card__chip--salary"><Icon name="check" size={14} />{item.salary}</span>}
@@ -262,7 +261,7 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
               <div>
                 <span className="eyebrow"><span className="dot" /> Job details</span>
                 <h3>{selected.title}</h3>
-                <p>{selected.clinic} · {selected.city}</p>
+                <p>{selected.city}</p>
               </div>
               <button
                 type="button"
@@ -301,6 +300,7 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
                   vacancyId={selected.id}
                   vacancyTitle={selected.title}
                   profileReady={profileReady}
+                  profileVerified={Boolean(profile?.is_verified)}
                   onOpenProfile={onOpenProfile}
                 />
                 <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSelected(null)}>

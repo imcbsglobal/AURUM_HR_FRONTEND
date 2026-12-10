@@ -5,13 +5,14 @@ import Icon from '../../components/ui/Icon'
 import { readSession } from '../../lib/session'
 import { useToast } from '../../components/ui/Toast'
 
-export default function ApplyButton({ vacancyId, vacancyTitle, onApplied, profileReady = true, onOpenProfile }) {
+export default function ApplyButton({ vacancyId, vacancyTitle, onApplied, profileReady = true, profileVerified = true, onOpenProfile }) {
   const { pushToast } = useToast()
   const [applied, setApplied] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [profileGateOpen, setProfileGateOpen] = useState(false)
+  const [verificationGateOpen, setVerificationGateOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -48,6 +49,10 @@ export default function ApplyButton({ vacancyId, vacancyTitle, onApplied, profil
   const openApplication = () => {
     if (!profileReady) {
       setProfileGateOpen(true)
+      return
+    }
+    if (!profileVerified) {
+      setVerificationGateOpen(true)
       return
     }
     setConfirmOpen(true)
@@ -89,6 +94,19 @@ export default function ApplyButton({ vacancyId, vacancyTitle, onApplied, profil
             <div className="sh__confirm-actions">
               <button type="button" className="sh__confirm-cancel" onClick={() => setProfileGateOpen(false)}>Not yet</button>
               <button type="button" className="sh__confirm-primary" onClick={() => { setProfileGateOpen(false); onOpenProfile?.() }}><Icon name="arrow" size={14} /> Open Profile setup</button>
+            </div>
+          </div>
+        </div>
+      ), document.body)}
+      {verificationGateOpen && createPortal((
+        <div className="sh__confirm-backdrop" role="presentation" onMouseDown={() => setVerificationGateOpen(false)}>
+          <div className="sh__confirm sh__confirm--apply" role="dialog" aria-modal="true" aria-labelledby="verification-required-title" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="sh__confirm-icon"><Icon name="shieldCheck" size={20} /></div>
+            <span className="sh__confirm-eyebrow">Verification required</span>
+            <h3 id="verification-required-title">Your profile is awaiting verification</h3>
+            <p>AURUM HR must verify your candidate profile before you can apply for clinic jobs. Your status will change to Verified after review.</p>
+            <div className="sh__confirm-actions">
+              <button type="button" className="sh__confirm-primary" onClick={() => setVerificationGateOpen(false)}>Got it</button>
             </div>
           </div>
         </div>

@@ -138,3 +138,86 @@
     height: 32px;
   }
 }
+
+/* Candidate job details: compact, professional hierarchy. */
+.job-hub .vacancy-drawer--job .vacancy-drawer__head {
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+}
+
+.job-hub .vacancy-drawer--job .vacancy-drawer__head .eyebrow {
+  padding: 6px 10px;
+  font-size: .68rem;
+  letter-spacing: .06em;
+}
+
+.job-hub .vacancy-drawer--job .vacancy-drawer__head h3 {
+  margin-top: 8px;
+  color: #123d4e;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+
+.job-hub .vacancy-drawer--job .vacancy-drawer__head p {
+  margin-top: 5px;
+  color: #557582;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.job-hub .vacancy-drawer--job .job-detail {
+  gap: 14px;
+}
+
+.job-hub .vacancy-drawer--job .job-card__match {
+  padding: 6px 10px;
+  font-size: .75rem;
+  box-shadow: none;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__meta {
+  gap: 7px;
+  padding: 10px;
+  border-radius: 13px;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__meta span {
+  padding: 5px 9px;
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__block {
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__block h4 {
+  margin-bottom: 7px;
+  font-size: .88rem;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__block p {
+  font-size: .84rem;
+  line-height: 1.6;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__facts div {
+  padding: 11px 12px;
+  border-radius: 11px;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__facts strong {
+  font-size: .8rem;
+}
+
+.job-hub .vacancy-drawer--job .job-detail__actions {
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 14px;
+}

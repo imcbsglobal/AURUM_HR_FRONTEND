@@ -9,6 +9,20 @@ export const operationsApi = {
     return request('/api/operations/candidates/', { method: 'POST', token, body: candidate })
   },
 
+  updateCandidateVerification(token, userId, status) {
+    return request(`/api/operations/candidates/${userId}/`, {
+      method: 'PATCH', token, body: { status },
+    })
+  },
+
+  updateCandidate(token, userId, candidate) {
+    return request(`/api/operations/candidates/${userId}/`, { method: 'PATCH', token, body: candidate })
+  },
+
+  deleteCandidate(token, userId) {
+    return request(`/api/operations/candidates/${userId}/`, { method: 'DELETE', token })
+  },
+
   listClinics(token) {
     return request('/api/operations/clinics/', { token }).then((data) => data.clinics || [])
   },

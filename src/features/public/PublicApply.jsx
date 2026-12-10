@@ -194,7 +194,7 @@ export default function PublicApply() {
     const place = placeQuery.trim().toLowerCase()
     return vacancies.filter((vacancy) => {
       if (title && !`${vacancy.title} ${vacancy.specialty}`.toLowerCase().includes(title)) return false
-      if (place && !`${vacancy.city} ${vacancy.clinic}`.toLowerCase().includes(place)) return false
+      if (place && !`${vacancy.city}`.toLowerCase().includes(place)) return false
       if (specialtyFilter && vacancy.specialty !== specialtyFilter) return false
       return true
     })
@@ -237,7 +237,7 @@ export default function PublicApply() {
           <div>
             <p className="public-apply__job-eyebrow"><span /> Careers</p>
             <h1>Job openings</h1>
-            <p>Browse roles and apply directly to {clinic?.name || 'this clinic'}.</p>
+            <p>Browse roles and apply directly in {clinic?.city || vacancies[0]?.city || 'this place'}.</p>
           </div>
           <span className="public-apply__job-hero-icon" aria-hidden="true"><Icon name="briefcase" size={22} /></span>
         </header>
@@ -445,7 +445,7 @@ export default function PublicApply() {
 
               <div className="public-apply__detail-copy">
                 <h3>About this role</h3>
-                <p>{selectedVacancy.description || `Join ${clinic?.name || 'this clinic'} and contribute to a patient-focused dental team.`}</p>
+                <p>{selectedVacancy.description || `Join a patient-focused dental team in ${selectedVacancy.city || 'this place'}.`}</p>
                 {selectedVacancy.salary && <p><strong>Compensation:</strong> {selectedVacancy.salary}</p>}
               </div>
 
@@ -473,7 +473,7 @@ export default function PublicApply() {
 
             <div className="public-apply__filters">
               <label><Icon name="search" size={15} /><input value={titleQuery} onChange={(event) => setTitleQuery(event.target.value)} placeholder="Job title or specialty" /></label>
-              <label><Icon name="search" size={15} /><input value={placeQuery} onChange={(event) => setPlaceQuery(event.target.value)} placeholder="Place or clinic" /></label>
+              <label><Icon name="search" size={15} /><input value={placeQuery} onChange={(event) => setPlaceQuery(event.target.value)} placeholder="Place" /></label>
               <label className="public-apply__specialty"><span>Specialty</span><select value={specialtyFilter} onChange={(event) => setSpecialtyFilter(event.target.value)}><option value="">All specialties</option>{specialtyOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
             </div>
 

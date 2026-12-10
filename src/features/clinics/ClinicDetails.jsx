@@ -58,13 +58,17 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
       setError('Clinic name is required.')
       return
     }
-    if (!documents.length) {
-      setError('Upload at least one verification document before saving clinic details.')
+    if (!documents.length && !pendingFiles.length) {
+      setError('Choose at least one verification document before saving clinic details.')
       return
     }
     setSaving(true)
     setError('')
     try {
+      if (pendingFiles.length) {
+        const uploaded = await uploadPendingFiles()
+        if (!uploaded) return
+      }
       const updated = await profileApi.saveClinic(session.token, form)
       onProfileUpdated?.(updated)
       setEditing(false)
@@ -86,7 +90,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
   }
 
   async function uploadPendingFiles() {
-    if (documentsLocked || !pendingFiles.length) return
+    if (documentsLocked || !pendingFiles.length) return true
     setDocumentsBusy(true)
     setError('')
     try {
@@ -97,8 +101,10 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
         return next
       })
       setPendingFiles([])
+      return true
     } catch (uploadError) {
       setError(uploadError.message || 'Could not upload documents.')
+      return false
     } finally {
       setDocumentsBusy(false)
     }
@@ -168,10 +174,6 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
             ))}
           </div>
           {error && <p className="psh-clinic__error" role="alert">{error}</p>}
-          <div className="psh-clinic__edit-actions">
-            <button type="button" className="btn btn--ghost btn--sm" onClick={cancelEditing} disabled={saving}>Cancel</button>
-            <button type="submit" className="btn btn--brand btn--sm" disabled={saving}>{saving ? 'Saving…' : 'Save details'}</button>
-          </div>
           <div className="psh-clinic__documents">
             <div className="psh-clinic__documents-head">
               <div><strong>Verification documents <em>(minimum 1 required)</em></strong><small>Add your clinic certificate or licence so AURUM can verify your profile.</small></div>
@@ -184,11 +186,11 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
               <input type="file" accept="application/pdf,image/*" multiple onChange={addFiles} />
             </label>}
             {!documentsLocked && pendingFiles.length > 0 && <div className="psh-clinic__pending-files">{pendingFiles.map((file, index) => <span key={`${file.name}-${index}`}><Icon name="file" size={13} /> {file.name}</span>)}</div>}
-            {!documentsLocked && <button type="button" className="btn btn--ghost btn--sm" onClick={uploadPendingFiles} disabled={!pendingFiles.length || documentsBusy}>{documentsBusy ? 'Uploading…' : 'Upload selected files'}</button>}
           </div>
-          {!documentsLocked && <button type="button" className="btn btn--brand btn--sm psh-clinic__upload-submit" onClick={uploadPendingFiles} disabled={!pendingFiles.length || documentsBusy}>
-            {documentsBusy ? 'Uploading...' : pendingFiles.length ? `Upload ${pendingFiles.length} selected file${pendingFiles.length === 1 ? '' : 's'}` : 'Select a file to upload'}
-          </button>}
+          <div className="psh-clinic__edit-actions">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={cancelEditing} disabled={saving}>Cancel</button>
+            <button type="submit" className="btn btn--brand btn--sm" disabled={saving || documentsBusy}>{saving ? 'Saving…' : documentsBusy ? 'Uploading…' : 'Save details & upload'}</button>
+          </div>
         </form>
       ) : (
         <dl className="psh-clinic__grid">
