@@ -212,6 +212,10 @@
   border-radius: 11px;
 }
 
+.job-hub .vacancy-drawer--job .job-detail__facts {
+  grid-template-columns: 1fr;
+}
+
 .job-hub .vacancy-drawer--job .job-detail__facts strong {
   font-size: .8rem;
 }

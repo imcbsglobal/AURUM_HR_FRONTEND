@@ -292,7 +292,6 @@ export default function CandidateVacancies({ profile, embedded = false, savedOnl
 
               <div className="job-detail__facts">
                 <div><span>Posted</span><strong>{selected.posted}</strong></div>
-                <div><span>Status</span><strong>{selected.status}</strong></div>
               </div>
 
               <div className="job-detail__actions">
