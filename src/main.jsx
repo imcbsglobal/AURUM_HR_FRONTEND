@@ -29,7 +29,6 @@ import './styles/clinic-details-polish.css'
 import './styles/brand-theme.css'
 import './styles/minimal-ui.css'
 import './styles/qr-mobile.css'
-import './styles/licensing.css'
 import './styles/auth-mobile.css'
 import './styles/candidate-mobile.css'
 
