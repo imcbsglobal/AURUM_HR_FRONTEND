@@ -7,8 +7,10 @@ const normalize = (value) => (value || '').trim().replace(/\/+$/, '')
 /** Public URL where the frontend is served (used for absolute links). */
 export const SITE_URL = normalize(import.meta.env.VITE_SITE_URL)
 
-/** Django API base URL. Empty means "same origin as the frontend". */
-export const API_BASE_URL = normalize(import.meta.env.VITE_API_BASE_URL)
+/** Django API base URL. Local Vite development always uses its /api proxy. */
+export const API_BASE_URL = import.meta.env.DEV
+  ? ''
+  : normalize(import.meta.env.VITE_API_BASE_URL)
 
 /**
  * Public Google OAuth client id. The same value must be set as

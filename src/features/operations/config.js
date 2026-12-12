@@ -14,6 +14,12 @@ export const MENUS = [
       { to: '/operations/applications', label: 'Applications', icon: 'file' },
     ],
   },
+  {
+    label: 'System',
+    items: [
+      { to: '/operations/settings', label: 'Settings', icon: 'settings' },
+    ],
+  },
 ]
 
 // All demo/static data removed — dashboard uses only live API data from the store.

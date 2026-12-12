@@ -9,6 +9,10 @@ export function OperationsProvider({ children }) {
   const [candidates, setCandidates] = useState([])
   const [vacancies, setVacancies] = useState([])
   const [applications, setApplications] = useState([])
+  const [verificationSettings, setVerificationSettings] = useState({
+    clinic_verification: 'manual',
+    candidate_verification: 'manual',
+  })
 
   const [clinicLoading, setClinicLoading] = useState(true)
   const [clinicError, setClinicError] = useState('')
@@ -17,6 +21,38 @@ export function OperationsProvider({ children }) {
   const [vacancyLoading, setVacancyLoading] = useState(true)
   const [vacancyError, setVacancyError] = useState('')
   const [appLoading, setAppLoading] = useState(true)
+  const [settingsLoading, setSettingsLoading] = useState(true)
+  const [settingsError, setSettingsError] = useState('')
+
+  const refreshVerificationSettings = useCallback(async () => {
+    const session = readSession()
+    if (!session?.token) { setSettingsLoading(false); return }
+    setSettingsLoading(true)
+    setSettingsError('')
+    try {
+      setVerificationSettings(await operationsApi.getVerificationSettings(session.token))
+    } catch (error) {
+      setSettingsError(error.message || 'Could not load verification settings.')
+    } finally {
+      setSettingsLoading(false)
+    }
+  }, [])
+
+  const updateVerificationSettings = useCallback(async (settings) => {
+    const session = readSession()
+    if (!session?.token) throw new Error('Not authenticated.')
+    const previous = verificationSettings
+    const optimistic = { ...previous, ...settings }
+    setVerificationSettings(optimistic)
+    try {
+      const updated = await operationsApi.updateVerificationSettings(session.token, settings)
+      setVerificationSettings(updated)
+      return updated
+    } catch (error) {
+      setVerificationSettings(previous)
+      throw error
+    }
+  }, [verificationSettings])
 
   const refreshClinics = useCallback(async () => {
     const session = readSession()
@@ -81,7 +117,8 @@ export function OperationsProvider({ children }) {
     refreshCandidates()
     refreshVacancies()
     refreshApplications()
-  }, [refreshClinics, refreshCandidates, refreshVacancies, refreshApplications])
+    refreshVerificationSettings()
+  }, [refreshClinics, refreshCandidates, refreshVacancies, refreshApplications, refreshVerificationSettings])
 
   const verifyClinic = useCallback(async (userId, status, rejectionReason = '') => {
     const session = readSession()
@@ -150,6 +187,7 @@ export function OperationsProvider({ children }) {
     candidates,
     vacancies,
     applications,
+    verificationSettings,
     clinicLoading,
     clinicError,
     candidateLoading,
@@ -157,10 +195,14 @@ export function OperationsProvider({ children }) {
     vacancyLoading,
     vacancyError,
     appLoading,
+    settingsLoading,
+    settingsError,
     refreshClinics,
     refreshCandidates,
     refreshVacancies,
     refreshApplications,
+    refreshVerificationSettings,
+    updateVerificationSettings,
     verifyClinic,
     verifyCandidate,
     createClinic,
@@ -177,7 +219,9 @@ export function OperationsProvider({ children }) {
     clinicLoading, clinicError,
     candidateLoading, candidateError,
     vacancyLoading, vacancyError, appLoading,
-    refreshClinics, refreshCandidates, refreshVacancies, refreshApplications,
+    settingsLoading, settingsError,
+    refreshClinics, refreshCandidates, refreshVacancies, refreshApplications, refreshVerificationSettings,
+    updateVerificationSettings,
     verifyClinic, verifyCandidate, createClinic, createCandidate, updateCandidate, deleteCandidate, deleteClinic, updateClinic,
   ])
 

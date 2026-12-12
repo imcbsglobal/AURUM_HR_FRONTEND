@@ -179,6 +179,7 @@ export default function Directory({ type }) {
 
   const isClinic = type === 'clinic'
   const rows = isClinic ? clinics : candidates
+  const canManageAccounts = rows.some((row) => row.operations_managed)
 
   const loading = isClinic ? clinicLoading : candidateLoading
   const error = isClinic ? clinicError : candidateError
@@ -472,7 +473,7 @@ export default function Directory({ type }) {
                     <th>{isClinic ? 'Primary contact' : 'Specialty'}</th>
                     <th>Status</th>
                           <th>Action</th>
-                          <><th>Edit</th><th>Delete</th></>
+                          {canManageAccounts && <><th>Edit</th><th>Delete</th></>}
                   </tr>
                 </thead>
                 <tbody>
@@ -581,10 +582,10 @@ export default function Directory({ type }) {
                             </button>
                             </div>
                           </td>
-                          <>
-                            <td><button type="button" className="dir-btn dir-btn--ghost dir-btn--icon-action" onClick={() => isClinic ? openEditClinic(item) : openEditCandidate(item)} aria-label={`Edit ${item.name}`} title={`Edit ${isClinic ? 'clinic' : 'candidate'}`}><Icon name="edit" size={14} /></button></td>
-                            <td><button type="button" className="dir-btn dir-btn--danger dir-btn--icon-action" onClick={() => setDeleteTarget({ ...item, entityType: isClinic ? 'clinic' : 'candidate' })} aria-label={`Delete ${item.name}`} title={`Delete ${isClinic ? 'clinic' : 'candidate'}`}><Icon name="trash" size={14} /></button></td>
-                          </>
+                          {canManageAccounts && <>
+                            <td>{item.operations_managed && <button type="button" className="dir-btn dir-btn--ghost dir-btn--icon-action" onClick={() => isClinic ? openEditClinic(item) : openEditCandidate(item)} aria-label={`Edit ${item.name}`} title={`Edit ${isClinic ? 'clinic' : 'candidate'}`}><Icon name="edit" size={14} /></button>}</td>
+                            <td>{item.operations_managed && <button type="button" className="dir-btn dir-btn--danger dir-btn--icon-action" onClick={() => setDeleteTarget({ ...item, entityType: isClinic ? 'clinic' : 'candidate' })} aria-label={`Delete ${item.name}`} title={`Delete ${isClinic ? 'clinic' : 'candidate'}`}><Icon name="trash" size={14} /></button>}</td>
+                          </>}
                         </tr>
 
                         {/* Detail panel */}
@@ -786,6 +787,10 @@ export default function Directory({ type }) {
                     )}
                   </div>
                 )}
+                {selectedItem.operations_managed && <div className="dir-modal__actions">
+                  <button type="button" className="dir-btn dir-btn--ghost" onClick={() => openEditCandidate(selectedItem)}><Icon name="edit" size={14} /> Edit candidate</button>
+                  <button type="button" className="dir-btn dir-btn--danger" onClick={() => setDeleteTarget({ ...selectedItem, entityType: 'candidate' })}><Icon name="trash" size={14} /> Delete candidate account</button>
+                </div>}
               </>
             )}
           </div>

@@ -58,10 +58,6 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
       setError('Clinic name is required.')
       return
     }
-    if (!documents.length && !pendingFiles.length) {
-      setError('Choose at least one verification document before saving clinic details.')
-      return
-    }
     setSaving(true)
     setError('')
     try {
@@ -176,7 +172,7 @@ export default function ClinicDetails({ clinicProfile, user, session, name, veri
           {error && <p className="psh-clinic__error" role="alert">{error}</p>}
           <div className="psh-clinic__documents">
             <div className="psh-clinic__documents-head">
-              <div><strong>Verification documents <em>(minimum 1 required)</em></strong><small>Add your clinic certificate or licence so AURUM can verify your profile.</small></div>
+              <div><strong>Verification documents <em>(optional for now)</em></strong><small>Add your clinic certificate or licence whenever you are ready for AURUM verification.</small></div>
             </div>
             {documentsLocked && <div className="psh-clinic__documents-locked"><Icon name="lock" size={17} /><span><strong>Documents locked after verification</strong><small>These documents are protected because AURUM has verified your clinic.</small></span></div>}
             {!documentsLocked && <label className="psh-clinic__upload-zone">

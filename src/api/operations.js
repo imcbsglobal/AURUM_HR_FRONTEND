@@ -1,6 +1,14 @@
 import { request } from './client'
 
 export const operationsApi = {
+  getVerificationSettings(token) {
+    return request('/api/operations/settings/verification/', { token })
+  },
+
+  updateVerificationSettings(token, settings) {
+    return request('/api/operations/settings/verification/', { method: 'PATCH', token, body: settings })
+  },
+
   listCandidates(token) {
     return request('/api/operations/candidates/', { token }).then((data) => data.candidates || [])
   },

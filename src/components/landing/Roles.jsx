@@ -94,7 +94,7 @@ export default function Roles() {
                 ))}
               </ol>
 
-              <Link className="role__action" to={role.actionTo}>
+              <Link className="role__action role__action--button" to={role.actionTo}>
                 {role.action}
                 <Icon name="arrow" size={16} />
               </Link>

@@ -33,7 +33,7 @@ function ClinicOnboarding({ clinicProfile, user, session, name, verified, verifi
     const needsSetup = Boolean(
       !verified
       && clinicProfile?.clinic_name
-      && (!clinicProfile.address || !clinicProfile.city || !clinicProfile.licence_number || !clinicProfile.documents_count),
+      && (!clinicProfile.address || !clinicProfile.city || !clinicProfile.licence_number),
     )
     if (!needsSetup) {
       setOpen(false)
@@ -46,7 +46,7 @@ function ClinicOnboarding({ clinicProfile, user, session, name, verified, verifi
       dismissed = false
     }
     setOpen(!dismissed)
-  }, [dismissedKey, verified, clinicProfile?.clinic_name, clinicProfile?.address, clinicProfile?.city, clinicProfile?.licence_number, clinicProfile?.documents_count])
+  }, [dismissedKey, verified, clinicProfile?.clinic_name, clinicProfile?.address, clinicProfile?.city, clinicProfile?.licence_number])
 
   if (!open) return null
 
@@ -61,7 +61,7 @@ function ClinicOnboarding({ clinicProfile, user, session, name, verified, verifi
           <div>
             <span className="clinic-onboarding-eyebrow">One last setup step</span>
             <h2 id="clinic-onboarding-title">Complete your clinic profile</h2>
-            <p>Add your company details and verification documents so AURUM can review your clinic properly.</p>
+            <p>Add your company details now. Verification documents can be uploaded now or later when you are ready for AURUM review.</p>
           </div>
         </div>
         <ClinicDetails
@@ -153,7 +153,7 @@ export default function ClinicPortal() {
             {!clinicProfile.documents_count && (
               <div className="clinic-documents-required" role="alert">
                 <Icon name="file" size={16} />
-                <span><strong>Verification document required.</strong> Upload at least one clinic document in Clinic details before using vacancies, applicants, or interviews.</span>
+                <span><strong>Verification document not uploaded yet.</strong> You can add a clinic document later from Clinic details when you are ready for AURUM verification.</span>
               </div>
             )}
 

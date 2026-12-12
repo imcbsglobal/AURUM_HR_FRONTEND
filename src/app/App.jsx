@@ -11,6 +11,7 @@ import Dashboard from '../features/operations/Dashboard'
 import Directory from '../features/operations/Directory'
 import Planner from '../features/operations/Planner'
 import OperationsApplications from '../features/applications/OperationsApplications'
+import VerificationSettings from '../features/operations/VerificationSettings'
 import PublicApply from '../features/public/PublicApply'
 import { OperationsProvider } from '../features/operations/store'
 
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="candidates" element={<Directory type="candidate" />} />
           <Route path="vacancies" element={<Planner />} />
           <Route path="applications" element={<OperationsApplications />} />
+          <Route path="settings" element={<VerificationSettings />} />
         </Route>
 
         {/* Public apply page (no auth required) - accessed via QR code */}
